@@ -590,7 +590,7 @@ void SettingsWidget::initAboutPage()
     QGridLayout *headLayout = new QGridLayout(headWidget);
     headLayout->setContentsMargins(MARGIN_TINY, MARGIN_SMALL, MARGIN_TINY, MARGIN_SMALL);
     // 添加图标
-    QIcon icon(":/ico/LD.ico");
+    QIcon icon(":/ico/favicon_64.ico");
     QLabel *iconLabel = new QLabel;
     iconLabel->setPixmap(icon.pixmap(32, 32));
     iconLabel->setAlignment(Qt::AlignCenter);

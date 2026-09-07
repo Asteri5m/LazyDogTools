@@ -6,9 +6,6 @@
  */
 
 #include "TrayManager.h"
-#include <QAction>
-#include <QApplication>
-
 
 TrayManager::TrayManager(QObject *parent)
     : QObject(parent),
@@ -16,9 +13,12 @@ TrayManager::TrayManager(QObject *parent)
     mTrayMenu(new QMenu())
 {
     // 设置托盘图标
-    mTrayIcon->setIcon(QIcon(":/ico/LD.ico"));
+    mTrayIcon->setIcon(QIcon(":/ico/favicon.ico"));
     mTrayIcon->setToolTip("LazyDogTools");
     mTrayIcon->setContextMenu(mTrayMenu);
+
+    mTrayMenu->setWindowFlags(Qt::Popup | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint);
+
     mTrayIcon->show();
 }
 

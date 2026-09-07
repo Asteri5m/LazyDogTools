@@ -8,9 +8,7 @@
         <file alias="check_white.svg">images/ico/check_white.svg</file>
         <file alias="close.svg">images/ico/close.svg</file>
         <file alias="dashboard.svg">images/ico/dashboard.svg</file>
-        <file alias="LD.ico">images/ico/favicon.ico</file>
-        <file>images/ico/favicon_32.ico</file>
-        <file>images/ico/favicon_64.ico</file>
+        <file alias="favicon.ico">images/ico/favicon.ico</file>
         <file alias="gamepad.svg">images/ico/gamepad.svg</file>
         <file alias="headphone.svg">images/ico/headphone.svg</file>
         <file alias="home.svg">images/ico/home.svg</file>
@@ -35,6 +33,7 @@
         <file alias="user-settings_check.svg">images/ico/user-settings_check.svg</file>
         <file alias="palette.svg">images/ico/palette.svg</file>
         <file alias="palette_check.svg">images/ico/palette_check.svg</file>
+        <file alias="favicon_64.ico">images/ico/favicon_64.ico</file>
     </qresource>
     <qresource prefix="/shields"/>
 </RCC>

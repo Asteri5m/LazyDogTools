@@ -47,8 +47,6 @@ LeftMenuButton::LeftMenuButton(const QString &iconPath, const QString &name, QWi
         layout->addWidget(mTextLabel);
     }
 
-    addDropShadowEffect(this);
-
     connect(this, &QPushButton::clicked, this, &LeftMenuButton::toggleIcon);
 }
 

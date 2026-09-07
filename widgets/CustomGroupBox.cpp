@@ -11,7 +11,7 @@
 CustomGroupBox::CustomGroupBox(const QString &title, QWidget *parent)
     : QGroupBox(title, parent)
 {
-    setContentsMargins(12, 24, 12, 0); // 内容 padding
+    setContentsMargins(12, 24, 12, 2); // 内容 padding
 
     // 添加阴影
     addDropShadowEffect(this);

@@ -107,9 +107,7 @@ HEADERS += \
     AudioHelper/TaskMonitor.h
 
 #设置图标
-RC_ICONS = images\ico\favicon_32.ico \
-           images\ico\favicon_64.ico \
-           images\ico\favicon.ico
+RC_ICONS = images\ico\favicon.ico
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -126,7 +124,7 @@ QMAKE_PROJECT_DEPTH = 0
 DEFINES += QT_MESSAGELOGCONTEXT
 
 # 版本信息
-VERSION = 0.0.4
+VERSION = 0.0.5
 # 语言
 RC_LANG = 0x0004
 # 产品名称
