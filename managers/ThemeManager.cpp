@@ -136,6 +136,11 @@ void ThemeManager::switchPrimaryColor(const QColor &color)
 {
     if (mPrimaryColor == color) return;
     mPrimaryColor = color;
+    // 手动修改颜色即视为自定义主题
+    if (mThemeName != "自定义") {
+        mThemeName = "自定义";
+        emit themeNameChanged(mThemeName);
+    }
     emit primaryColorChanged(color);
     emit themeChanged();
     saveSettings();
@@ -145,6 +150,11 @@ void ThemeManager::switchAccentColor(const QColor &color)
 {
     if (mAccentColor == color) return;
     mAccentColor = color;
+    // 手动修改颜色即视为自定义主题
+    if (mThemeName != "自定义") {
+        mThemeName = "自定义";
+        emit themeNameChanged(mThemeName);
+    }
     emit accentColorChanged(color);
     emit themeChanged();
     saveSettings();

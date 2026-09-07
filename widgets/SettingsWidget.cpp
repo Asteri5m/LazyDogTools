@@ -364,6 +364,8 @@ void SettingsWidget::initThemePage()
     for (const auto &preset : themeManager.getPresets()) {
         presetComboBox->addItem(preset.name);
     }
+    // 添加"自定义"选项，用于提示用户当前为主题非预设配色
+    presetComboBox->addItem("自定义");
     presetComboBox->setCurrentText(themeManager.themeName());
     presetLayout->addWidget(presetLabel);
     presetLayout->addWidget(presetComboBox);
@@ -456,15 +458,9 @@ void SettingsWidget::initThemePage()
 
     // 主色调选择器
     connect(primaryColorPicker, &ColorPickerWidget::colorChanged, &themeManager, &ThemeManager::switchPrimaryColor, Qt::UniqueConnection);
-    connect(primaryColorPicker, &ColorPickerWidget::colorChanged, this, [presetComboBox](const QColor &) {
-        presetComboBox->setCurrentText("自定义");
-    });
 
     // 强调色选择器
     connect(accentColorPicker, &ColorPickerWidget::colorChanged, &themeManager, &ThemeManager::switchAccentColor, Qt::UniqueConnection);
-    connect(accentColorPicker, &ColorPickerWidget::colorChanged, this, [presetComboBox](const QColor &) {
-        presetComboBox->setCurrentText("自定义");
-    });
 
     // 重置按钮
     connect(resetButton, &QPushButton::clicked, []() {
