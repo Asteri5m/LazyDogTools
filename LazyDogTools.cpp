@@ -46,6 +46,9 @@ LazyDogTools::LazyDogTools(QObject *parent)
         mSettings->setUpNotify(true);
     }
 
+    // 预热：延迟到事件循环空闲后，静默创建并离屏渲染各窗口，消除首次打开卡顿
+    mSettings->prewarmWindow();
+
 #ifdef QT_DEBUG
     mSettings->showWindow();
 #endif

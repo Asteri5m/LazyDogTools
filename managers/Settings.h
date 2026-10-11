@@ -80,6 +80,7 @@ signals:
 
 public slots:
     void showWindow();
+    void prewarmWindow();
 
 private slots:
     void onHotkeyPressed(int);

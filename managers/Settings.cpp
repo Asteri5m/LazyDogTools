@@ -258,6 +258,18 @@ void Settings::showWindow()
     mToolWidget->activateWindow();
 }
 
+// 预热窗口：静默创建并离屏渲染一次，提前完成 SVG 插件加载、
+// FreeType 字体引擎初始化与字形缓存构建，消除首次打开卡顿
+void Settings::prewarmWindow()
+{
+    mToolWidget = new SettingsWidget(this);
+    QPixmap pixmap(mToolWidget->size());
+    mToolWidget->render(&pixmap);
+    mToolWidget->close();
+    mToolWidget->deleteLater();
+    mToolWidget = nullptr;
+}
+
 void Settings::onHotkeyPressed(int id)
 {
     QStringList infos = mHotkeyIdMap->value(id).split(":");
