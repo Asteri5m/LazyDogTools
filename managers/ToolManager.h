@@ -13,11 +13,16 @@
 #include <QObject>
 
 
+struct ToolHotkey {
+    QString Name;         // 热键名
+    QString Description;  // 热键说明
+};
+
 struct ToolInfo {
     QString Name;
     QString IconPath;
     QString Description;
-    QStringList HotkeyList;
+    QList<ToolHotkey> HotkeyList;
     bool enabled;
 };
 

@@ -44,7 +44,9 @@ SOURCES += \
     components/MacStyleCheckBox.cpp \
     components/MacStyleComboBox.cpp \
     components/MacStyleSlider.cpp \
-    components/MacSwitchButton.cpp
+    components/MacStyleSpinBox.cpp \
+    components/MacSwitchButton.cpp \
+    components/SeparatorLine.cpp
 
 SOURCES += \
     AudioHelper/AudioDatabase.cpp \
@@ -93,7 +95,9 @@ HEADERS += \
     components/MacStyleCheckBox.h \
     components/MacStyleComboBox.h \
     components/MacStyleSlider.h \
-    components/MacSwitchButton.h
+    components/MacStyleSpinBox.h \
+    components/MacSwitchButton.h \
+    components/SeparatorLine.h
 
 HEADERS += \
     AudioHelper/AudioCustom.h \

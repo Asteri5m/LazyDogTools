@@ -27,6 +27,12 @@ enum LogLevel {
     Undefined,
 };
 
+// 日志轮转方式
+enum RotateMode {
+    DateRotate,  // 按日期轮转
+    SizeRotate,  // 按文件大小轮转
+};
+
 
 class LogHandler
 {
@@ -40,6 +46,18 @@ public:
     void setLogLevel(LogLevel level);
     LogLevel logLevel() const;
     void clearBuffer();
+
+    // 日志轮转配置
+    void setRotateMode(RotateMode mode);
+    RotateMode rotateMode() const;
+    void setMaxSizeMB(int mb);
+    int maxSizeMB() const;
+    void setMaxBackupCount(int count);
+    int maxBackupCount() const;
+
+    // 日志等级字符串转换
+    static LogLevel logLevelFromString(const QString &str);
+    static QString logLevelToString(LogLevel level);
 
 private:
     LogHandler();
@@ -57,6 +75,7 @@ private:
     bool enablePrint(QtMsgType type);
     void backupOldLogs();
     void deleteOldLogs();
+    QString generateBackupName(const QFileInfo &fileInfo);
     QString extractFunctionName(const QString &functionSignature);
     void bufferLog(QtMsgType type, const QString &tag, const QString &msg);
 
@@ -66,6 +85,10 @@ private:
     QDate mLogDate;
     LogLevel mLogLevel;
     LogBuffer mLogBuffer;
+
+    RotateMode mRotateMode = DateRotate;
+    int mMaxSizeMB = 5;         // 大小轮转阈值（MB）
+    int mMaxBackupCount = 30;   // 最多保留的轮转文件数量
 };
 
 #endif // LOGHANDLER_H

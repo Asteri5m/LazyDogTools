@@ -42,7 +42,11 @@ Settings::Settings(QObject *parent)
     mConfig->insert("开机自启动",    "true");
     mConfig->insert("管理员模式启动", "false");
     mConfig->insert("自动更新",      "true");
-    mConfig->insert("debug日志",    "false");
+    mConfig->insert("检测间隔",      "0");
+    mConfig->insert("日志等级",      "信息");
+    mConfig->insert("日志轮转方式",  "日期");
+    mConfig->insert("日志轮转大小",  "5");
+    mConfig->insert("日志轮转数量",  "30");
 
     for (auto it = mConfig->begin(); it != mConfig->end(); ++it)
     {
@@ -52,7 +56,13 @@ Settings::Settings(QObject *parent)
     if (parent == nullptr) return;
 
     // 日志等级
-    LogHandler::instance().setLogLevel((*mConfig)["debug日志"] == "true" ? DebugLevel : InfoLevel);
+    LogHandler::instance().setLogLevel(LogHandler::logLevelFromString((*mConfig)["日志等级"]));
+
+    // 日志轮转配置
+    LogHandler::instance().setRotateMode((*mConfig)["日志轮转方式"] == "大小" ? SizeRotate : DateRotate);
+    LogHandler::instance().setMaxSizeMB((*mConfig)["日志轮转大小"].toInt());
+    LogHandler::instance().setMaxBackupCount((*mConfig)["日志轮转数量"].toInt());
+
     LogHandler::instance().clearBuffer();
 
     // 注册开机自启
@@ -79,15 +89,15 @@ Settings::Settings(QObject *parent)
             toolManager.disableTool(it->Name);
 
         // 热键
-        for (const auto& key : it->HotkeyList)
+        for (const auto& hotkey : it->HotkeyList)
         {
-            QString name = QString("hotkey:%1:%2").arg(it->Name).arg(key);
-            QString hotkey = loadConfigFromDB(name, "");
-            HotkeyInfo hotkeyInfo{hotkey, false, 0};
-            mConfig->insert(name, hotkey);
+            QString name = QString("hotkey:%1:%2").arg(it->Name).arg(hotkey.Name);
+            QString hotkeyValue = loadConfigFromDB(name, "");
+            HotkeyInfo hotkeyInfo{hotkeyValue, false, 0};
+            mConfig->insert(name, hotkeyValue);
             mHotkeyMap->insert(name, hotkeyInfo);
-            if (enabled && !hotkey.isEmpty())
-                registerHotkey(name, QKeySequence(hotkey));
+            if (enabled && !hotkeyValue.isEmpty())
+                registerHotkey(name, QKeySequence(hotkeyValue));
         }
     }
 }

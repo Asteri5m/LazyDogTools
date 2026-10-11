@@ -9,6 +9,7 @@
 #include <QDebug>
 #include <QDateTime>
 #include <QMessageBox>
+#include <algorithm>
 #include "LogHandler.h"
 #include "utils/Constants.h"
 
@@ -95,6 +96,12 @@ void LogHandler::writeLog(QtMsgType type, const QString& tag, const QString& msg
         // 控制台输出
         fprintf(stdout, "%s", logMessage.toLocal8Bit().constData());
     }
+
+    // 按文件大小轮转：写入后检查是否超过阈值
+    if (mRotateMode == SizeRotate && mLogFile.isOpen()
+        && mLogFile.size() >= static_cast<qint64>(mMaxSizeMB) * 1024 * 1024) {
+        rotateLogs();
+    }
 }
 
 void LogHandler::rotateLogs()
@@ -127,27 +134,65 @@ void LogHandler::backupOldLogs()
 {
     QString currentLogFileName = mLogDir.filePath("log.txt");
 
-    if (QFile::exists(currentLogFileName)) {
-        QFileInfo fileInfo(currentLogFileName);
-        if (fileInfo.lastModified().date() != mLogDate) {
-            QString backupName = mLogDir.filePath(QString("log_%1.txt").arg(fileInfo.lastModified().date().toString("yyyyMMdd")));
-            QFile::rename(currentLogFileName, backupName);
+    if (!QFile::exists(currentLogFileName)) {
+        return;
+    }
+
+    QFileInfo fileInfo(currentLogFileName);
+
+    if (mRotateMode == DateRotate) {
+        // 日期轮转：若日志仍是当天产生，则无需轮转（防御性判断）
+        if (fileInfo.lastModified().date() == mLogDate) {
+            return;
         }
     }
+
+    // 生成不重复的备份文件名并重命名
+    QString backupName = generateBackupName(fileInfo);
+    QFile::rename(currentLogFileName, backupName);
+}
+
+// 生成不重复的轮转备份文件名
+QString LogHandler::generateBackupName(const QFileInfo &fileInfo)
+{
+    QString base;
+    if (mRotateMode == DateRotate) {
+        // 日期轮转：用日志产生日期命名，每天一次
+        base = QString("log_%1").arg(fileInfo.lastModified().date().toString("yyyyMMdd"));
+    } else {
+        // 大小轮转：同一天可能轮转多次，附加时分秒避免重名
+        base = QString("log_%1").arg(fileInfo.lastModified().toString("yyyyMMdd_HHmmss"));
+    }
+
+    QString backupName = mLogDir.filePath(base + ".txt");
+    // 极端情况下目标仍存在（同秒轮转），追加序号兜底，确保不重名
+    int seq = 1;
+    while (QFile::exists(backupName)) {
+        backupName = mLogDir.filePath(QString("%1_%2.txt").arg(base).arg(seq++));
+    }
+    return backupName;
 }
 
 void LogHandler::deleteOldLogs()
 {
-
     QStringList logFiles = mLogDir.entryList(QStringList() << "log_*.txt", QDir::Files);
 
-    for (auto it = logFiles.constBegin(); it != logFiles.constEnd(); ++it) {
-        const QString &fileName = *it;
-        QString logfile = mLogDir.filePath(fileName);
-        QFileInfo fileInfo(logfile);
-        if (fileInfo.lastModified().date().daysTo(QDate::currentDate()) > 30) {
-            QFile::remove(logfile);
-        }
+    // 收集文件及修改时间
+    QList<QPair<QDateTime, QString>> files;
+    for (const QString &fileName : logFiles) {
+        QFileInfo info(mLogDir.filePath(fileName));
+        files.append(qMakePair(info.lastModified(), fileName));
+    }
+
+    // 按修改时间升序排序，最旧的在最前
+    std::sort(files.begin(), files.end(), [](const QPair<QDateTime, QString> &a, const QPair<QDateTime, QString> &b) {
+        return a.first < b.first;
+    });
+
+    // 只保留最近 mMaxBackupCount 个，删除更旧的
+    int excess = files.size() - mMaxBackupCount;
+    for (int i = 0; i < excess; ++i) {
+        QFile::remove(mLogDir.filePath(files[i].second));
     }
 }
 
@@ -169,6 +214,58 @@ void LogHandler::setLogLevel(LogLevel level)
 LogLevel LogHandler::logLevel() const
 {
     return mLogLevel;
+}
+
+void LogHandler::setRotateMode(RotateMode mode)
+{
+    mRotateMode = mode;
+}
+
+RotateMode LogHandler::rotateMode() const
+{
+    return mRotateMode;
+}
+
+void LogHandler::setMaxSizeMB(int mb)
+{
+    mMaxSizeMB = qBound(1, mb, 10);
+}
+
+int LogHandler::maxSizeMB() const
+{
+    return mMaxSizeMB;
+}
+
+void LogHandler::setMaxBackupCount(int count)
+{
+    mMaxBackupCount = qBound(1, count, 100);
+}
+
+int LogHandler::maxBackupCount() const
+{
+    return mMaxBackupCount;
+}
+
+LogLevel LogHandler::logLevelFromString(const QString &str)
+{
+    if (str == "调试")    return DebugLevel;
+    if (str == "信息")    return InfoLevel;
+    if (str == "警告")    return WarningLevel;
+    if (str == "错误")    return CriticalLevel;
+    if (str == "致命")    return FatalLevel;
+    return InfoLevel;  // 默认信息
+}
+
+QString LogHandler::logLevelToString(LogLevel level)
+{
+    switch (level) {
+    case DebugLevel:    return "调试";
+    case InfoLevel:     return "信息";
+    case WarningLevel:  return "警告";
+    case CriticalLevel: return "错误";
+    case FatalLevel:    return "致命";
+    default:            return "信息";
+    }
 }
 
 void LogHandler::bufferLog(QtMsgType type, const QString& tag, const QString& msg)

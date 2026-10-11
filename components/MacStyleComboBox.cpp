@@ -371,6 +371,7 @@ void MacStyleComboBox::showPopup()
         popupWidth += 15;
 
     listView->setMinimumWidth(popupWidth - 12);
+    mPopup->setMinimumHeight(5);
     mPopup->resize(popupWidth, popupHeight);
 
     QPoint globalPos = this->mapToGlobal(QPoint(0, this->height()));

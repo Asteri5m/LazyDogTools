@@ -73,21 +73,25 @@ void LazyDogTools::onMessageAvailable(QString message)
 
 void LazyDogTools::initTools()
 {
+    // 音频助手的热键列表（名称 + 说明）
+    const QList<ToolHotkey> hotkeys = {
+        {"切换模式", "在进程、窗口、智能模式间循环切换"},
+        {"锁定设备", "锁定或解锁当前音频设备"},
+        {"切换场景", "在游戏、影音、普通场景间循环切换"}
+    };
+
     ToolManager::instance().registerTool<AudioHelper>("音频助手",
                                                 {"音频助手", ":/ico/audiohelper.svg", "一款根据场景自动切换音频设备的小助手",
-                                                {"切换模式", "锁定设备", "切换场景"},
+                                                hotkeys,
                                                 true },
                                                 [this]() { return new AudioHelper(this); });
 
 #ifdef QT_DEBUG
     for (int i = 2; i < 50; i++) {
-
-        QString name;
-        name = QString("音频助手%1").arg(i);
-
+        QString name = QString("音频助手%1").arg(i);
         ToolManager::instance().registerTool<AudioHelper>(name,
                                                           {name, ":/ico/audiohelper.svg", "一款根据场景自动切换音频设备的小助手",
-                                                           {"切换模式", "锁定设备", "切换场景"},
+                                                           hotkeys,
                                                            true },
                                                           [this]() { return new AudioHelper(this); });
     }

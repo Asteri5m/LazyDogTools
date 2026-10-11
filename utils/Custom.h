@@ -12,6 +12,7 @@
 #include <QHBoxLayout>
 #include <QDialog>
 #include <QLabel>
+#include <QFrame>
 #include "Constants.h"
 #include "components/MacStyleButton.h"
 #include "widgets/SmoothScrollArea.h"
@@ -225,6 +226,26 @@ inline void addDropShadowEffect(QWidget *widget)
     shadow->setOffset(0, 3);
     shadow->setColor(QColor(15, 23, 42, 18));
     widget->setGraphicsEffect(shadow);
+}
+
+// 创建说明文字标签（次要颜色小字）
+inline QLabel* createHintLabel(const QString &text)
+{
+    QLabel *hint = new QLabel(text);
+    hint->setStyleSheet(QString("color: %1; font-size: %2px;").arg(COLOR_TEXT_SECONDARY).arg(FONT_SIZE_MEDIUM));
+    return hint;
+}
+
+// 创建标题+说明组合：在内层容器中让说明与标题底部对齐，容器整体在行内居中
+inline QWidget* createTitleWithHint(const QString &title, const QString &hintText)
+{
+    QWidget *widget = new QWidget();
+    QHBoxLayout *layout = new QHBoxLayout(widget);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(6);
+    layout->addWidget(new QLabel(title), 0, Qt::AlignBottom);
+    layout->addWidget(createHintLabel(hintText), 0, Qt::AlignBottom);
+    return widget;
 }
 
 #endif // CUSTOM_H

@@ -59,6 +59,7 @@ private slots:
     void checkBoxChecked(bool);
     void switchButtonChanged(bool);
     void keySequenceChanged(QKeySequence);
+    void spinBoxValueChanged(int);
 
 private:
     QString generatePreviewStyleSheet() const;

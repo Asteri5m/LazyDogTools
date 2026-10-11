@@ -13,12 +13,15 @@
 #include "managers/ThemeManager.h"
 #include "widgets/SmoothScrollArea.h"
 #include "components/CustomKeySequenceEdit.h"
+#include "components/MacStyleSpinBox.h"
+#include "components/SeparatorLine.h"
 #include "SettingsWidget.h"
 #include <QDesktopServices>
 #include <QMessageBox>
 #include <QTextBrowser>
 #include <QSlider>
 #include <QLabel>
+#include <QDir>
 
 SettingsWidget::SettingsWidget(Settings *settings, QWidget *parent)
     : ToolWidgetModel{parent}
@@ -85,39 +88,123 @@ void SettingsWidget::initBasePage()
 
     // 创建启动区域
     CustomGroupBox *startupGroupBox = new CustomGroupBox("启动");
-    QGridLayout *startupLayout = new QGridLayout(startupGroupBox);
+    QVBoxLayout *startupLayout = new QVBoxLayout(startupGroupBox);
+    startupLayout->setSpacing(8);
 
-    MacStyleCheckBox *startCheckBox      = new MacStyleCheckBox("开机自启动");
-    MacStyleCheckBox *adminStartCheckBox = new MacStyleCheckBox("管理员模式启动");
+    // 开机自启动
+    QHBoxLayout *startRow = new QHBoxLayout();
+    MacSwitchButton *startSwitchButton = new MacSwitchButton("开机自启动");
+    startRow->addWidget(createTitleWithHint("开机自启动", ""), 0, Qt::AlignCenter);
+    startRow->addStretch(1);
+    startRow->addWidget(startSwitchButton);
+    startupLayout->addLayout(startRow);
+    startupLayout->addWidget(new SeparatorLine());
 
-    startupLayout->addWidget(startCheckBox,      0, 0);
-    startupLayout->addWidget(adminStartCheckBox, 0, 1);
+    // 管理员模式启动
+    QHBoxLayout *adminRow = new QHBoxLayout();
+    MacSwitchButton *adminSwitchButton = new MacSwitchButton("管理员模式启动");
+    adminRow->addWidget(createTitleWithHint("管理员模式启动", ""), 0, Qt::AlignCenter);
+    adminRow->addStretch(1);
+    adminRow->addWidget(adminSwitchButton);
+    startupLayout->addLayout(adminRow);
 
 
     // 创建更新区域
     CustomGroupBox *updateGroupBox = new CustomGroupBox("更新");
-    QGridLayout *updateLayout = new QGridLayout(updateGroupBox);
+    QVBoxLayout *updateLayout = new QVBoxLayout(updateGroupBox);
+    updateLayout->setSpacing(8);
 
-    MacStyleCheckBox *updateCheckBox = new MacStyleCheckBox("自动更新");
-    MacStyleButton   *checkNewButton = new MacStyleButton("检查更新");
+    // 自动更新
+    QHBoxLayout *updateRow = new QHBoxLayout();
+    MacSwitchButton *updateSwitchButton = new MacSwitchButton("自动更新");
+    updateRow->addWidget(createTitleWithHint("自动检查更新", ""), 0, Qt::AlignCenter);
+    updateRow->addStretch(1);
+    updateRow->addWidget(updateSwitchButton);
+    updateLayout->addLayout(updateRow);
+    updateLayout->addWidget(new SeparatorLine());
+
+    // 检测间隔
+    QHBoxLayout *intervalRow = new QHBoxLayout();
+    MacStyleSpinBox *intervalSpin = new MacStyleSpinBox();
+    intervalSpin->setObjectName("检测间隔");
+    intervalSpin->setRange(0, 100);
+    intervalSpin->setFixedWidth(60);
+    intervalRow->addWidget(createTitleWithHint("检测间隔", "定时检测更新的时间间隔(1~100)，0为仅启动时检测"), 0, Qt::AlignCenter);
+    intervalRow->addStretch(1);
+    intervalRow->addWidget(intervalSpin);
+    intervalRow->addWidget(new QLabel("小时"));
+    updateLayout->addLayout(intervalRow);
+    updateLayout->addWidget(new SeparatorLine());
+
+    // 检查更新
+    QHBoxLayout *checkRow = new QHBoxLayout();
+    MacStyleButton *checkNewButton = new MacStyleButton("检查更新");
     checkNewButton->setNormalColorBlue(true);
-
-    updateLayout->addWidget(updateCheckBox, 0, 0);
-    updateLayout->addWidget(checkNewButton, 0, 2);
-    updateLayout->setColumnStretch(1, 1);   // 设置第 2 列的弹簧
+    checkRow->addWidget(createTitleWithHint("检查更新", "手动检查是否有新版本可用"), 0, Qt::AlignCenter);
+    checkRow->addStretch(1);
+    checkRow->addWidget(checkNewButton);
+    updateLayout->addLayout(checkRow);
 
 
     // 创建日志区域
     CustomGroupBox *logGroupBox = new CustomGroupBox("日志");
-    QGridLayout *logLayout = new QGridLayout(logGroupBox);
+    QVBoxLayout *logLayout = new QVBoxLayout(logGroupBox);
+    logLayout->setSpacing(8);
 
-    MacStyleCheckBox *debugCheckBox   = new MacStyleCheckBox("debug日志");
-    MacStyleButton   *exportLogButton = new MacStyleButton("查看日志");
+    // 日志等级
+    QHBoxLayout *levelRow = new QHBoxLayout();
+    MacStyleComboBox *levelComboBox = new MacStyleComboBox("日志等级");
+    levelComboBox->addItems({"调试", "信息", "警告", "错误", "致命"});
+    levelRow->addWidget(createTitleWithHint("日志等级", "低于所选等级的日志不记录"), 0, Qt::AlignCenter);
+    levelRow->addStretch(1);
+    levelRow->addWidget(levelComboBox);
+    logLayout->addLayout(levelRow);
+    logLayout->addWidget(new SeparatorLine());
+
+    // 轮转方式
+    QHBoxLayout *modeRow = new QHBoxLayout();
+    MacStyleComboBox *modeComboBox = new MacStyleComboBox("日志轮转方式");
+    modeComboBox->addItems({"日期", "大小"});
+    modeRow->addWidget(createTitleWithHint("轮转方式", "按日期或按文件大小轮转"), 0, Qt::AlignCenter);
+    modeRow->addStretch(1);
+    modeRow->addWidget(modeComboBox);
+    logLayout->addLayout(modeRow);
+    logLayout->addWidget(new SeparatorLine());
+
+    // 轮转大小（选择"大小"时启用）
+    QHBoxLayout *sizeRow = new QHBoxLayout();
+    MacStyleSpinBox *sizeSpin = new MacStyleSpinBox();
+    sizeSpin->setObjectName("日志轮转大小");
+    sizeSpin->setRange(1, 10);
+    sizeSpin->setFixedWidth(60);
+    sizeRow->addWidget(createTitleWithHint("轮转大小", "达到该大小后自动轮转, 1~10MB"), 0, Qt::AlignCenter);
+    sizeRow->addStretch(1);
+    sizeRow->addWidget(sizeSpin);
+    sizeRow->addWidget(new QLabel("MB"));
+    logLayout->addLayout(sizeRow);
+    logLayout->addWidget(new SeparatorLine());
+
+    // 轮转数量
+    QHBoxLayout *countRow = new QHBoxLayout();
+    MacStyleSpinBox *countSpin = new MacStyleSpinBox();
+    countSpin->setObjectName("日志轮转数量");
+    countSpin->setRange(1, 100);
+    countSpin->setFixedWidth(60);
+    countRow->addWidget(createTitleWithHint("轮转数量", "最多保留的日志文件数量, 1~100个"), 0, Qt::AlignCenter);
+    countRow->addStretch(1);
+    countRow->addWidget(countSpin);
+    countRow->addWidget(new QLabel(" 个"));
+    logLayout->addLayout(countRow);
+    logLayout->addWidget(new SeparatorLine());
+
+    // 日志存储路径 + 查看日志按钮
+    QHBoxLayout *buttonRow = new QHBoxLayout();
+    MacStyleButton *exportLogButton = new MacStyleButton("查看日志");
     exportLogButton->setNormalColorBlue(true);
-
-    logLayout->addWidget(debugCheckBox,   0, 0);
-    logLayout->addWidget(exportLogButton, 0, 2);
-    logLayout->setColumnStretch(1, 1); // 设置第 2 列的弹簧
+    buttonRow->addWidget(createTitleWithHint("日志存储路径", QDir(DIR_LOG).absolutePath()), 0, Qt::AlignCenter);
+    buttonRow->addStretch(1);
+    buttonRow->addWidget(exportLogButton);
+    logLayout->addLayout(buttonRow);
 
 #ifdef QT_DEBUG
     // 创建测试区域
@@ -146,20 +233,37 @@ void SettingsWidget::initBasePage()
     mainLayout->addStretch();
 
     // 加载配置
-    loadConfigHandler(startCheckBox);
-    loadConfigHandler(adminStartCheckBox);
-    loadConfigHandler(updateCheckBox);
-    loadConfigHandler(debugCheckBox);
+    loadConfigHandler(startSwitchButton);
+    loadConfigHandler(adminSwitchButton);
+    loadConfigHandler(updateSwitchButton);
+    loadConfigHandler(intervalSpin);
+    loadConfigHandler(levelComboBox);
+    loadConfigHandler(modeComboBox);
+    loadConfigHandler(sizeSpin);
+    loadConfigHandler(countSpin);
+
+    // 初始联动：轮转方式为"日期"时禁用大小控件
+    sizeSpin->setEnabled(modeComboBox->currentText() == "大小");
+    // 初始联动：自动更新关闭时禁用检测间隔
+    intervalSpin->setEnabled(updateSwitchButton->isChecked());
 
     // 连接槽 - 按钮
     connect(checkNewButton,  SIGNAL(clicked()), this, SLOT(buttonClicked()));
     connect(exportLogButton, SIGNAL(clicked()), this, SLOT(buttonClicked()));
 
-    // 连接槽 - 选择框
-    connect(startCheckBox,      SIGNAL(clicked(bool)), this, SLOT(checkBoxChecked(bool)));
-    connect(adminStartCheckBox, SIGNAL(clicked(bool)), this, SLOT(checkBoxChecked(bool)));
-    connect(updateCheckBox,     SIGNAL(clicked(bool)), this, SLOT(checkBoxChecked(bool)));
-    connect(debugCheckBox,      SIGNAL(clicked(bool)), this, SLOT(checkBoxChecked(bool)));
+    // 连接槽 - 开关
+    connect(startSwitchButton,  SIGNAL(checkedChanged(bool)), this, SLOT(switchButtonChanged(bool)));
+    connect(adminSwitchButton,  SIGNAL(checkedChanged(bool)), this, SLOT(switchButtonChanged(bool)));
+    connect(updateSwitchButton, SIGNAL(checkedChanged(bool)), this, SLOT(switchButtonChanged(bool)));
+
+    // 连接槽 - 下拉列表
+    connect(levelComboBox, SIGNAL(currentTextChanged(QString)), this, SLOT(comboBoxChanged(QString)));
+    connect(modeComboBox,  SIGNAL(currentTextChanged(QString)), this, SLOT(comboBoxChanged(QString)));
+
+    // 连接槽 - 数值上下控件
+    connect(sizeSpin,      SIGNAL(valueChanged(int)), this, SLOT(spinBoxValueChanged(int)));
+    connect(countSpin,     SIGNAL(valueChanged(int)), this, SLOT(spinBoxValueChanged(int)));
+    connect(intervalSpin,  SIGNAL(valueChanged(int)), this, SLOT(spinBoxValueChanged(int)));
 }
 
 // 初始化"应用"页面
@@ -269,11 +373,7 @@ void SettingsWidget::initAppPage()
         appListLayout->addLayout(appItemLazyout);
 
         // 添加间隔线
-        QFrame *line = new QFrame();
-        line->setFrameShape(QFrame::HLine);
-        line->setStyleSheet("border:none; background-color: " COLOR_SEPARATOR_DARK "; height: 1px;");
-        line->setFixedHeight(1);
-        appListLayout->addWidget(line);
+        appListLayout->addWidget(new SeparatorLine());
     }
 
     appListLayout->addStretch();
@@ -529,38 +629,39 @@ void SettingsWidget::initHotkeyPage()
     const ToolInfoMap& allToolsInfo = toolManager.getAllTools();
     for (auto it = allToolsInfo.begin(); it != allToolsInfo.end(); ++it)
     {
-        auto hotKeyList = it->HotkeyList;   // 只有名，无值
+        auto hotKeyList = it->HotkeyList;
 
         if (hotKeyList.isEmpty())
             continue;
 
         CustomGroupBox *toolGroupBox = new CustomGroupBox(it->Name);
-        QGridLayout *toolLayout = new QGridLayout(toolGroupBox);
+        QVBoxLayout *toolLayout = new QVBoxLayout(toolGroupBox);
+        toolLayout->setSpacing(8);
 
         for (int index=0; index<hotKeyList.length(); index++)
         {
-            // 两列排布，QLabel+keyEdit+间距+QLabel+keyEdit
-            int row     = index / 2;
-            int column  = (index % 2) * 3;
-            auto hotkeyName = hotKeyList.at(index);
+            const ToolHotkey &hotkey = hotKeyList.at(index);
 
             // 名字用应用名+热键名，形成唯一值
-            CustomKeySequenceEdit *keyEdit = new CustomKeySequenceEdit("hotkey:" + it->Name + ":" + hotkeyName);
-            toolLayout->addWidget(new QLabel(hotkeyName), row, column);
-            toolLayout->addWidget(keyEdit, row, column + 1);
+            CustomKeySequenceEdit *keyEdit = new CustomKeySequenceEdit("hotkey:" + it->Name + ":" + hotkey.Name);
+            keyEdit->setFixedWidth(100);
+
+            // 左文案右控件
+            QHBoxLayout *rowLayout = new QHBoxLayout();
+            rowLayout->addWidget(createTitleWithHint(hotkey.Name, hotkey.Description), 0, Qt::AlignCenter);
+            rowLayout->addStretch(1);
+            rowLayout->addWidget(keyEdit);
+            toolLayout->addLayout(rowLayout);
+
+            // 每条之间加分割线（最后一条不加）
+            if (index < hotKeyList.length() - 1)
+                toolLayout->addWidget(new SeparatorLine());
 
             // 先加载配置后绑定槽
             if (it->enabled)
                 loadConfigHandler(keyEdit);
             connect(keyEdit, SIGNAL(keySequenceChanged(QKeySequence)), this, SLOT(keySequenceChanged(QKeySequence)));
         }
-
-        // 比较美观的间距
-        toolLayout->setColumnStretch(0, 3);
-        toolLayout->setColumnStretch(1, 8);
-        toolLayout->setColumnStretch(2, 2);
-        toolLayout->setColumnStretch(3, 3);
-        toolLayout->setColumnStretch(4, 8);
 
         mainLayout->addWidget(toolGroupBox);
     }
@@ -771,7 +872,34 @@ void SettingsWidget::comboBoxChanged(const QString currentText)
 {
     MacStyleComboBox *comboBox = qobject_cast<MacStyleComboBox *>(sender());
     qDebug() << comboBox->text() << "切换选项:" << comboBox->currentIndex() << currentText;
-    mSettings->saveConfig(comboBox->text(), currentText);
+
+    QString key = comboBox->text();
+    mSettings->saveConfig(key, currentText);
+
+    // 日志相关联动
+    if (key == "日志等级") {
+        LogHandler::instance().setLogLevel(LogHandler::logLevelFromString(currentText));
+    } else if (key == "日志轮转方式") {
+        LogHandler::instance().setRotateMode(currentText == "大小" ? SizeRotate : DateRotate);
+        // 大小控件仅在选择"大小"时启用
+        MacStyleSpinBox *sizeSpin = findChild<MacStyleSpinBox *>("日志轮转大小");
+        if (sizeSpin)
+            sizeSpin->setEnabled(currentText == "大小");
+    }
+}
+
+// 对所有数值上下控件的事件进行处理
+void SettingsWidget::spinBoxValueChanged(int value)
+{
+    MacStyleSpinBox *spinBox = qobject_cast<MacStyleSpinBox *>(sender());
+    QString key = spinBox->objectName();
+    mSettings->saveConfig(key, QString::number(value));
+
+    if (key == "日志轮转大小") {
+        LogHandler::instance().setMaxSizeMB(value);
+    } else if (key == "日志轮转数量") {
+        LogHandler::instance().setMaxBackupCount(value);
+    }
 }
 
 // 对所有的选项框事件进行处理
@@ -779,25 +907,6 @@ void SettingsWidget::checkBoxChecked(bool checked)
 {
     QCheckBox *checkBox = qobject_cast<QCheckBox *>(sender());
     qDebug() << (checked ? "勾选:" : "取消勾选:") << checkBox->text();
-
-    if (checkBox->text() == "debug日志")
-    {
-        LogHandler::instance().setLogLevel(checked ? DebugLevel : InfoLevel);
-        qInfo() << (checked ? "开启" : "关闭") << "debug日志";
-    } else if(checkBox->text() == "开机自启动") {
-        if (!UAC::setApplicationStartup(checked))
-        {
-            checkBox->setChecked(!checked);
-            qWarning() << "设置开机自启动失败";
-            TrayManager::instance().showMessage("程序出错了",
-                        "设置开机自启动失败!\n"
-                        "请以管理员权限运行程序；\n"
-                        "或者手动将程序添加到启动项中。",
-                        QSystemTrayIcon::Warning);
-            return;
-        }   
-    }
-
     mSettings->saveConfig(checkBox->text(), checked ? "true" : "false");
 }
 
@@ -805,32 +914,62 @@ void SettingsWidget::checkBoxChecked(bool checked)
 void SettingsWidget::switchButtonChanged(bool checked)
 {
     MacSwitchButton *switchButton = qobject_cast<MacSwitchButton *>(sender());
-    qDebug() << switchButton->text().mid(7) << "选中: " << checked;
+    QString key = switchButton->text();
+    qDebug() << key << "选中: " << checked;
 
-    if (mSettings->saveConfig(switchButton->text(), checked ? "true" : "false"))
+    // 开机自启动需要管理员权限，失败时回滚
+    if (key == "开机自启动" && !UAC::setApplicationStartup(checked))
     {
-        if (checked)
+        switchButton->setChecked(!checked);
+        qWarning() << "设置开机自启动失败";
+        TrayManager::instance().showMessage("程序出错了",
+                    "设置开机自启动失败!\n"
+                    "请以管理员权限运行程序；\n"
+                    "或者手动将程序添加到启动项中。",
+                    QSystemTrayIcon::Warning);
+        return;
+    }
+
+    // 工具启用开关（key 以 "enable:" 开头）
+    if (key.startsWith("enable:"))
+    {
+        QString toolName = key.mid(7);
+        if (mSettings->saveConfig(key, checked ? "true" : "false"))
         {
-            ToolManager::instance().enableTool(switchButton->text().mid(7));
-            // 工具被启用时，注册其热键
-            const ToolInfo& info = ToolManager::instance().getToolInfo(switchButton->text().mid(7));
-            for (const QString& hotkeyName : info.HotkeyList)
+            if (checked)
             {
-                QString configKey = "hotkey:" + info.Name + ":" + hotkeyName;
-                QString keySequence = mSettings->loadConfig(configKey);
-                if (!keySequence.isEmpty())
-                    mSettings->registerHotkey(configKey, QKeySequence(keySequence));
+                ToolManager::instance().enableTool(toolName);
+                // 工具被启用时，注册其热键
+                const ToolInfo& info = ToolManager::instance().getToolInfo(toolName);
+                for (const ToolHotkey& hotkey : info.HotkeyList)
+                {
+                    QString configKey = "hotkey:" + info.Name + ":" + hotkey.Name;
+                    QString keySequence = mSettings->loadConfig(configKey);
+                    if (!keySequence.isEmpty())
+                        mSettings->registerHotkey(configKey, QKeySequence(keySequence));
+                }
             }
+            else
+            {
+                // 工具被禁用时，注销其热键
+                const ToolInfo& info = ToolManager::instance().getToolInfo(toolName);
+                for (const ToolHotkey& hotkey : info.HotkeyList)
+                    mSettings->unregisterHotkey("hotkey:" + info.Name + ":" + hotkey.Name);
+                ToolManager::instance().disableTool(toolName);
+            }
+            emit toolActiveChanged();
         }
-        else
-        {
-            // 工具被禁用时，注销其热键
-            const ToolInfo& info = ToolManager::instance().getToolInfo(switchButton->text().mid(7));
-            for (const QString& hotkeyName : info.HotkeyList)
-                mSettings->unregisterHotkey("hotkey:" + info.Name + ":" + hotkeyName);
-            ToolManager::instance().disableTool(switchButton->text().mid(7));
-        }
-        emit toolActiveChanged();
+        return;
+    }
+
+    // 普通配置开关
+    mSettings->saveConfig(key, checked ? "true" : "false");
+
+    // 自动更新联动检测间隔
+    if (key == "自动更新") {
+        MacStyleSpinBox *intervalSpin = findChild<MacStyleSpinBox *>("检测间隔");
+        if (intervalSpin)
+            intervalSpin->setEnabled(checked);
     }
 }
 
@@ -918,6 +1057,13 @@ void SettingsWidget::loadConfigHandler(T *widget)
                 keyEdit->setAlert(false);
             else
                 keyEdit->setAlert(true, "快捷键被占用，请重新设置");
+            return;
+        }
+    } else if (typeName == "MacStyleSpinBox") {
+        MacStyleSpinBox* spinBox = qobject_cast<MacStyleSpinBox*>(widget);
+        if (spinBox) {
+            value = mSettings->loadConfig(spinBox->objectName());
+            spinBox->setValue(value.toInt());
             return;
         }
     }
