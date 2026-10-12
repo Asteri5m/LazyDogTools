@@ -17,6 +17,8 @@
 #include <QBuffer>
 #include "utils/Constants.h"
 
+class QTimer;
+
 struct HotkeyInfo
 {
     QString key;    // 热键值
@@ -26,6 +28,14 @@ struct HotkeyInfo
 
 typedef QMap<QString, HotkeyInfo> HotkeyMap;
 typedef QMap<int, QString> HotkeyIdMap;
+
+// 更新状态
+enum UpdateState {
+    NoUpdate = 0,        // 无更新
+    UpdateAvailable,     // 检测到新版本，可下载
+    UpdateDownloading,   // 正在下载
+    UpdateReady,         // 下载并解压就绪，可安装
+};
 
 class Settings : public ToolModel
 {
@@ -41,12 +51,19 @@ public:
     bool queryHotkeyState(const QString& key);
 
     // 更新相关
-    void setUpNotify(bool enable);
-    void checkForUpdates();
+    void checkForUpdates();       // 主动检测更新（手动点击）
+    void autoCheckForUpdates();   // 自动检测更新（启动/定时）
+    void applyUpdateTimer();      // 根据配置应用/刷新定时检测
+    void downloadLatestUpdate();  // 下载最新更新（点击"立即下载"）
+    void installReadyUpdate();    // 安装就绪的更新（点击"立即安装"）
     bool checkVersion(const QString &remoteVersion);
     static bool updateApp();
     static bool copyDirectory(const QString &sourceDirPath, const QString &targetDirPath);
     static void clearUpdate();
+
+    // 更新状态查询
+    UpdateState updateState() const { return mUpdateState; }
+    QString updateVersion() const { return mUpdateVersion; }
 
 private:
     QDir mdbDir;
@@ -58,12 +75,19 @@ private:
     Config *mConfig;
 
     QNetworkAccessManager *mNetworkManager;
-    bool mNotify = false;       // 自动检测更新时不需要通知"已是最新"
-    bool mUpdate = false;       // 是否需要更新
+    QTimer *mUpdateTimer;       // 定时检测更新
+
+    // 更新状态
+    UpdateState mUpdateState = NoUpdate;
+    QString mUpdateVersion;
+    QString mUpdateUrl;
+    QString mUpdateChangelog;
 
     // 更新相关
-    void downloadUpPack(const QString& downloadUrl);
-    void installUpdate(const QString &zipFilePath);
+    void sendCheckRequest(bool isAuto);
+    void downloadUpPack(const QString& downloadUrl, bool silent);
+    bool prepareUpdate(const QString &zipFilePath);
+    void checkPendingUpdate();
     bool extractZip(const QString &zipFile, const QString &targetDir);
     bool inflateData(const QByteArray &compressedData, QByteArray &uncompressedData);
 
@@ -77,6 +101,7 @@ signals:
     void updateCheckFailed(const QString &error);
     void updateAvailable(const QString &newVersion, const QString &downloadUrl, const QString &changelog);
     void noUpdateAvailable();
+    void updateStateChanged();  // 更新状态变化（通知界面联动）
 
 public slots:
     void showWindow();

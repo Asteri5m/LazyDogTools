@@ -37,13 +37,10 @@ LazyDogTools::LazyDogTools(QObject *parent)
     TrayManager::instance().showMessage("程序启动成功", "欢迎使用，您的工具已准备就绪！");
     qInfo() << QString("程序加载完成 [%1ms]").arg(timer.elapsed()).toUtf8().constData();
 
-    // 检查更新 - 如果开启了自动更新
+    // 启动时自动检测更新（如果开启了自动更新）
     if (mSettings->loadConfig("自动更新") == "true")
     {
-        mSettings->checkForUpdates();
-    } else
-    {   // 如果没有开启自动更新，就会导致第一次“手动检查更新”没有通知
-        mSettings->setUpNotify(true);
+        mSettings->autoCheckForUpdates();
     }
 
     // 预热：延迟到事件循环空闲后，静默创建并离屏渲染各窗口，消除首次打开卡顿

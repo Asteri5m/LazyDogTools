@@ -123,6 +123,15 @@ void SettingsWidget::initBasePage()
     updateLayout->addLayout(updateRow);
     updateLayout->addWidget(new SeparatorLine());
 
+    // 自动下载
+    QHBoxLayout *autoDownloadRow = new QHBoxLayout();
+    MacSwitchButton *autoDownloadSwitchButton = new MacSwitchButton("自动下载");
+    autoDownloadRow->addWidget(createTitleWithHint("自动下载更新", "检测到新版本后自动静默下载"), 0, Qt::AlignCenter);
+    autoDownloadRow->addStretch(1);
+    autoDownloadRow->addWidget(autoDownloadSwitchButton);
+    updateLayout->addLayout(autoDownloadRow);
+    updateLayout->addWidget(new SeparatorLine());
+
     // 检测间隔
     QHBoxLayout *intervalRow = new QHBoxLayout();
     MacStyleSpinBox *intervalSpin = new MacStyleSpinBox();
@@ -136,13 +145,23 @@ void SettingsWidget::initBasePage()
     updateLayout->addLayout(intervalRow);
     updateLayout->addWidget(new SeparatorLine());
 
-    // 检查更新
+    // 检查更新（动态联动：根据更新状态变化标题/说明/按钮）
     QHBoxLayout *checkRow = new QHBoxLayout();
-    MacStyleButton *checkNewButton = new MacStyleButton("检查更新");
-    checkNewButton->setNormalColorBlue(true);
-    checkRow->addWidget(createTitleWithHint("检查更新", "手动检查是否有新版本可用"), 0, Qt::AlignCenter);
+    QLabel *checkTitleLabel = new QLabel("检查更新");
+    QLabel *checkHintLabel = createHintLabel("手动检查是否有新版本可用");
+    MacStyleButton *checkButton = new MacStyleButton("立即检查");
+    checkButton->setNormalColorBlue(true);
+
+    QWidget *checkTitleWidget = new QWidget();
+    QHBoxLayout *checkTitleLayout = new QHBoxLayout(checkTitleWidget);
+    checkTitleLayout->setContentsMargins(0, 0, 0, 0);
+    checkTitleLayout->setSpacing(6);
+    checkTitleLayout->addWidget(checkTitleLabel, 0, Qt::AlignBottom);
+    checkTitleLayout->addWidget(checkHintLabel, 0, Qt::AlignBottom);
+
+    checkRow->addWidget(checkTitleWidget, 0, Qt::AlignCenter);
     checkRow->addStretch(1);
-    checkRow->addWidget(checkNewButton);
+    checkRow->addWidget(checkButton);
     updateLayout->addLayout(checkRow);
 
 
@@ -236,6 +255,7 @@ void SettingsWidget::initBasePage()
     loadConfigHandler(startSwitchButton);
     loadConfigHandler(adminSwitchButton);
     loadConfigHandler(updateSwitchButton);
+    loadConfigHandler(autoDownloadSwitchButton);
     loadConfigHandler(intervalSpin);
     loadConfigHandler(levelComboBox);
     loadConfigHandler(modeComboBox);
@@ -248,13 +268,13 @@ void SettingsWidget::initBasePage()
     intervalSpin->setEnabled(updateSwitchButton->isChecked());
 
     // 连接槽 - 按钮
-    connect(checkNewButton,  SIGNAL(clicked()), this, SLOT(buttonClicked()));
     connect(exportLogButton, SIGNAL(clicked()), this, SLOT(buttonClicked()));
 
     // 连接槽 - 开关
-    connect(startSwitchButton,  SIGNAL(checkedChanged(bool)), this, SLOT(switchButtonChanged(bool)));
-    connect(adminSwitchButton,  SIGNAL(checkedChanged(bool)), this, SLOT(switchButtonChanged(bool)));
-    connect(updateSwitchButton, SIGNAL(checkedChanged(bool)), this, SLOT(switchButtonChanged(bool)));
+    connect(startSwitchButton,       SIGNAL(checkedChanged(bool)), this, SLOT(switchButtonChanged(bool)));
+    connect(adminSwitchButton,       SIGNAL(checkedChanged(bool)), this, SLOT(switchButtonChanged(bool)));
+    connect(updateSwitchButton,      SIGNAL(checkedChanged(bool)), this, SLOT(switchButtonChanged(bool)));
+    connect(autoDownloadSwitchButton, SIGNAL(checkedChanged(bool)), this, SLOT(switchButtonChanged(bool)));
 
     // 连接槽 - 下拉列表
     connect(levelComboBox, SIGNAL(currentTextChanged(QString)), this, SLOT(comboBoxChanged(QString)));
@@ -264,6 +284,57 @@ void SettingsWidget::initBasePage()
     connect(sizeSpin,      SIGNAL(valueChanged(int)), this, SLOT(spinBoxValueChanged(int)));
     connect(countSpin,     SIGNAL(valueChanged(int)), this, SLOT(spinBoxValueChanged(int)));
     connect(intervalSpin,  SIGNAL(valueChanged(int)), this, SLOT(spinBoxValueChanged(int)));
+
+    // 检查更新按钮：根据更新状态执行不同操作
+    connect(checkButton, &QPushButton::clicked, this, [this](bool) {
+        switch (mSettings->updateState()) {
+        case NoUpdate:
+            mSettings->checkForUpdates();
+            break;
+        case UpdateAvailable:
+            mSettings->downloadLatestUpdate();
+            break;
+        case UpdateReady:
+            mSettings->installReadyUpdate();
+            break;
+        case UpdateDownloading:
+            break;  // 下载中，忽略点击
+        }
+    });
+
+    // 更新状态联动：动态更新检查更新区域的标题/说明/按钮
+    auto refreshCheckUI = [this, checkTitleLabel, checkHintLabel, checkButton]() {
+        switch (mSettings->updateState()) {
+        case NoUpdate:
+            checkTitleLabel->setText("检查更新");
+            checkHintLabel->setText("手动检查是否有新版本可用");
+            checkButton->setText("立即检查");
+            checkButton->setEnabled(true);
+            break;
+        case UpdateAvailable:
+            checkTitleLabel->setText("下载更新");
+            checkHintLabel->setText(QString("检测到 v%1 版本可用").arg(mSettings->updateVersion()));
+            checkButton->setText("立即下载");
+            checkButton->setEnabled(true);
+            break;
+        case UpdateDownloading:
+            checkTitleLabel->setText("下载更新");
+            checkHintLabel->setText("正在下载更新...");
+            checkButton->setText("下载中");
+            checkButton->setEnabled(false);
+            break;
+        case UpdateReady:
+            checkTitleLabel->setText("安装更新");
+            checkHintLabel->setText(QString("v%1 已下载就绪").arg(mSettings->updateVersion()));
+            checkButton->setText("立即安装");
+            checkButton->setEnabled(true);
+            break;
+        }
+    };
+
+    // 初始刷新（处理设置窗口打开前已有更新状态的情况）
+    refreshCheckUI();
+    connect(mSettings, &Settings::updateStateChanged, this, refreshCheckUI);
 }
 
 // 初始化"应用"页面
@@ -853,9 +924,6 @@ void SettingsWidget::buttonClicked()
                         "手动打开文件：位于安装目录log文件夹下。\n",
                         MessageType::Critical);
         }
-    } else if (button->text() == "检查更新")
-    {
-        mSettings->checkForUpdates();
     } else if (button->text() == "更新历史")
     {
         showRichText("更新历史", ":/text/update_log.html");
@@ -899,6 +967,8 @@ void SettingsWidget::spinBoxValueChanged(int value)
         LogHandler::instance().setMaxSizeMB(value);
     } else if (key == "日志轮转数量") {
         LogHandler::instance().setMaxBackupCount(value);
+    } else if (key == "检测间隔") {
+        mSettings->applyUpdateTimer();  // 刷新定时检测
     }
 }
 
@@ -970,6 +1040,7 @@ void SettingsWidget::switchButtonChanged(bool checked)
         MacStyleSpinBox *intervalSpin = findChild<MacStyleSpinBox *>("检测间隔");
         if (intervalSpin)
             intervalSpin->setEnabled(checked);
+        mSettings->applyUpdateTimer();  // 刷新定时检测
     }
 }
 

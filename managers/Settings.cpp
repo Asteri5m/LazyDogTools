@@ -18,6 +18,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QProcess>
+#include <QTimer>
 
 
 Settings::Settings(QObject *parent)
@@ -29,6 +30,7 @@ Settings::Settings(QObject *parent)
     , mHotkeyMap(new HotkeyMap)
     , mHotkeyIdMap(new HotkeyIdMap)
     , mNetworkManager(new QNetworkAccessManager(this))
+    , mUpdateTimer(new QTimer(this))
 {
     initializeDatabase();
 
@@ -42,6 +44,7 @@ Settings::Settings(QObject *parent)
     mConfig->insert("开机自启动",    "true");
     mConfig->insert("管理员模式启动", "false");
     mConfig->insert("自动更新",      "true");
+    mConfig->insert("自动下载",      "false");
     mConfig->insert("检测间隔",      "0");
     mConfig->insert("日志等级",      "信息");
     mConfig->insert("日志轮转方式",  "日期");
@@ -64,6 +67,13 @@ Settings::Settings(QObject *parent)
     LogHandler::instance().setMaxBackupCount((*mConfig)["日志轮转数量"].toInt());
 
     LogHandler::instance().clearBuffer();
+
+    // 初始化定时检测更新
+    connect(mUpdateTimer, &QTimer::timeout, this, &Settings::autoCheckForUpdates);
+    applyUpdateTimer();
+
+    // 检测是否有上次未安装的更新（重启后自动提示安装）
+    checkPendingUpdate();
 
     // 注册开机自启
     if ((*mConfig)["开机自启动"] == "true")
@@ -110,13 +120,6 @@ Settings::~Settings()
     delete mConfig;
     delete mNetworkManager;
     mdb.close();
-
-    if (mUpdate)
-    {
-        QDir tempDirObj(UPDATE_DIR);
-        QString appPath = QDir::toNativeSeparators(tempDirObj.absoluteFilePath(APPLICATION_NAME));
-        UAC::runArguments("-update", true, appPath);
-    }
 }
 
 QString Settings::loadConfig(const QString &key) const
@@ -173,9 +176,25 @@ bool Settings::queryHotkeyState(const QString &key)
     return mHotkeyMap->value(key).sign;
 }
 
-void Settings::setUpNotify(bool enable)
+// 根据配置应用/刷新定时检测更新
+void Settings::applyUpdateTimer()
 {
-    mNotify = enable;
+    bool autoUpdate = mConfig->value("自动更新", "true") == "true";
+    int interval = mConfig->value("检测间隔", "0").toInt();
+
+    if (autoUpdate && interval > 0) {
+        // 检测间隔单位为小时，转换为毫秒
+        mUpdateTimer->start(interval * 60 * 60 * 1000);
+        qInfo() << QString("定时检测更新已启用，间隔 %1 小时").arg(interval);
+    } else {
+        mUpdateTimer->stop();
+    }
+}
+
+// 自动检测更新（启动/定时触发）
+void Settings::autoCheckForUpdates()
+{
+    sendCheckRequest(true);
 }
 
 
@@ -294,9 +313,16 @@ void Settings::onToolActiveChanged()
     emit toolActiveChanged();
 }
 
+// 主动检测更新（手动点击）
 void Settings::checkForUpdates()
 {
-    qInfo() << "检查更新...";
+    sendCheckRequest(false);
+}
+
+// 发起更新检查请求
+void Settings::sendCheckRequest(bool isAuto)
+{
+    qInfo() << (isAuto ? "自动" : "手动") << "检查更新...";
     QNetworkRequest request(QString(GITHUB_API_URL));
 
     // 设置 User-Agent & Accept 头
@@ -304,6 +330,7 @@ void Settings::checkForUpdates()
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/vnd.github.v3+json");
 
     QNetworkReply *reply = mNetworkManager->get(request);
+    reply->setProperty("isAuto", isAuto);  // 标记请求类型，响应时据此区分通知逻辑
     connect(reply, SIGNAL(finished()), this, SLOT(onUpdateReplyed()));
 }
 
@@ -312,12 +339,15 @@ void Settings::onUpdateReplyed()
     QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
     if (!reply) return;
 
+    // 读取请求类型标记（自动/主动），据此区分通知逻辑
+    const bool isAuto = reply->property("isAuto").toBool();
     reply->deleteLater();
 
     if (reply->error() != QNetworkReply::NoError)
     {
         qWarning() << "更新检查失败:" << reply->errorString();
-        TrayManager::instance().showMessage("检查更新", "检查更新失败, 请检查网络然后稍后重试。");
+        if (!isAuto)  // 仅主动检测通知失败
+            TrayManager::instance().showMessage("检查更新", "检查更新失败, 请检查网络然后稍后重试。");
         return;
     }
 
@@ -327,7 +357,8 @@ void Settings::onUpdateReplyed()
     if (doc.isNull())
     {
         qWarning() << "更新检查失败: 无效的更新信息格式";
-        TrayManager::instance().showMessage("检查更新", "更新检查失败: 无有效的更新信息");
+        if (!isAuto)
+            TrayManager::instance().showMessage("检查更新", "更新检查失败: 无有效的更新信息");
         return;
     }
 
@@ -338,7 +369,7 @@ void Settings::onUpdateReplyed()
 
     // 解析 GitHub API 响应
     latestVersion = obj["tag_name"].toString().replace("v", "");
-    // 优先获取 assets 中的 zip 文件下载链接
+    // 优先获取 assets 中的 zip 文件下载链接，并尝试从文件名提取更准确的版本号
     const QJsonValue assetsValue = obj.value("assets");
     if (assetsValue.isArray()) {
         const QJsonArray assets = assetsValue.toArray();
@@ -347,6 +378,14 @@ void Settings::onUpdateReplyed()
             const QString name = asset.value("name").toString();
             if (name.endsWith(".zip")) {
                 updateFileUrl = asset.value("browser_download_url").toString();
+                // 从文件名提取版本：LazyDogTools_v0.0.5.Beta.zip -> 0.0.5.Beta
+                // 文件名版本比 tag_name 更准确（tag 可能与实际发布版本不一致）
+                int vIndex = name.indexOf("_v");
+                if (vIndex >= 0) {
+                    QString fileVersion = name.mid(vIndex + 2);
+                    fileVersion.remove(".zip");
+                    latestVersion = fileVersion;
+                }
                 break;
             }
         }
@@ -361,28 +400,50 @@ void Settings::onUpdateReplyed()
     if (!checkVersion(latestVersion))
     {
         qInfo() << "当前已是最新版本。";
-        if (mNotify) TrayManager::instance().showMessage("检查更新", "当前已是最新版本。");
-        mNotify = true;
+        if (!isAuto)  // 仅主动检测通知"已是最新版本"
+            TrayManager::instance().showMessage("检查更新", "当前已是最新版本。");
         return;
     }
 
     qInfo() << "发现新版本:" << latestVersion;
-    if (showMessage(mToolWidget == nullptr ? nullptr : mToolWidget, QString("发现新版本-v%1").arg(latestVersion),
-                    changelog, MessageType::Info, Qt::MarkdownText, "立即更新", "稍后更新" ) != QDialog::Accepted)
-    {
-        qInfo() << "更新已取消";
-        return;
-    }
 
-    downloadUpPack(updateFileUrl);
+    // 记录更新状态
+    mUpdateVersion = latestVersion;
+    mUpdateUrl = updateFileUrl;
+    mUpdateChangelog = changelog;
+    mUpdateState = UpdateAvailable;
+    emit updateStateChanged();
+
+    if (isAuto)
+    {
+        // 自动检测：开启自动下载则静默下载，否则托盘通知
+        if (mConfig->value("自动下载", "false") == "true") {
+            downloadUpPack(updateFileUrl, true);
+        } else {
+            TrayManager::instance().showMessage("发现新版本",
+                QString("发现新版本 v%1，请到“首选项”中更新").arg(latestVersion));
+        }
+    }
+    // 主动检测：不弹窗，界面联动显示"立即下载"
 }
 
-void Settings::downloadUpPack(const QString &downloadUrl)
+void Settings::downloadLatestUpdate()
+{
+    downloadUpPack(mUpdateUrl, false);
+}
+
+void Settings::downloadUpPack(const QString &downloadUrl, bool silent)
 {
     qInfo() << "开始下载更新包";
-    TrayManager::instance().showMessage("检查更新", "开始下载更新包,在更新就绪后会通知您。");
+    mUpdateState = UpdateDownloading;
+    emit updateStateChanged();
+
+    if (!silent)
+        TrayManager::instance().showMessage("检查更新", "开始下载更新包,在更新就绪后会通知您。");
+
     QNetworkRequest request(downloadUrl);
     QNetworkReply *reply = mNetworkManager->get(request);
+    reply->setProperty("silent", silent);
     connect(reply, SIGNAL(finished()), this, SLOT(onDownloadFinished()));
 }
 
@@ -391,12 +452,16 @@ void Settings::onDownloadFinished()
     QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
     if (!reply) return;
 
+    const bool silent = reply->property("silent").toBool();
     reply->deleteLater();
 
     if (reply->error() != QNetworkReply::NoError)
     {
         qWarning() << "下载更新包失败:" << reply->errorString();
-        TrayManager::instance().showMessage("检查更新", "下载更新包失败, 请检查网络然后稍后重试。");
+        mUpdateState = UpdateAvailable;  // 恢复为可下载状态
+        emit updateStateChanged();
+        if (!silent)
+            TrayManager::instance().showMessage("检查更新", "下载更新包失败, 请检查网络然后稍后重试。");
         return;
     }
 
@@ -405,7 +470,10 @@ void Settings::onDownloadFinished()
     if (!file.open(QIODevice::WriteOnly))
     {
         qWarning() << "无法打开文件:" << filePath;
-        TrayManager::instance().showMessage("检查更新", "无法打开文件:" + filePath);
+        mUpdateState = UpdateAvailable;
+        emit updateStateChanged();
+        if (!silent)
+            TrayManager::instance().showMessage("检查更新", "无法打开文件:" + filePath);
         return;
     }
 
@@ -413,7 +481,32 @@ void Settings::onDownloadFinished()
     file.close();
 
     qInfo() << "更新包下载完成:" << filePath;
-    installUpdate(filePath);
+
+    // 解压更新包到 update/ 目录
+    if (!prepareUpdate(filePath)) {
+        mUpdateState = UpdateAvailable;
+        emit updateStateChanged();
+        if (!silent)
+            TrayManager::instance().showMessage("检查更新", "解压更新包失败");
+        return;
+    }
+
+    // 更新就绪
+    mUpdateState = UpdateReady;
+    emit updateStateChanged();
+
+    // 持久化版本号，供重启后读取
+    QFile versionFile(QDir(UPDATE_DIR).absoluteFilePath("version.txt"));
+    if (versionFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        versionFile.write(mUpdateVersion.toUtf8());
+        versionFile.close();
+    }
+
+    if (silent) {
+        // 自动下载完成，托盘通知
+        TrayManager::instance().showMessage("更新就绪",
+            QString("新版本 v%1 已下载完成，请到“首选项”中安装").arg(mUpdateVersion));
+    }
 }
 
 bool Settings::checkVersion(const QString &remoteVersion)
@@ -421,20 +514,20 @@ bool Settings::checkVersion(const QString &remoteVersion)
     qDebug() << "当前版本:" << CURRENT_VERSION << "远程版本:" << remoteVersion;
     QStringList currentParts = QString(CURRENT_VERSION).split('.');
     QStringList remoteParts = remoteVersion.split('.');
-    
+
     // 确保至少有3个部分
     while (currentParts.size() < 3) currentParts << "0";
     while (remoteParts.size() < 3) remoteParts << "0";
-    
-    for (int i = 0; i < 3; ++i) 
+
+    for (int i = 0; i < 3; ++i)
     {
         int current = currentParts[i].toInt();
         int remote = remoteParts[i].toInt();
-        
+
         if (remote > current) return true;
         if (remote < current) return false;
     }
-    
+
     return false;
 }
 
@@ -655,35 +748,63 @@ bool Settings::extractZip(const QString &zipFile, const QString &targetDir)
     return true;
 }
 
-void Settings::installUpdate(const QString &zipFilePath)
+// 解压更新包到 update/ 目录（供安装使用）
+bool Settings::prepareUpdate(const QString &zipFilePath)
 {
-    qInfo() << "准备安装更新";
+    qInfo() << "准备更新包";
     QDir tempDirObj(UPDATE_DIR);
     if (tempDirObj.exists()) {
         tempDirObj.removeRecursively();
     }
     QDir().mkpath(UPDATE_DIR);
 
-    // 解压更新包到临时目录
     if (!extractZip(zipFilePath, UPDATE_DIR)) {
         qWarning() << "解压更新包失败";
-        return;
+        return false;
     }
     qInfo() << "解压更新包完成";
 
-    // 删除更新包
     QFile::remove(zipFilePath);
+    return true;
+}
 
-    // 向用户确认重启
-    if (showMessage(mToolWidget == nullptr ? nullptr : mToolWidget, 
-        "更新完成", "更新完成，是否立即重启？", MessageType::Info, Qt::PlainText, "立即重启", "稍后重启" ) == QDialog::Accepted)
+// 安装已就绪的更新（点击"立即安装"或重启后自动提示）
+void Settings::installReadyUpdate()
+{
+    QDir tempDirObj(UPDATE_DIR);
+    QString appPath = QDir::toNativeSeparators(tempDirObj.absoluteFilePath(APPLICATION_NAME));
+
+    if (showMessage(mToolWidget == nullptr ? nullptr : mToolWidget,
+        "更新就绪", QString("新版本 v%1 已就绪，是否立即重启更新？").arg(mUpdateVersion),
+        MessageType::Info, Qt::PlainText, "立即重启", "稍后重启") == QDialog::Accepted)
     {
-        // 运行tmp目录下的程序，使用绝对路径
-        QString appPath = QDir::toNativeSeparators(tempDirObj.absoluteFilePath(APPLICATION_NAME));
         UAC::runArguments("-update", true, appPath);
         QCoreApplication::quit();
     }
-    else
-        mUpdate = true;
+    // 稍后重启：保持 UpdateReady 状态，下次重启时自动提示
+}
+
+// 检测是否有上次未安装的更新（重启后自动提示安装）
+void Settings::checkPendingUpdate()
+{
+    QDir updateDir(UPDATE_DIR);
+    if (!QFile::exists(updateDir.absoluteFilePath(APPLICATION_NAME)))
+        return;
+
+    // 读取持久化的版本号
+    QFile versionFile(updateDir.absoluteFilePath("version.txt"));
+    if (versionFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        mUpdateVersion = QString::fromUtf8(versionFile.readAll()).trimmed();
+        versionFile.close();
+    }
+
+    qInfo() << "检测到待安装的更新:" << mUpdateVersion;
+    mUpdateState = UpdateReady;
+    emit updateStateChanged();
+
+    // 延迟弹窗提示，等待事件循环就绪
+    QTimer::singleShot(1000, this, [this]() {
+        installReadyUpdate();
+    });
 }
     
