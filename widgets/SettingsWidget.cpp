@@ -318,6 +318,7 @@ void SettingsWidget::initBasePage()
             checkButton->setEnabled(true);
             break;
         case UpdateDownloading:
+            checkButton->clearFocus();  // 禁用前先清除焦点，避免焦点跳转到其他控件
             checkTitleLabel->setText("下载更新");
             checkHintLabel->setText("正在下载更新...");
             checkButton->setText("下载中");
