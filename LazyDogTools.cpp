@@ -7,6 +7,7 @@
 
 #include <QSysInfo>
 #include <QApplication>
+#include <QTimer>
 #include "LazyDogTools.h"
 #include "managers/Settings.h"
 #include "managers/TrayManager.h"
@@ -42,6 +43,9 @@ LazyDogTools::LazyDogTools(QObject *parent)
     {
         mSettings->autoCheckForUpdates();
     }
+
+    // 更新完成后展示更新内容（"立即体验"），延迟到事件循环就绪后
+    QTimer::singleShot(500, mSettings, &Settings::showUpdateCompleteDialogIfNeeded);
 
     // 预热：延迟到事件循环空闲后，静默创建并离屏渲染各窗口，消除首次打开卡顿
     mSettings->prewarmWindow();

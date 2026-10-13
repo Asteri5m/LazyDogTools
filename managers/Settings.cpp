@@ -19,6 +19,8 @@
 #include <QNetworkRequest>
 #include <QProcess>
 #include <QTimer>
+#include <QTextBrowser>
+#include <QVBoxLayout>
 
 
 Settings::Settings(QObject *parent)
@@ -285,6 +287,9 @@ void Settings::showWindow()
     }
     mToolWidget->show();
     mToolWidget->activateWindow();
+
+    // 首次打开首选项时，按需弹出更新内容弹窗
+    showUpdateDialogIfNeeded();
 }
 
 // 预热窗口：静默创建并离屏渲染一次，提前完成 SVG 插件加载、
@@ -316,6 +321,11 @@ void Settings::onToolActiveChanged()
 // 主动检测更新（手动点击）
 void Settings::checkForUpdates()
 {
+    // 已有更新正在下载或已就绪，忽略手动检查，避免重置状态重复下载
+    if (mUpdateState == UpdateDownloading || mUpdateState == UpdateReady) {
+        qInfo() << "已有更新进行中，忽略手动检查";
+        return;
+    }
     sendCheckRequest(false);
 }
 
@@ -407,6 +417,12 @@ void Settings::onUpdateReplyed()
 
     qInfo() << "发现新版本:" << latestVersion;
 
+    // 已有更新正在下载或已就绪，忽略本次检查结果，避免重置状态重复下载
+    if (mUpdateState == UpdateDownloading || mUpdateState == UpdateReady) {
+        qInfo() << "已有更新进行中，忽略本次检查结果";
+        return;
+    }
+
     // 记录更新状态
     mUpdateVersion = latestVersion;
     mUpdateUrl = updateFileUrl;
@@ -420,11 +436,19 @@ void Settings::onUpdateReplyed()
         if (mConfig->value("自动下载", "false") == "true") {
             downloadUpPack(updateFileUrl, true);
         } else {
+            // 自动检测到新版本但未开自动下载：标记待弹窗（打开首选项时提示下载）
+            mPendingUpdateDialog = true;
             TrayManager::instance().showMessage("发现新版本",
                 QString("发现新版本 v%1，请到“首选项”中更新").arg(latestVersion));
         }
     }
-    // 主动检测：不弹窗，界面联动显示"立即下载"
+    else
+    {
+        // 主动检测：立即弹更新内容弹窗，用户确认后开始下载
+        if (showUpdateDialog("发现新版本", "立即下载", true)) {
+            downloadLatestUpdate();
+        }
+    }
 }
 
 void Settings::downloadLatestUpdate()
@@ -495,15 +519,21 @@ void Settings::onDownloadFinished()
     mUpdateState = UpdateReady;
     emit updateStateChanged();
 
-    // 持久化版本号，供重启后读取
+    // 持久化版本号和更新日志，供重启后读取
     QFile versionFile(QDir(UPDATE_DIR).absoluteFilePath("version.txt"));
     if (versionFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
         versionFile.write(mUpdateVersion.toUtf8());
         versionFile.close();
     }
+    QFile changelogFile(QDir(UPDATE_DIR).absoluteFilePath("changelog.md"));
+    if (changelogFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        changelogFile.write(mUpdateChangelog.toUtf8());
+        changelogFile.close();
+    }
 
     if (silent) {
-        // 自动下载完成，托盘通知
+        // 自动下载完成：标记待弹窗（打开首选项时提示安装）
+        mPendingUpdateDialog = true;
         TrayManager::instance().showMessage("更新就绪",
             QString("新版本 v%1 已下载完成，请到“首选项”中安装").arg(mUpdateVersion));
     }
@@ -579,6 +609,12 @@ bool Settings::copyDirectory(const QString &sourceDirPath, const QString &target
     QFileInfoList fileList = sourceDir.entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
     for (auto it = fileList.constBegin(); it != fileList.constEnd(); ++it) {
         const QFileInfo &fileInfo = *it;
+
+        // 跳过更新元数据文件（version.txt / changelog.md），避免复制到目标目录
+        const QString fileName = fileInfo.fileName();
+        if (fileName == "version.txt" || fileName == "changelog.md")
+            continue;
+
         QString sourcePath = fileInfo.absoluteFilePath();
         QString targetPath = targetDir.filePath(fileInfo.fileName());
 
@@ -610,9 +646,34 @@ void Settings::clearUpdate()
 {
     QDir tempDirObj(UPDATE_DIR);
     if (tempDirObj.exists()) {
+        // 删除前保存更新信息（版本 + 日志），供更新完成后展示更新内容
+        QFile versionFile(tempDirObj.absoluteFilePath("version.txt"));
+        QFile changelogFile(tempDirObj.absoluteFilePath("changelog.md"));
+        QString version, changelog;
+        if (versionFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            version = QString::fromUtf8(versionFile.readAll()).trimmed();
+            versionFile.close();
+        }
+        if (changelogFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            changelog = QString::fromUtf8(changelogFile.readAll());
+            changelogFile.close();
+        }
+
+        // 写入更新完成标记文件，供正常启动后展示（第一行版本号，其余为更新日志）
+        if (!version.isEmpty()) {
+            QDir().mkpath(DIR_DB);
+            QFile markerFile(QDir(DIR_DB).absoluteFilePath("update_complete.txt"));
+            if (markerFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+                markerFile.write(version.toUtf8());
+                markerFile.write("\n");
+                markerFile.write(changelog.toUtf8());
+                markerFile.close();
+            }
+        }
+
         tempDirObj.removeRecursively();
     }
-    
+
     qInfo() << "更新完成,当前版本:" << CURRENT_VERSION;
 }
 
@@ -771,17 +832,22 @@ bool Settings::prepareUpdate(const QString &zipFilePath)
 // 安装已就绪的更新（点击"立即安装"或重启后自动提示）
 void Settings::installReadyUpdate()
 {
-    QDir tempDirObj(UPDATE_DIR);
-    QString appPath = QDir::toNativeSeparators(tempDirObj.absoluteFilePath(APPLICATION_NAME));
-
     if (showMessage(mToolWidget == nullptr ? nullptr : mToolWidget,
         "更新就绪", QString("新版本 v%1 已就绪，是否立即重启更新？").arg(mUpdateVersion),
         MessageType::Info, Qt::PlainText, "立即重启", "稍后重启") == QDialog::Accepted)
     {
-        UAC::runArguments("-update", true, appPath);
-        QCoreApplication::quit();
+        doInstallUpdate();
     }
     // 稍后重启：保持 UpdateReady 状态，下次重启时自动提示
+}
+
+// 实际执行更新安装（不弹确认）
+void Settings::doInstallUpdate()
+{
+    QDir tempDirObj(UPDATE_DIR);
+    QString appPath = QDir::toNativeSeparators(tempDirObj.absoluteFilePath(APPLICATION_NAME));
+    UAC::runArguments("-update", true, appPath);
+    QCoreApplication::quit();
 }
 
 // 检测是否有上次未安装的更新（重启后自动提示安装）
@@ -798,13 +864,104 @@ void Settings::checkPendingUpdate()
         versionFile.close();
     }
 
+    // 读取持久化的更新日志
+    QFile changelogFile(updateDir.absoluteFilePath("changelog.md"));
+    if (changelogFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        mUpdateChangelog = QString::fromUtf8(changelogFile.readAll());
+        changelogFile.close();
+    }
+
     qInfo() << "检测到待安装的更新:" << mUpdateVersion;
     mUpdateState = UpdateReady;
     emit updateStateChanged();
 
-    // 延迟弹窗提示，等待事件循环就绪
+    // 下次启动直接执行更新（无需确认），更新完成后展示更新内容
     QTimer::singleShot(1000, this, [this]() {
-        installReadyUpdate();
+        doInstallUpdate();
     });
+}
+
+// 打开首选项时按需弹出更新内容弹窗
+void Settings::showUpdateDialogIfNeeded()
+{
+    if (!mPendingUpdateDialog) return;
+    mPendingUpdateDialog = false;  // 只弹一次
+
+    if (mUpdateState == UpdateAvailable) {
+        // 检测到新版本但未下载：提示下载
+        if (showUpdateDialog("发现新版本", "立即下载", true)) {
+            downloadLatestUpdate();
+        }
+    } else if (mUpdateState == UpdateReady) {
+        // 新版本已就绪：提示安装（点"立即安装"直接安装，不再二次确认）
+        if (showUpdateDialog("更新就绪", "立即安装", true)) {
+            doInstallUpdate();
+        }
+    }
+}
+
+// 更新完成后展示更新内容弹窗（"立即体验"）
+void Settings::showUpdateCompleteDialogIfNeeded()
+{
+    QFile markerFile(QDir(DIR_DB).absoluteFilePath("update_complete.txt"));
+    if (!markerFile.open(QIODevice::ReadOnly | QIODevice::Text)) return;
+
+    const QString content = QString::fromUtf8(markerFile.readAll());
+    markerFile.close();
+
+    // 无论是否展示都删除标记文件，避免重复弹出
+    QFile::remove(markerFile.fileName());
+
+    // 解析：第一行为版本号，其余为更新日志
+    const int newlineIndex = content.indexOf('\n');
+    mUpdateVersion = newlineIndex >= 0 ? content.left(newlineIndex).trimmed() : content.trimmed();
+    mUpdateChangelog = newlineIndex >= 0 ? content.mid(newlineIndex + 1) : QString();
+
+    if (mUpdateVersion.isEmpty()) return;
+
+    showUpdateDialog("更新完成", "立即体验", false);
+}
+
+// 显示更新内容弹窗，返回用户是否点击了主按钮（actionText）
+bool Settings::showUpdateDialog(const QString &title, const QString &actionText, bool allowLater)
+{
+    QDialog dialog(mToolWidget);
+    dialog.setWindowTitle(title);
+    dialog.setFixedSize(480, 400);
+
+    QVBoxLayout *layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(20, 16, 20, 16);
+    layout->setSpacing(12);
+
+    // 版本标题
+    QLabel *versionLabel = new QLabel(QString("新版本 v%1").arg(mUpdateVersion), &dialog);
+    versionLabel->setStyleSheet("font-size: 16px; font-weight: bold;");
+    layout->addWidget(versionLabel);
+
+    // 更新日志
+    QTextBrowser *browser = new QTextBrowser(&dialog);
+    browser->setOpenExternalLinks(true);
+    if (mUpdateChangelog.isEmpty()) {
+        browser->setPlainText("本次更新未提供更新日志。");
+    } else {
+        browser->setMarkdown(mUpdateChangelog);
+    }
+    layout->addWidget(browser, 1);
+
+    // 按钮
+    QHBoxLayout *btnLayout = new QHBoxLayout();
+    btnLayout->addStretch(1);
+    if (allowLater) {
+        MacStyleButton *laterBtn = new MacStyleButton("稍后", &dialog);
+        connect(laterBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
+        btnLayout->addWidget(laterBtn);
+    }
+    MacStyleButton *actionBtn = new MacStyleButton(actionText, &dialog);
+    actionBtn->setNormalColorBlue(true);
+    connect(actionBtn, &QPushButton::clicked, &dialog, &QDialog::accept);
+    btnLayout->addWidget(actionBtn);
+    layout->addLayout(btnLayout);
+
+    return dialog.exec() == QDialog::Accepted;
 }
     

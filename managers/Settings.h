@@ -65,6 +65,11 @@ public:
     UpdateState updateState() const { return mUpdateState; }
     QString updateVersion() const { return mUpdateVersion; }
 
+    // 打开首选项时按需弹出更新内容弹窗（检测到新版本/更新就绪时提示）
+    void showUpdateDialogIfNeeded();
+    // 更新完成后展示更新内容弹窗（"立即体验"）
+    void showUpdateCompleteDialogIfNeeded();
+
 private:
     QDir mdbDir;
     QString mdbName;
@@ -82,12 +87,15 @@ private:
     QString mUpdateVersion;
     QString mUpdateUrl;
     QString mUpdateChangelog;
+    bool mPendingUpdateDialog = false;  // 有待在打开首选项时弹出的更新提示
 
     // 更新相关
     void sendCheckRequest(bool isAuto);
     void downloadUpPack(const QString& downloadUrl, bool silent);
     bool prepareUpdate(const QString &zipFilePath);
     void checkPendingUpdate();
+    bool showUpdateDialog(const QString &title, const QString &actionText, bool allowLater);  // 显示更新内容弹窗
+    void doInstallUpdate();  // 实际执行安装（不弹确认）
     bool extractZip(const QString &zipFile, const QString &targetDir);
     bool inflateData(const QByteArray &compressedData, QByteArray &uncompressedData);
 
