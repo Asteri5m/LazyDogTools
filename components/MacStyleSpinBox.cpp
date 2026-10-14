@@ -15,6 +15,7 @@
 #include <QWheelEvent>
 #include <QEnterEvent>
 #include <QEvent>
+#include <QTimer>
 
 namespace {
 constexpr int kButtonAreaWidth = 18;  // 右侧上下按钮区域宽度
@@ -43,12 +44,19 @@ MacStyleSpinBox::MacStyleSpinBox(QWidget *parent)
     layout->setSpacing(0);
     layout->addWidget(mEdit);
 
-    // 输入完成时校正数值并发出信号
+    // 滚轮防抖提交：停止滚动一段时间后才提交最终值
+    mCommitTimer = new QTimer(this);
+    mCommitTimer->setSingleShot(true);
+    mCommitTimer->setInterval(300);
+    connect(mCommitTimer, &QTimer::timeout, this, &MacStyleSpinBox::commitValue);
+
+    // 输入完成时校正数值并提交（值未变化则不会触发 valueChanged）
     connect(mEdit, &QLineEdit::editingFinished, this, [this]() {
+        mCommitTimer->stop();  // 停止可能残留的滚轮防抖
         int v = mEdit->text().toInt();
         mValue = qBound(mMin, v, mMax);
         mEdit->setText(QString::number(mValue));
-        emit valueChanged(mValue);
+        commitValue();
         emit editingFinished();
     });
 
@@ -66,12 +74,14 @@ void MacStyleSpinBox::setRange(int min, int max)
     mMax = max;
     mEdit->setValidator(new QIntValidator(mMin, mMax, mEdit));
     mValue = qBound(mMin, mValue, mMax);
+    mCommittedValue = mValue;  // 外部设置视为已提交，不触发 valueChanged
     mEdit->setText(QString::number(mValue));
 }
 
 void MacStyleSpinBox::setValue(int value)
 {
     mValue = qBound(mMin, value, mMax);
+    mCommittedValue = mValue;  // 外部设置视为已提交，不触发 valueChanged
     mEdit->setText(QString::number(mValue));
 }
 
@@ -89,14 +99,23 @@ void MacStyleSpinBox::stepBy(int step)
     }
     mValue = qBound(mMin, base + step, mMax);
     mEdit->setText(QString::number(mValue));
-    emit valueChanged(mValue);
+    // 不在此处提交，由调用方决定提交时机（点击立即提交、滚轮防抖提交）
+}
+
+void MacStyleSpinBox::commitValue()
+{
+    // 仅当值相对上次提交真正变化时才发出 valueChanged，避免无意义的持久化
+    if (mValue != mCommittedValue) {
+        mCommittedValue = mValue;
+        emit valueChanged(mValue);
+    }
 }
 
 void MacStyleSpinBox::paintEvent(QPaintEvent *event)
 {
     Q_UNUSED(event);
     QPainter p(this);
-    p.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
+    p.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
 
     drawBackgroundAndBorder(p);
     drawArrows(p);
@@ -219,6 +238,7 @@ void MacStyleSpinBox::mousePressEvent(QMouseEvent *event)
                 mDownPressed = true;
                 stepBy(-1);
             }
+            commitValue();  // 点击上下按钮立即提交
             update();
             return;
         }
@@ -243,6 +263,7 @@ void MacStyleSpinBox::wheelEvent(QWheelEvent *event)
         return;
     }
     stepBy(event->angleDelta().y() > 0 ? 1 : -1);
+    mCommitTimer->start();  // 重置防抖定时器，停止滚动后才提交最终值
     event->accept();
 }
 

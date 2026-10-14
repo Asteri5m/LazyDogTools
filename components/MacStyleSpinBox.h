@@ -10,6 +10,7 @@
 #include <QLineEdit>
 
 class ThemeManager;
+class QTimer;
 
 class MacStyleSpinBox : public QWidget
 {
@@ -45,6 +46,7 @@ protected:
 
 private:
     void stepBy(int step);
+    void commitValue();  // 值真正变化时提交（emit valueChanged）
     void drawBackgroundAndBorder(QPainter &painter);
     void drawArrows(QPainter &painter);
 
@@ -52,6 +54,8 @@ private:
     int mMin { 1 };
     int mMax { 100 };
     int mValue { 1 };
+    int mCommittedValue { 1 };  // 已提交（已持久化）的值，用于判断是否真正变化
+    QTimer *mCommitTimer;       // 滚轮防抖定时器，停止滚动后才提交
     bool mIsHovered { false };
     bool mHasFocus { false };
     bool mUpPressed { false };
