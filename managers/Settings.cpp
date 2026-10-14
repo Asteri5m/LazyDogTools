@@ -68,6 +68,8 @@ Settings::Settings(QObject *parent)
     LogHandler::instance().setMaxSizeMB((*mConfig)["日志轮转大小"].toInt());
     LogHandler::instance().setMaxBackupCount((*mConfig)["日志轮转数量"].toInt());
 
+    // 配置加载完成后，按正确模式执行一次轮转（构造函数仅打开了文件，未轮转）
+    LogHandler::instance().rotateLogs();
     LogHandler::instance().clearBuffer();
 
     // 初始化定时检测更新

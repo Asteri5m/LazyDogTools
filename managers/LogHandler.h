@@ -73,6 +73,7 @@ private:
 
 
     bool enablePrint(QtMsgType type);
+    void openLogFile();  // 仅打开日志文件（不轮转）
     void backupOldLogs();
     void deleteOldLogs();
     QString generateBackupName(const QFileInfo &fileInfo);

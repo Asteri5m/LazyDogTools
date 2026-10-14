@@ -155,7 +155,7 @@ public:
             }
 
             // 尝试使用管理员权限重新创建
-            qDebug() << "尝试使用管理员权限设置开机启动";
+            qInfo() << "尝试使用管理员权限设置开机启动";
             return runArguments("-startup", true);
         }
         else
@@ -163,7 +163,7 @@ public:
             // 如果快捷方式不存在，说明已经没有开机启动
             if (!QFile::exists(lnkFilePath))
             {
-                qDebug() << "开机启动已移除";
+                qInfo() << "开机启动已移除";
                 return true;
             }
 
@@ -171,7 +171,7 @@ public:
             bool removed = QFile::remove(lnkFilePath);
             if (removed)
             {
-                qDebug() << "成功移除开机启动";
+                qInfo() << "成功移除开机启动";
             }
             else
             {

@@ -17,19 +17,18 @@ LogHandler::LogHandler()
     :mLogDir(DIR_LOG)
     ,mLogLevel(Undefined)
 {
-    // 初始化日志文件
-    rotateLogs();
+    // 仅打开日志文件，轮转延后到配置加载后执行（避免用默认模式误轮转）
+    openLogFile();
 
     setvbuf(stdout, nullptr, _IONBF, 0);
 }
 
 LogHandler::~LogHandler()
 {
-    // 意外终止时输出缓冲区
+    // 意外终止时输出缓冲区（不轮转，轮转由正常写日志流程控制）
     if (!mLogBuffer.isEmpty()){
-        rotateLogs();
-        LogHandler::instance().setLogLevel(DebugLevel);
-        LogHandler::instance().clearBuffer();
+        setLogLevel(DebugLevel);
+        clearBuffer();
     }
     mLogFile.close();
 }
@@ -57,7 +56,8 @@ void LogHandler::writeLog(QtMsgType type, const QString& tag, const QString& msg
 {
     QMutexLocker locker(&mMutex);
 
-    if (mLogDate != QDate::currentDate()) {
+    // 仅日期轮转模式下跨天才触发轮转；大小轮转模式不按日期轮转
+    if (mRotateMode == DateRotate && mLogDate != QDate::currentDate()) {
         rotateLogs();
     }
 
@@ -113,20 +113,26 @@ void LogHandler::rotateLogs()
         mLogFile.close();
     }
 
-    if (!mLogDir.exists()) {
-        mLogDir.mkpath(".");
-    }
-
     // 在文件打开前轮转文件，否则无法轮转
     backupOldLogs();
     deleteOldLogs();
+
+    openLogFile();
+}
+
+void LogHandler::openLogFile()
+{
+    mLogDate = QDate::currentDate();
+
+    if (!mLogDir.exists()) {
+        mLogDir.mkpath(".");
+    }
 
     QString logFileName = mLogDir.filePath("log.txt");
     mLogFile.setFileName(logFileName);
 
     if (!mLogFile.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)) {
         qFatal() << "Failed to open log file:" << logFileName;
-        return;
     }
 }
 
@@ -143,6 +149,11 @@ void LogHandler::backupOldLogs()
     if (mRotateMode == DateRotate) {
         // 日期轮转：若日志仍是当天产生，则无需轮转（防御性判断）
         if (fileInfo.lastModified().date() == mLogDate) {
+            return;
+        }
+    } else {
+        // 大小轮转：未达阈值则无需轮转，继续追加写入
+        if (fileInfo.size() < static_cast<qint64>(mMaxSizeMB) * 1024 * 1024) {
             return;
         }
     }

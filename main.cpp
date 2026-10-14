@@ -52,13 +52,17 @@ int main(int argc, char *argv[])
             {
                 if (UAC::runAsAdmin())
                 {
-                    qDebug() << "正在以管理员权限启动程序";
                     return 0; // 当前普通权限的程序实例退出
                 }
                 else
                     qWarning() << "管理员权限启动失败，将以普通权限继续运行";
             }
             s.deleteLater();
+        }
+
+        if (UAC::isRunAsAdmin())
+        {
+            qInfo() << "正在以管理员权限启动程序";
         }
 
         // 设置字体
