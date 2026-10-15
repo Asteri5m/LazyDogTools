@@ -16,9 +16,6 @@ TrayManager::TrayManager(QObject *parent)
     mTrayIcon->setIcon(QIcon(":/ico/favicon.ico"));
     mTrayIcon->setToolTip("LazyDogTools");
     mTrayIcon->setContextMenu(mTrayMenu);
-
-    mTrayMenu->setWindowFlags(Qt::Popup | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint);
-
     mTrayIcon->show();
 }
 

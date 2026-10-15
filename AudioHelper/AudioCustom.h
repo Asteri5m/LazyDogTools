@@ -254,6 +254,7 @@ public:
         mPathLineView->setWrapping(false);
         mPathLineView->setSelectionMode(QListView::SingleSelection);
         mPathLineView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        mPathLineView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
         layout->addWidget(mPathLineView);
         layout->addWidget(mPathLineEdit);
@@ -429,6 +430,7 @@ public:
     explicit AudioChoiceDialog(const QString &text=QString(), QWidget *parent = nullptr) : QDialog(parent) {
         // 设置对话框标题
         setWindowTitle("请选择音频设备");
+        setStyleSheet("QDialog { background-color: " COLOR_BG_WIDGET "; }");
 
         // 创建一个 QLabel 来描述下拉框的用途
         QLabel* label;
@@ -490,6 +492,7 @@ public:
     explicit TagSwitchDialog(QWidget *parent = nullptr) : QDialog(parent) {
         // 设置对话框标题
         setWindowTitle("请选择应用场景");
+        setStyleSheet("QDialog { background-color: " COLOR_BG_WIDGET "; }");
 
         // 创建一个 QLabel 来描述下拉框的用途
         QLabel* label = new QLabel("请选择该任务的应用场景:", this);

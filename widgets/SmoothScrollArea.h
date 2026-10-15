@@ -17,6 +17,9 @@ class SmoothScrollArea : public QScrollArea
 public:
     explicit SmoothScrollArea(QWidget *parent = nullptr);
 
+    // 设置内容部件，并自动让其背景透明（Qt 6.12 起内容部件默认会填充灰底）
+    void setWidget(QWidget *widget);
+
 protected:
     void wheelEvent(QWheelEvent *event) override;
 

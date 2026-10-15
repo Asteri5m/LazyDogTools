@@ -4,13 +4,19 @@
  */
 
 #include "SmoothScrollArea.h"
+#include <QPalette>
 
 SmoothScrollArea::SmoothScrollArea(QWidget *parent)
     : QScrollArea(parent)
 {
     setFrameShape(QFrame::NoFrame);
 
+    // 透明背景（Qt 6.12 起 viewport 默认会填充灰色背景，需显式关闭自动填充）
+    setAttribute(Qt::WA_TranslucentBackground);
+    setAutoFillBackground(false);
     viewport()->setAttribute(Qt::WA_TranslucentBackground);
+    viewport()->setAutoFillBackground(false);
+    viewport()->setBackgroundRole(QPalette::NoRole);
 
     setWidgetResizable(true);
 
@@ -96,6 +102,16 @@ SmoothScrollArea::SmoothScrollArea(QWidget *parent)
             )";
         horizontalScrollBar()->setStyleSheet(scrollBarStyle);
         verticalScrollBar()->setStyleSheet(scrollBarStyle);
+}
+
+void SmoothScrollArea::setWidget(QWidget *widget)
+{
+    QScrollArea::setWidget(widget);
+    if (widget) {
+        // 内容部件默认会继承 viewport 的调色板背景，需显式关闭填充
+        widget->setAttribute(Qt::WA_TranslucentBackground);
+        widget->setAutoFillBackground(false);
+    }
 }
 
 void SmoothScrollArea::wheelEvent(QWheelEvent *event)

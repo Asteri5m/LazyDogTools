@@ -17,6 +17,9 @@ SelectionDialog::SelectionDialog(QWidget *parent)
 {
     setWindowTitle("添加关联项");
     setFixedSize(460, 520);
+    setStyleSheet(
+        "QDialog { background-color: " COLOR_BG_WIDGET "; }"
+    );
 
     // 创建垂直布局
     QVBoxLayout *layout = new QVBoxLayout(this);

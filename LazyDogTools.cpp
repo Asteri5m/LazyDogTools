@@ -8,6 +8,7 @@
 #include <QSysInfo>
 #include <QApplication>
 #include <QTimer>
+#include <QElapsedTimer>
 #include "LazyDogTools.h"
 #include "managers/Settings.h"
 #include "managers/TrayManager.h"

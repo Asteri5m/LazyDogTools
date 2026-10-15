@@ -716,7 +716,7 @@ void SettingsWidget::initHotkeyPage()
 
             // 名字用应用名+热键名，形成唯一值
             CustomKeySequenceEdit *keyEdit = new CustomKeySequenceEdit("hotkey:" + it->Name + ":" + hotkey.Name);
-            keyEdit->setFixedWidth(100);
+            keyEdit->setFixedWidth(120);
 
             // 左文案右控件
             QHBoxLayout *rowLayout = new QHBoxLayout();
@@ -861,6 +861,14 @@ void SettingsWidget::showRichText(const QString &title, const QString &fileName)
     dialog->setWindowTitle(title);
     dialog->resize(640, 400);
     dialog->setFixedWidth(640);
+    dialog->setStyleSheet(
+        QString("QDialog { background-color: %1; }"
+                "QTextBrowser { background-color: %2; border: 1px solid %3; border-radius: %4px; }")
+            .arg(COLOR_BG_WIDGET)
+            .arg(COLOR_BG_CARD)
+            .arg(COLOR_BORDER_DARK)
+            .arg(RADIUS_MEDIUM)
+    );
 
     // 主垂直布局
     QVBoxLayout *mainLayout = new QVBoxLayout(dialog);

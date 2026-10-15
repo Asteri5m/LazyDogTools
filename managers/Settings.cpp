@@ -930,6 +930,14 @@ bool Settings::showUpdateDialog(const QString &title, const QString &actionText,
     QDialog dialog(mToolWidget);
     dialog.setWindowTitle(title);
     dialog.setFixedSize(480, 400);
+    dialog.setStyleSheet(
+        QString("QDialog { background-color: %1; }"
+                "QTextBrowser { background-color: %2; border: 1px solid %3; border-radius: %4px; }")
+            .arg(COLOR_BG_WIDGET)
+            .arg(COLOR_BG_CARD)
+            .arg(COLOR_BORDER_DARK)
+            .arg(RADIUS_MEDIUM)
+    );
 
     QVBoxLayout *layout = new QVBoxLayout(&dialog);
     layout->setContentsMargins(20, 16, 20, 16);
