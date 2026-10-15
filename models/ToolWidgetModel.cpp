@@ -31,7 +31,7 @@ void ToolWidgetModel::onAcrylicOpacityChanged(int opacity)
     setAcrylicOpacity(opacity);
 }
 
-void ToolWidgetModel::setDefaultStyle(bool menuRight)
+void ToolWidgetModel::setDefaultStyle()
 {
     // 全局背景，渲染整体背景用，否则会黑屏
     QVBoxLayout *backLayout = new QVBoxLayout(this);
@@ -42,7 +42,8 @@ void ToolWidgetModel::setDefaultStyle(bool menuRight)
     mOverLayout = new QHBoxLayout(backWidget);
     mMainLayout = new QGridLayout();
     mOverLayout->setSpacing(PADDING_MEDIUM);
-    mOverLayout->setContentsMargins(MARGIN_MEDIUM, MARGIN_TINY, MARGIN_MEDIUM , MARGIN_MEDIUM);
+    // mOverLayout->setContentsMargins(MARGIN_MEDIUM, MARGIN_TINY, MARGIN_MEDIUM , MARGIN_MEDIUM);
+    mOverLayout->setContentsMargins(MARGIN_MEDIUM, MARGIN_TINY, 0, MARGIN_MEDIUM);
     mMainLayout->setContentsMargins(0, 0, 0, 0);
 
     // 菜单栏背景
@@ -69,16 +70,8 @@ void ToolWidgetModel::setDefaultStyle(bool menuRight)
     mStackedWidget->setAttribute(Qt::WA_TranslucentBackground);
     mMainLayout->addWidget(mStackedWidget);
 
-    if (menuRight)
-    {
-        mOverLayout->addLayout(mMainLayout);
-        mOverLayout->addWidget(mMenuWidget); 
-    }
-    else
-    {
-        mOverLayout->addWidget(mMenuWidget);
-        mOverLayout->addLayout(mMainLayout);
-    }
+    mOverLayout->addWidget(mMenuWidget);
+    mOverLayout->addLayout(mMainLayout);
 
     QString style = QString(
         "QPushButton, QPushButton * {"

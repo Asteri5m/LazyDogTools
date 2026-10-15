@@ -69,7 +69,7 @@
 
 #define COMBOBOX_HEIGHT      23
 #define SLIDER_HEIGHT        20
-#define SCROLLBAR_WIDTH      12
+#define SCROLLBAR_WIDTH      8
 
 #define CHECKBOX_SIZE        14
 #define HINT_LABEL_SIZE      16

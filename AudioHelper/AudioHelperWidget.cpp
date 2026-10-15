@@ -66,7 +66,7 @@ void AudioHelperWidget::initHomePage()
     mainLayout->addWidget(tabWidget);
     mainLayout->addLayout(footLayout);
 
-    mainLayout->setContentsMargins(MARGIN_TINY, MARGIN_TINY, MARGIN_TINY, MARGIN_TINY);
+    mainLayout->setContentsMargins(MARGIN_TINY, MARGIN_TINY, MARGIN_TINY + SCROLLBAR_WIDTH, MARGIN_TINY);
     tabLayout->setContentsMargins(MARGIN_TINY, MARGIN_TINY, MARGIN_TINY, MARGIN_TINY);
     tabWidget->setCornerRadius(RADIUS_XLARGE);
     tabWidget->setBorderWidth(1);
@@ -165,7 +165,7 @@ void AudioHelperWidget::initPrefsPage()
     scrollArea->setWidget(containerWidget);
     
     layout->setContentsMargins(0, MARGIN_TINY, 0, MARGIN_TINY);
-    mainLayout->setContentsMargins(MARGIN_TINY, 0, MARGIN_TINY, 0);
+    mainLayout->setContentsMargins(MARGIN_TINY, 0, MARGIN_TINY + SCROLLBAR_WIDTH, 0);
     mainLayout->setSpacing(10);
 
     // 模式

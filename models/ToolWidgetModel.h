@@ -29,7 +29,7 @@ private slots:
     void onAcrylicOpacityChanged(int opacity);
 
 public slots:
-    void setDefaultStyle(bool menuRight = false);
+    void setDefaultStyle();
     void addTab(QWidget* page, const QString &icon = nullptr, const QString &name = nullptr);
     void finalizeSetup();
     void showFirstPage();
