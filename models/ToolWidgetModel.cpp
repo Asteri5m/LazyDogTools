@@ -49,7 +49,7 @@ void ToolWidgetModel::setDefaultStyle()
     // 菜单栏背景
     mMenuWidget = new TransparentWidget();
     mMenuWidget->setFixedWidth(72);
-    mMenuWidget->setCornerRadius(RADIUS_LARGE);
+    mMenuWidget->setCornerRadius(RADIUS_LARGE + MARGIN_MEDIUM);
     mMenuWidget->setBorderWidth(1);
     mMenuWidget->setBorderColor(QColor(COLOR_BORDER));
     mMenuWidget->setSolidColor(QColor(COLOR_BG_CARD));
@@ -62,9 +62,9 @@ void ToolWidgetModel::setDefaultStyle()
 
     mMenuLayout = new QVBoxLayout(mMenuWidget);
     mMenuLayout->addStretch();
-    mMenuLayout->setContentsMargins(0, MARGIN_LARGE, 0, MARGIN_LARGE);
+    mMenuLayout->setContentsMargins(0, MARGIN_MEDIUM, 0, MARGIN_MEDIUM);
     mMenuLayout->setAlignment(Qt::AlignCenter);
-    mMenuLayout->setSpacing(15);
+    mMenuLayout->setSpacing(PADDING_MEDIUM);
 
     mStackedWidget = new QStackedWidget();
     mStackedWidget->setAttribute(Qt::WA_TranslucentBackground);
