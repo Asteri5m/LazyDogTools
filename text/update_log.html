@@ -1,3 +1,24 @@
+<h1><strong>v0.0.7 【Beta】</strong></h1>
+<h2><strong>🚀 优化</strong></h2>
+<ul>
+  <li><p>界面风格全面统一：苹果风格圆角卡片、统一间距、悬浮滚动条（悬停显示、离开自动隐藏）</p></li>
+  <li><p>更新流程体验优化：更新弹窗支持 Markdown 更新日志与完整的下载、安装、重启流程，支持自动更新配置、下载重定向和常见 ZIP 压缩包兼容，并在安装完成后自动清理</p></li>
+  <li><p>升级适配 Qt 6.12.0</p></li>
+</ul>
+<h2><strong>♻️ 重构</strong></h2>
+<ul>
+  <li><p>全新 QML 界面，与全新的主题和外观</p></li>
+  <li><p>移除旧 Qt Widgets 界面与业务组件（<code>SettingsWidget</code>、<code>AudioHelperWidget</code>、<code>SelectionDialog</code> 等），统一迁移至 QML 组件库与页面</p></li>
+  <li><p>后端接口整理：<code>ThemeManager</code>、<code>ToolManager</code>、<code>Settings</code>、<code>AudioHelper</code>、<code>TaskMonitor</code> 提供统一的 QML 调用接口</p></li>
+  <li><p>新增 <code>AcrylicBackend</code>，封装 DWM 窗口材质、自定义最大化与无边框窗口行为</p></li>
+  <li><p>项目结构与模块划分调整，提升可维护性</p></li>
+</ul>
+<h2><strong>🐞 修复</strong></h2>
+<ul>
+  <li><p>修复日志初始化与轮转模式判断异常的问题</p></li>
+  <li><p>修复 v0.0.6 自动更新流程中状态重置、下载安装异常与清理不彻底的问题</p></li>
+</ul>
+<hr />
 <h1><strong>v0.0.6 【Beta】</strong></h1>
 <h2><strong>✨ 新增</strong></h2>
 <ul>

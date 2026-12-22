@@ -6,9 +6,12 @@
  */
 
 #include <QMetaEnum>
+#include <QDir>
+#include <QFileInfo>
 #include "AudioHelper.h"
 #include "AudioDatabase.h"
 #include "managers/TrayManager.h"
+#include "AudioManager.h"
 
 AudioHelper::AudioHelper(QObject *parent)
     : ToolModel{ parent }
@@ -38,7 +41,7 @@ AudioHelper::AudioHelper(QObject *parent)
     // 从数据库读取并更新配置
     for (auto it = mConfig->begin(); it != mConfig->end(); ++it)
     {
-        (*mConfig)[it.key()] = mDatabase->queryConfig(it.key(),it.value());
+        (*mConfig)[it.key()] = mDatabase->queryConfig(it.key(), it.value());
     }
 
     // 从数据库读取关联任务数据
@@ -51,7 +54,6 @@ AudioHelper::AudioHelper(QObject *parent)
     mServer->setNotify(mConfig->value("切换时通知") == "true");
     mServer->setMode(mModeMap->value(mConfig->value("任务模式")));
     mServer->setScene(mSceneMap->value(mConfig->value("场景识别")));
-    mServer->start();
 }
 
 AudioHelper::~AudioHelper()
@@ -66,15 +68,27 @@ AudioHelper::~AudioHelper()
 
 void AudioHelper::showWindow()
 {
-    if (mToolWidget == nullptr)
-    {
-        mToolWidget = new AudioHelperWidget(mRelatedList, mConfig, mDatabase);
-        connect(mToolWidget, SIGNAL(closed()), this, SLOT(toolWindowClosed()));
-        connect(mToolWidget, SIGNAL(windowEvent(QString,QString)), this, SLOT(toolWindowEvent(QString,QString)));
-        connect(mToolWidget, SIGNAL(configChanged(QString,QString)), this, SLOT(saveConfig(QString,QString)));
+    emit showWindowRequested();
+}
+
+void AudioHelper::activate()
+{
+    if (mActive)
+        return;
+    mActive = true;
+    mServer->start();
+    qInfo() << "音频助手后台服务已启动";
+}
+
+void AudioHelper::deactivate()
+{
+    if (mActive) {
+        mActive = false;
+        mServer->stop();
+        qInfo() << "音频助手后台服务已停止";
     }
-    mToolWidget->show();
-    mToolWidget->activateWindow();
+    // 停用工具时关闭已打开的音频助手窗口
+    emit hideWindowRequested();
 }
 
 void AudioHelper::saveConfig(const QString &key, const QString &value)
@@ -87,8 +101,9 @@ void AudioHelper::saveConfig(const QString &key, const QString &value)
         else if (key == "场景识别")
             mServer->setScene(mSceneMap->value(value));
         else if (key == "切换时通知")
-            mServer->setNotify(value == "true" ? true : false);
+            mServer->setNotify(value == "true");
 
+        emit configChanged(key, value);
         return;
     }
     qWarning() << QString("save config %1(%2) to database failed").arg(key).arg(value);
@@ -96,7 +111,6 @@ void AudioHelper::saveConfig(const QString &key, const QString &value)
 
 void AudioHelper::hotKeyEvent(const QString &event)
 {
-    // {"切换模式", "锁定设备", "切换场景"},
     if (event == "切换模式")
         return nextMode();
     else if (event == "切换场景")
@@ -105,6 +119,189 @@ void AudioHelper::hotKeyEvent(const QString &event)
         return lockDevice();
     qWarning() << "未知快捷键:" << event;
 }
+
+// ============ QML 后端接口 ============
+
+QString AudioHelper::queryConfig(const QString &key)
+{
+    return mConfig->value(key, QString());
+}
+
+void AudioHelper::setConfig(const QString &key, const QString &value)
+{
+    saveConfig(key, value);
+}
+
+int AudioHelper::relatedCount() const
+{
+    return mRelatedList->length();
+}
+
+QString AudioHelper::relatedName(int index) const
+{
+    if (index < 0 || index >= mRelatedList->length()) return QString();
+    return mRelatedList->at(index).taskInfo.name;
+}
+
+QString AudioHelper::relatedPath(int index) const
+{
+    if (index < 0 || index >= mRelatedList->length()) return QString();
+    return mRelatedList->at(index).taskInfo.path;
+}
+
+QString AudioHelper::relatedType(int index) const
+{
+    if (index < 0 || index >= mRelatedList->length()) return QString();
+    return mRelatedList->at(index).typeInfo.type;
+}
+
+QString AudioHelper::relatedTag(int index) const
+{
+    if (index < 0 || index >= mRelatedList->length()) return QString();
+    return mRelatedList->at(index).typeInfo.tag;
+}
+
+QString AudioHelper::relatedDeviceName(int index) const
+{
+    if (index < 0 || index >= mRelatedList->length()) return QString();
+    return mRelatedList->at(index).audioDeviceInfo.name;
+}
+
+QString AudioHelper::relatedDeviceId(int index) const
+{
+    if (index < 0 || index >= mRelatedList->length()) return QString();
+    return mRelatedList->at(index).audioDeviceInfo.id;
+}
+
+QString AudioHelper::relatedIconSource(int index) const
+{
+    if (index < 0 || index >= mRelatedList->length()) return QString();
+    const QString path = mRelatedList->at(index).taskInfo.path;
+    if (path.isEmpty()) return QString();
+    return QString("image://icon/%1").arg(path);
+}
+
+bool AudioHelper::isDuplicate(const QString &taskPath)
+{
+    RelatedList queryList;
+    mDatabase->queryItems("taskPath", taskPath, &queryList);
+    return !queryList.isEmpty();
+}
+
+QString AudioHelper::addRelated(const QString &taskName, const QString &taskPath,
+                                const QString &type, const QString &deviceName,
+                                const QString &deviceId)
+{
+    TypeInfo typeInfo{type, ""};
+    TaskInfo taskInfo{taskName, taskPath, 0};
+    AudioDeviceInfo audioDeviceInfo{deviceName, deviceId};
+    RelatedItem relatedItem{0, taskInfo, typeInfo, audioDeviceInfo};
+
+    if (!mDatabase->insertItem(relatedItem))
+        return mDatabase->lastError();
+
+    mRelatedList->append(relatedItem);
+    emit relatedListChanged();
+    return QString();
+}
+
+QString AudioHelper::removeRelated(int index)
+{
+    if (index < 0 || index >= mRelatedList->length())
+        return "无效的索引";
+
+    const RelatedItem relatedItem = mRelatedList->at(index);
+    if (!mDatabase->deleteItem(relatedItem.id))
+        return mDatabase->lastError();
+
+    mRelatedList->removeAt(index);
+    emit relatedListChanged();
+    return QString();
+}
+
+QString AudioHelper::changeRelatedDevice(int index, const QString &deviceName, const QString &deviceId)
+{
+    if (index < 0 || index >= mRelatedList->length())
+        return "无效的索引";
+
+    RelatedItem &relatedItem = (*mRelatedList)[index];
+    relatedItem.audioDeviceInfo.name = deviceName;
+    relatedItem.audioDeviceInfo.id = deviceId;
+
+    if (!mDatabase->updateItem(relatedItem))
+        return mDatabase->lastError();
+
+    emit relatedListChanged();
+    return QString();
+}
+
+QString AudioHelper::setRelatedTag(int index, const QString &tag)
+{
+    if (index < 0 || index >= mRelatedList->length())
+        return "无效的索引";
+
+    RelatedItem &relatedItem = (*mRelatedList)[index];
+    relatedItem.typeInfo.tag = tag;
+
+    if (!mDatabase->updateItem(relatedItem))
+        return mDatabase->lastError();
+
+    emit relatedListChanged();
+    return QString();
+}
+
+QStringList AudioHelper::deviceNames()
+{
+    QStringList names;
+    AudioDeviceList deviceList;
+    AudioManager::getAudioOutDeviceList(&deviceList);
+    for (auto it = deviceList.constBegin(); it != deviceList.constEnd(); ++it)
+        names.append(it.key());
+    return names;
+}
+
+QString AudioHelper::deviceIdByName(const QString &name)
+{
+    AudioDeviceList deviceList;
+    AudioManager::getAudioOutDeviceList(&deviceList);
+    return deviceList.value(name);
+}
+
+QStringList AudioHelper::listDrives()
+{
+    QStringList drives;
+    for (const QFileInfo &info : QDir::drives())
+        drives.append(info.absoluteFilePath());
+    return drives;
+}
+
+QStringList AudioHelper::listDirectory(const QString &path, bool *ok)
+{
+    QStringList entries;
+    QDir dir(path);
+    if (path.endsWith(":"))
+        dir = QDir(path + "/");
+
+    if (!dir.exists()) {
+        if (ok) *ok = false;
+        return entries;
+    }
+
+    dir.setSorting(QDir::DirsFirst | QDir::Name | QDir::IgnoreCase);
+    const QFileInfoList list = dir.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot);
+    for (const QFileInfo &info : list)
+        entries.append(info.absoluteFilePath());
+
+    if (ok) *ok = true;
+    return entries;
+}
+
+bool AudioHelper::isDirectory(const QString &path)
+{
+    return QFileInfo(path).isDir();
+}
+
+// ============ 内部逻辑 ============
 
 void AudioHelper::nextMode()
 {
@@ -147,9 +344,7 @@ void AudioHelper::checkRelateds()
     AudioManager::getAudioOutDeviceList(&deviceList);
     QStringList nameList = deviceList.keys();
     QStringList idList = deviceList.values();
-    // 建立反向map
     QMap<QString, QString> idToName;
-    // 记录询问过并确认要替换的设备:old id - new id
     QMap<QString, QString> changeDevice;
     for (auto it = deviceList.constBegin(); it != deviceList.constEnd(); ++it) {
         idToName[it.value()] = it.key();
@@ -157,7 +352,6 @@ void AudioHelper::checkRelateds()
 
     for (auto item = mRelatedList->begin(); item != mRelatedList->end(); ++item)
     {
-        // 依次比对校验
         AudioDeviceInfo *audioDeviceInfo = &(item->audioDeviceInfo);
 
         // 信息无误
@@ -168,82 +362,50 @@ void AudioHelper::checkRelateds()
         if (mIgnoreMap->contains(audioDeviceInfo->id))
             continue;
 
-        // id存在，说明名字变更,静默变更同步即可
+        // id存在，说明名字变更，静默同步
         if (idList.contains(audioDeviceInfo->id))
         {
-            qDebug() <<"任务:" << item->taskInfo.name << ", 设备名称存在变更:" << audioDeviceInfo->name << "->" << idToName.value(audioDeviceInfo->id);
             audioDeviceInfo->name = idToName.value(audioDeviceInfo->id);
             if (!mDatabase->updateItem(*item))
-            {
-                qCritical() << "Failed to update item:" << mDatabase->lastError();
-                audioDeviceInfo->id = audioDeviceInfo->id;
-                // 添加 id 到忽略列表
                 mIgnoreMap->insert(audioDeviceInfo->id, 3);
-            }
             continue;
         }
 
-        // 名字存在，则说明id变更，静默变更同步即可
+        // 名字存在，说明id变更，静默同步
         if (nameList.contains(audioDeviceInfo->name))
         {
-            qDebug() <<"任务:" << item->taskInfo.name << ", 设备ID存在变更:" << audioDeviceInfo->name;
-            QString oldId = audioDeviceInfo->id;
             audioDeviceInfo->id = deviceList.value(audioDeviceInfo->name);
             if (!mDatabase->updateItem(*item))
-            {
-                qCritical() << "Failed to update item:" << mDatabase->lastError();
-                audioDeviceInfo->id = oldId;
-                // 添加 old id 到忽略列表
                 mIgnoreMap->insert(audioDeviceInfo->id, 3);
-            }
             continue;
         }
 
-        // 两个信息都找不到，说明设备移除：询问是否需要修改关联项
+        // 设备离线：请求 QML 弹窗选择替换设备
         if (mIgnoreMap->value(audioDeviceInfo->id, 0) >= 10)
-            continue;   // 只询问一次
-
-        QString newName;
-        QString newId;
-        // 询问过
-        if (changeDevice.contains(audioDeviceInfo->id))
-        {
-            newId = changeDevice.value(audioDeviceInfo->id);
-            newName = idToName.value(newId);
-        }
-        // 未询问过
-        else
-        {
-            qWarning() << "设备离线:" << audioDeviceInfo->name;
-            QString text = QString("检测到原设备【%1】已移除\n\n"
-                                   "是否将任务关联项替换为以下新设备？\n"
-                                   "选择[取消]即忽略变更，在[设备重新接入]并[重启应用]后依旧生效。\n\n").arg(audioDeviceInfo->name);
-            AudioChoiceDialog choiceDialog(text, mToolWidget);
-            if (choiceDialog.exec() != QDialog::Accepted) {
-                qInfo() << "离线设备" << audioDeviceInfo->name << "使用替换: 取消选择";
-                // 添加 id 到忽略列表
-                mIgnoreMap->insert(audioDeviceInfo->id, 10);
-                continue;
-            }
-
-            AudioDeviceInfo* deviceInfo = choiceDialog.selectedOption();
-            newName = deviceInfo->name;
-            newId   = deviceInfo->id;
-            qInfo() << "离线设备"  << audioDeviceInfo->name << "使用替换: " <<  deviceInfo->name;
-        }
-
-        QString oldId = audioDeviceInfo->id;
-        audioDeviceInfo->name = newName;
-        audioDeviceInfo->id   = newId;
-        if (!mDatabase->updateItem(*item))
-        {
-            qCritical() << "Failed to update item:" << mDatabase->lastError();
-            // 添加 id 到忽略列表
-            mIgnoreMap->insert(audioDeviceInfo->id, 10);
-
             continue;
-        }
-        changeDevice[oldId] = newId;
+
+        qWarning() << "设备离线:" << audioDeviceInfo->name;
+        int index = item - mRelatedList->begin();
+        emit offlineDeviceDetected(index, audioDeviceInfo->name, audioDeviceInfo->id);
     }
     qInfo() << "设备情况校验完成";
+}
+
+void AudioHelper::replaceOfflineDevice(int index, const QString &deviceName, const QString &deviceId)
+{
+    if (index < 0 || index >= mRelatedList->length())
+        return;
+
+    RelatedItem &item = (*mRelatedList)[index];
+    item.audioDeviceInfo.name = deviceName;
+    item.audioDeviceInfo.id = deviceId;
+    if (!mDatabase->updateItem(item))
+        qCritical() << "Failed to update item:" << mDatabase->lastError();
+    else
+        emit relatedListChanged();
+}
+
+void AudioHelper::ignoreOfflineDevice(const QString &deviceId)
+{
+    mIgnoreMap->insert(deviceId, 10);
 }

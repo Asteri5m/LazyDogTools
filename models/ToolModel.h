@@ -10,7 +10,6 @@
 
 #include <QObject>
 #include <QKeySequence>
-#include "ToolWidgetModel.h"
 
 typedef std::function<void()> Function;
 
@@ -43,12 +42,20 @@ public slots:
     virtual void toolWindowClosed();
     virtual void toolWindowEvent(const QString &type, const QString &context);
     virtual void hotKeyEvent(const QString &event);
+    // 工具启用/禁用生命周期：启动或停止后台服务
+    virtual void activate();
+    virtual void deactivate();
+
+signals:
+    // 请求展示工具窗口（QML 侧响应，替代 Widgets 窗口）
+    void showWindowRequested();
+    // 请求关闭/隐藏工具窗口（工具停用时由 QML 侧响应）
+    void hideWindowRequested();
+    // 工具窗口关闭
+    void closed();
 
 private:
     TrayList*   mTray;          // 托盘菜单项
-
-protected:
-    ToolWidgetModel* mToolWidget;
 };
 
 #endif // TOOLMODEL_H

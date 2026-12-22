@@ -82,7 +82,7 @@ private:
 
     QDir mLogDir;
     QFile mLogFile;
-    QMutex mMutex;
+    mutable QMutex mMutex;
     QDate mLogDate;
     LogLevel mLogLevel;
     LogBuffer mLogBuffer;

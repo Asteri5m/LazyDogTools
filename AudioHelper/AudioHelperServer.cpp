@@ -95,6 +95,10 @@ void AudioHelperServer::setTimer(const uint msec)
 
 void AudioHelperServer::server()
 {
+    // 已停止（工具被禁用）时不再执行设备切换
+    if (!mState)
+        return;
+
     if(!audioServerMutex.try_lock())
         return;
 

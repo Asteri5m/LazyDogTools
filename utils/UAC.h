@@ -60,7 +60,8 @@ public:
             safeArguments = QString("\"%1\"").arg(arguments);
         }
 
-        QString workingDir = QFileInfo(program).absolutePath();
+        QString workingDir = program.isEmpty() ? QCoreApplication::applicationDirPath()
+                                               : QFileInfo(program).absolutePath();
 
         // 安全转换
         std::wstring wFullPath = fullPath.toStdWString();

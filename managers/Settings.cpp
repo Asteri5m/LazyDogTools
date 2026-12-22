@@ -6,10 +6,12 @@
  */
 
 #include "Settings.h"
-#include "widgets/SettingsWidget.h"
 #include "LogHandler.h"
 #include "utils/Custom.h"
+#include "utils/UAC.h"
 #include "TrayManager.h"
+#include <QApplication>
+#include <QCoreApplication>
 #include <QSqlQuery>
 #include <QSqlError>
 #include <QJsonDocument>
@@ -19,9 +21,78 @@
 #include <QNetworkRequest>
 #include <QProcess>
 #include <QTimer>
-#include <QTextBrowser>
-#include <QVBoxLayout>
+#include <QDirIterator>
+#include <QFileInfo>
 
+namespace {
+
+QString appDirPath()
+{
+    return QCoreApplication::applicationDirPath();
+}
+
+QString updateDirPath()
+{
+    return QDir(appDirPath()).absoluteFilePath(UPDATE_DIR);
+}
+
+QString dataDirPath()
+{
+    return QDir(appDirPath()).absoluteFilePath(DIR_DB);
+}
+
+int parseVersionPart(const QString &part)
+{
+    // 仅取前导数字，兼容 0.0.6.Beta / 0.0.6-beta 等写法
+    int end = 0;
+    while (end < part.size() && part.at(end).isDigit())
+        ++end;
+    return part.left(end).toInt();
+}
+
+// 从热键配置键（hotkey:<工具名>:<热键名>）中提取工具名
+QString hotkeyToolName(const QString &key)
+{
+    if (!key.startsWith(QLatin1String("hotkey:")))
+        return QString();
+    const QString rest = key.mid(7);
+    const int colon = rest.indexOf(QLatin1Char(':'));
+    return colon > 0 ? rest.left(colon) : QString();
+}
+
+// 将更新包中可能存在的顶层/多层目录拍平到 update/ 根目录，
+// 保证 update/LazyDogTools.exe 位于根层，供后续覆盖安装使用
+void flattenUpdateDir(const QString &updateDir)
+{
+    QDir root(updateDir);
+    const QString targetExe = root.absoluteFilePath(APPLICATION_NAME);
+
+    for (int guard = 0; guard < 4 && !QFile::exists(targetExe); ++guard) {
+        QDirIterator it(updateDir, QStringList{APPLICATION_NAME}, QDir::Files,
+                        QDirIterator::Subdirectories);
+        QString exeDir;
+        while (it.hasNext()) {
+            it.next();
+            const QString dir = it.fileInfo().absolutePath();
+            if (exeDir.isEmpty() || dir.size() < exeDir.size())
+                exeDir = dir;
+        }
+        if (exeDir.isEmpty() || exeDir == root.absolutePath())
+            break;
+
+        const QString rel = root.relativeFilePath(exeDir);
+        const QString first = rel.section(QLatin1Char('/'), 0, 0);
+        if (first.isEmpty() || first == QLatin1String(".") || first.startsWith(QLatin1String("..")))
+            break;
+
+        const QString sourceDir = root.absoluteFilePath(first);
+        if (!Settings::copyDirectory(sourceDir, root.absolutePath()))
+            break;
+        QDir(sourceDir).removeRecursively();
+    }
+}
+
+} // namespace
 
 Settings::Settings(QObject *parent)
     : ToolModel{ parent }
@@ -100,14 +171,14 @@ Settings::Settings(QObject *parent)
         if (enabled)
             toolManager.createTool(it.key());
         else
-            toolManager.disableTool(it->Name);
+            toolManager.disableTool(it.key());
 
         // 热键
         for (const auto& hotkey : it->HotkeyList)
         {
             QString name = QString("hotkey:%1:%2").arg(it->Name).arg(hotkey.Name);
             QString hotkeyValue = loadConfigFromDB(name, "");
-            HotkeyInfo hotkeyInfo{hotkeyValue, false, 0};
+            HotkeyInfo hotkeyInfo{"", false, 0};
             mConfig->insert(name, hotkeyValue);
             mHotkeyMap->insert(name, hotkeyInfo);
             if (enabled && !hotkeyValue.isEmpty())
@@ -131,18 +202,62 @@ QString Settings::loadConfig(const QString &key) const
     return mConfig->value(key, QString());
 }
 
-bool Settings::saveConfig(const QString &key, const QString &value) const
+bool Settings::saveConfig(const QString &key, const QString &value)
 {
     if (saveConfigToDB(key, value))
     {
         mConfig->insert(key, value);
+
+        // 日志相关设置立即应用到日志处理器
+        if (key == "日志等级")
+            LogHandler::instance().setLogLevel(LogHandler::logLevelFromString(value));
+        else if (key == "日志轮转方式")
+            LogHandler::instance().setRotateMode(value == "大小" ? SizeRotate : DateRotate);
+        else if (key == "日志轮转大小")
+            LogHandler::instance().setMaxSizeMB(value.toInt());
+        else if (key == "日志轮转数量")
+            LogHandler::instance().setMaxBackupCount(value.toInt());
+        else if (key.startsWith(QLatin1String("enable:")))
+            // 工具启用状态切换时同步该工具的全局热键
+            updateToolHotkeys(key.mid(7), value == "true");
+
         return true;
     }
     return false;
 }
 
+void Settings::updateToolHotkeys(const QString &toolName, bool enabled)
+{
+    const QString prefix = QStringLiteral("hotkey:%1:").arg(toolName);
+    for (auto it = mConfig->constBegin(); it != mConfig->constEnd(); ++it)
+    {
+        if (!it.key().startsWith(prefix))
+            continue;
+        const QString hotkeyKey = it.key();
+        if (enabled) {
+            if (it.value().isEmpty())
+                continue;
+            // 禁用期间已注销，重新启用时按保存的配置恢复注册
+            if (!mHotkeyMap->contains(hotkeyKey) || mHotkeyMap->value(hotkeyKey).id == 0)
+                registerHotkey(hotkeyKey, QKeySequence(it.value()));
+        } else {
+            if (mHotkeyMap->contains(hotkeyKey))
+                unregisterHotkey(hotkeyKey);
+        }
+    }
+}
+
 bool Settings::registerHotkey(const QString &key, const QKeySequence &keySequence)
 {
+    // 工具未启用时不占用系统热键，配置值仍由 saveConfig 保存，启用后恢复注册
+    const QString toolName = hotkeyToolName(key);
+    if (!toolName.isEmpty() && !ToolManager::instance().toolEnabled(toolName)) {
+        (*mHotkeyMap)[key].id = 0;
+        (*mHotkeyMap)[key].sign = false;
+        (*mHotkeyMap)[key].key = "";
+        return true;
+    }
+
     for (int id=1; id <= mHotkeyMap->size()+1; id++)
     {   // 找一个未使用的id
         if (mHotkeyIdMap->contains(id))
@@ -166,11 +281,13 @@ void Settings::unregisterHotkey(const QString &key)
         return;
 
     int id = mHotkeyMap->value(key).id;
-    mHotkeyManager->unregisterHotkey(id);
+    if (id > 0) {
+        mHotkeyManager->unregisterHotkey(id);
+        mHotkeyIdMap->remove(id);
+    }
     (*mHotkeyMap)[key].id = 0;
     (*mHotkeyMap)[key].sign = false;
     (*mHotkeyMap)[key].key = "";
-    mHotkeyIdMap->remove(id);
 }
 
 bool Settings::queryHotkeyState(const QString &key)
@@ -178,6 +295,43 @@ bool Settings::queryHotkeyState(const QString &key)
     if (!mHotkeyMap->contains(key))
         return false;
     return mHotkeyMap->value(key).sign;
+}
+
+bool Settings::isHotkeyConflict(const QString &key)
+{
+    if (!mHotkeyMap->contains(key))
+        return false;
+    const QString toolName = hotkeyToolName(key);
+    if (!toolName.isEmpty() && !ToolManager::instance().toolEnabled(toolName))
+        return false;
+    const HotkeyInfo &info = mHotkeyMap->value(key);
+    // 已设置热键值，但注册失败（sign == false）→ 冲突
+    return !info.key.isEmpty() && !info.sign;
+}
+
+bool Settings::setApplicationStartup(bool enabled)
+{
+    return UAC::setApplicationStartup(enabled);
+}
+
+QString Settings::logDirPath() const
+{
+    return QDir(DIR_LOG).absolutePath();
+}
+
+QString Settings::readTextFile(const QString &filePath) const
+{
+    // qrc:/ 前缀转换为 :/（QFile 不识别 qrc: scheme）
+    QString path = filePath;
+    if (path.startsWith("qrc:/"))
+        path = ":" + path.mid(4);
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return QString();
+    const QString content = QString::fromUtf8(file.readAll());
+    file.close();
+    return content;
 }
 
 // 根据配置应用/刷新定时检测更新
@@ -280,38 +434,27 @@ QString Settings::loadConfigFromDB(const QString &key, const QString &defaultVal
 
 void Settings::showWindow()
 {
-    if (mToolWidget == nullptr)
-    {
-        mToolWidget = new SettingsWidget(this);
-        connect(mToolWidget, SIGNAL(closed()), this, SLOT(toolWindowClosed()));
-        connect(mToolWidget, SIGNAL(windowEvent(QString,QString)), this, SLOT(toolWindowEvent(QString,QString)));
-        connect(mToolWidget, SIGNAL(toolActiveChanged()), this, SLOT(onToolActiveChanged()));
-    }
-    mToolWidget->show();
-    mToolWidget->activateWindow();
+    // QML 主窗口承载首选项界面；此处仅请求展示
+    emit showWindowRequested();
 
     // 首次打开首选项时，按需弹出更新内容弹窗
     showUpdateDialogIfNeeded();
 }
 
-// 预热窗口：静默创建并离屏渲染一次，提前完成 SVG 插件加载、
-// FreeType 字体引擎初始化与字形缓存构建，消除首次打开卡顿
+// 预热窗口：QML 引擎启动时已自动完成资源加载，无需离屏预热
 void Settings::prewarmWindow()
 {
-    mToolWidget = new SettingsWidget(this);
-    QPixmap pixmap(mToolWidget->size());
-    mToolWidget->render(&pixmap);
-    mToolWidget->close();
-    mToolWidget->deleteLater();
-    mToolWidget = nullptr;
+    // 无操作，保留接口兼容
 }
 
 void Settings::onHotkeyPressed(int id)
 {
     QStringList infos = mHotkeyIdMap->value(id).split(":");
+    if (infos.size() < 3)
+        return;
     qDebug() << QString("id: %1, tool: %2, enevt: %3").arg(id).arg(infos[1]).arg(infos[2]).toUtf8().constData();
     ToolModel *tool = ToolManager::instance().getCreatedTool(infos[1]);
-    if (tool != nullptr)
+    if (tool != nullptr && ToolManager::instance().toolEnabled(infos[1]))
         tool->hotKeyEvent(infos[2]);
 }
 
@@ -337,9 +480,11 @@ void Settings::sendCheckRequest(bool isAuto)
     qInfo() << (isAuto ? "自动" : "手动") << "检查更新...";
     QNetworkRequest request(QString(GITHUB_API_URL));
 
-    // 设置 User-Agent & Accept 头
+    // 设置 User-Agent & Accept 头，并允许重定向
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                         QNetworkRequest::NoLessSafeRedirectPolicy);
     request.setHeader(QNetworkRequest::UserAgentHeader, "LazyDogTools");
-    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/vnd.github.v3+json");
+    request.setRawHeader("Accept", "application/vnd.github+json");
 
     QNetworkReply *reply = mNetworkManager->get(request);
     reply->setProperty("isAuto", isAuto);  // 标记请求类型，响应时据此区分通知逻辑
@@ -408,6 +553,13 @@ void Settings::onUpdateReplyed()
     qDebug() << "版本:" << latestVersion;
     qDebug() << "下载链接:" << updateFileUrl;
 
+    if (latestVersion.isEmpty() || updateFileUrl.isEmpty()) {
+        qWarning() << "更新检查失败: 未找到有效的版本或更新包信息";
+        if (!isAuto)
+            TrayManager::instance().showMessage("检查更新", "更新检查失败: 未找到有效的更新包。");
+        return;
+    }
+
     // 比较版本号
     if (!checkVersion(latestVersion))
     {
@@ -446,10 +598,8 @@ void Settings::onUpdateReplyed()
     }
     else
     {
-        // 主动检测：立即弹更新内容弹窗，用户确认后开始下载
-        if (showUpdateDialog("发现新版本", "立即下载", true)) {
-            downloadLatestUpdate();
-        }
+        // 主动检测：立即弹更新内容弹窗，由 QML 侧按钮触发下载
+        showUpdateDialog("发现新版本", "立即下载", true);
     }
 }
 
@@ -460,7 +610,15 @@ void Settings::downloadLatestUpdate()
 
 void Settings::downloadUpPack(const QString &downloadUrl, bool silent)
 {
-    qInfo() << "开始下载更新包";
+    if (downloadUrl.isEmpty() || mUpdateUrl.isEmpty()) {
+        qWarning() << "下载链接为空，无法下载更新包";
+        mUpdateState = UpdateAvailable;
+        emit updateStateChanged();
+        TrayManager::instance().showMessage("检查更新", "未找到可用的更新包下载链接。");
+        return;
+    }
+
+    qInfo() << "开始下载更新包:" << downloadUrl;
     mUpdateState = UpdateDownloading;
     emit updateStateChanged();
 
@@ -468,6 +626,9 @@ void Settings::downloadUpPack(const QString &downloadUrl, bool silent)
         TrayManager::instance().showMessage("检查更新", "开始下载更新包,在更新就绪后会通知您。");
 
     QNetworkRequest request(downloadUrl);
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                         QNetworkRequest::NoLessSafeRedirectPolicy);
+    request.setHeader(QNetworkRequest::UserAgentHeader, "LazyDogTools");
     QNetworkReply *reply = mNetworkManager->get(request);
     reply->setProperty("silent", silent);
     connect(reply, SIGNAL(finished()), this, SLOT(onDownloadFinished()));
@@ -486,58 +647,75 @@ void Settings::onDownloadFinished()
         qWarning() << "下载更新包失败:" << reply->errorString();
         mUpdateState = UpdateAvailable;  // 恢复为可下载状态
         emit updateStateChanged();
-        if (!silent)
-            TrayManager::instance().showMessage("检查更新", "下载更新包失败, 请检查网络然后稍后重试。");
+        TrayManager::instance().showMessage("检查更新",
+            QString("下载更新包失败: %1").arg(reply->errorString()));
         return;
     }
 
-    QString filePath = QCoreApplication::applicationDirPath() + "/update.zip";
-    QFile file(filePath);
-    if (!file.open(QIODevice::WriteOnly))
-    {
-        qWarning() << "无法打开文件:" << filePath;
+    const QByteArray payload = reply->readAll();
+    if (payload.isEmpty()) {
+        qWarning() << "下载更新包失败: 响应内容为空";
         mUpdateState = UpdateAvailable;
         emit updateStateChanged();
-        if (!silent)
-            TrayManager::instance().showMessage("检查更新", "无法打开文件:" + filePath);
+        TrayManager::instance().showMessage("检查更新", "下载更新包失败: 响应内容为空");
         return;
     }
 
-    file.write(reply->readAll());
+    const QString filePath = QDir(appDirPath()).absoluteFilePath("update.zip");
+    QFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)
+            || file.write(payload) != payload.size() || !file.flush())
+    {
+        qWarning() << "无法写入更新包文件:" << filePath;
+        file.close();
+        QFile::remove(filePath);
+        mUpdateState = UpdateAvailable;
+        emit updateStateChanged();
+        TrayManager::instance().showMessage("检查更新", "无法写入更新包文件");
+        return;
+    }
     file.close();
 
-    qInfo() << "更新包下载完成:" << filePath;
+    qInfo() << "更新包下载完成:" << filePath << "大小:" << payload.size();
 
     // 解压更新包到 update/ 目录
     if (!prepareUpdate(filePath)) {
         mUpdateState = UpdateAvailable;
         emit updateStateChanged();
-        if (!silent)
-            TrayManager::instance().showMessage("检查更新", "解压更新包失败");
+        TrayManager::instance().showMessage("检查更新", "解压更新包失败");
         return;
+    }
+
+    // 持久化版本号和更新日志，供重启后读取
+    const QString updateDir = updateDirPath();
+    QFile versionFile(QDir(updateDir).absoluteFilePath("version.txt"));
+    if (versionFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        versionFile.write(mUpdateVersion.toUtf8());
+        versionFile.close();
+    } else {
+        qWarning() << "写入更新版本信息失败:" << versionFile.fileName();
+    }
+    QFile changelogFile(QDir(updateDir).absoluteFilePath("changelog.md"));
+    if (changelogFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        changelogFile.write(mUpdateChangelog.toUtf8());
+        changelogFile.close();
+    } else {
+        qWarning() << "写入更新日志失败:" << changelogFile.fileName();
     }
 
     // 更新就绪
     mUpdateState = UpdateReady;
     emit updateStateChanged();
 
-    // 持久化版本号和更新日志，供重启后读取
-    QFile versionFile(QDir(UPDATE_DIR).absoluteFilePath("version.txt"));
-    if (versionFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        versionFile.write(mUpdateVersion.toUtf8());
-        versionFile.close();
-    }
-    QFile changelogFile(QDir(UPDATE_DIR).absoluteFilePath("changelog.md"));
-    if (changelogFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        changelogFile.write(mUpdateChangelog.toUtf8());
-        changelogFile.close();
-    }
-
     if (silent) {
         // 自动下载完成：标记待弹窗（打开首选项时提示安装）
         mPendingUpdateDialog = true;
         TrayManager::instance().showMessage("更新就绪",
             QString("新版本 v%1 已下载完成，请到“首选项”中安装").arg(mUpdateVersion));
+    } else {
+        TrayManager::instance().showMessage("更新就绪",
+            QString("新版本 v%1 已下载完成").arg(mUpdateVersion));
+        showUpdateDialog("更新就绪", "立即安装", true);
     }
 }
 
@@ -553,8 +731,8 @@ bool Settings::checkVersion(const QString &remoteVersion)
 
     for (int i = 0; i < 3; ++i)
     {
-        int current = currentParts[i].toInt();
-        int remote = remoteParts[i].toInt();
+        int current = parseVersionPart(currentParts[i]);
+        int remote = parseVersionPart(remoteParts[i]);
 
         if (remote > current) return true;
         if (remote < current) return false;
@@ -566,6 +744,7 @@ bool Settings::checkVersion(const QString &remoteVersion)
 // 更新程序，将当前目录下所有文件和文件夹copy到父目录
 bool Settings::updateApp()
 {
+    // 等待旧主进程完全退出，释放待覆盖文件的句柄
     Sleep(1000);
     QDir currentDir(QCoreApplication::applicationDirPath());
     QDir parentDir = currentDir;
@@ -588,7 +767,10 @@ bool Settings::updateApp()
     {
         qInfo() << "更新成功!";
         QString appPath = QDir::toNativeSeparators(parentDir.absoluteFilePath(APPLICATION_NAME));
-        UAC::runArguments("-clear", true, appPath);
+        if (!UAC::runArguments("-clear", true, appPath)) {
+            qWarning() << "无法启动更新后的程序:" << appPath;
+            return false;
+        }
         return true;
     }
     else
@@ -614,7 +796,11 @@ bool Settings::copyDirectory(const QString &sourceDirPath, const QString &target
 
         // 跳过更新元数据文件（version.txt / changelog.md），避免复制到目标目录
         const QString fileName = fileInfo.fileName();
-        if (fileName == "version.txt" || fileName == "changelog.md")
+        if (fileName == "version.txt" || fileName == "changelog.md" || fileName == "update.zip")
+            continue;
+
+        // 保护用户数据与日志：更新包不应覆盖本地配置/日志目录
+        if (fileInfo.isDir() && (fileName == "data" || fileName == "log" || fileName == "update"))
             continue;
 
         QString sourcePath = fileInfo.absoluteFilePath();
@@ -630,8 +816,11 @@ bool Settings::copyDirectory(const QString &sourceDirPath, const QString &target
             if (QFile::exists(targetPath)) {
                 QFile targetFile(targetPath);
                 if (!targetFile.remove()) {
-                    qWarning() << "无法删除目标文件:" << targetPath;
-                    return false;
+                    QFile::setPermissions(targetPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+                    if (!targetFile.remove()) {
+                        qWarning() << "无法删除目标文件:" << targetPath;
+                        return false;
+                    }
                 }
             }
 
@@ -646,7 +835,7 @@ bool Settings::copyDirectory(const QString &sourceDirPath, const QString &target
 
 void Settings::clearUpdate()
 {
-    QDir tempDirObj(UPDATE_DIR);
+    QDir tempDirObj(updateDirPath());
     if (tempDirObj.exists()) {
         // 删除前保存更新信息（版本 + 日志），供更新完成后展示更新内容
         QFile versionFile(tempDirObj.absoluteFilePath("version.txt"));
@@ -663,8 +852,9 @@ void Settings::clearUpdate()
 
         // 写入更新完成标记文件，供正常启动后展示（第一行版本号，其余为更新日志）
         if (!version.isEmpty()) {
-            QDir().mkpath(DIR_DB);
-            QFile markerFile(QDir(DIR_DB).absoluteFilePath("update_complete.txt"));
+            const QString dataDir = dataDirPath();
+            QDir().mkpath(dataDir);
+            QFile markerFile(QDir(dataDir).absoluteFilePath("update_complete.txt"));
             if (markerFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
                 markerFile.write(version.toUtf8());
                 markerFile.write("\n");
@@ -673,8 +863,12 @@ void Settings::clearUpdate()
             }
         }
 
-        tempDirObj.removeRecursively();
+        if (!tempDirObj.removeRecursively())
+            qWarning() << "清理更新目录失败，部分文件可能仍被占用:" << tempDirObj.absolutePath();
     }
+
+    // 清理可能残留的更新包
+    QFile::remove(QDir(appDirPath()).absoluteFilePath("update.zip"));
 
     qInfo() << "更新完成,当前版本:" << CURRENT_VERSION;
 }
@@ -686,7 +880,7 @@ bool Settings::inflateData(const QByteArray &compressedData, QByteArray &uncompr
     }
 
     z_stream strm;
-    static const int CHUNK_SIZE = 1024;
+    static const int CHUNK_SIZE = 4096;
     char out[CHUNK_SIZE];
     
     // 初始化 zlib
@@ -707,13 +901,13 @@ bool Settings::inflateData(const QByteArray &compressedData, QByteArray &uncompr
         strm.next_out = (Bytef*)out;
 
         ret = inflate(&strm, Z_NO_FLUSH);
-        if (ret < 0) {
+        if (ret != Z_OK && ret != Z_STREAM_END) {
             inflateEnd(&strm);
             return false;
         }
 
         uncompressedData.append(out, CHUNK_SIZE - strm.avail_out);
-    } while (strm.avail_out == 0);
+    } while (ret != Z_STREAM_END);
 
     inflateEnd(&strm);
     return true;
@@ -723,89 +917,143 @@ bool Settings::extractZip(const QString &zipFile, const QString &targetDir)
 {
     QFile file(zipFile);
     if (!file.open(QIODevice::ReadOnly)) {
-        qWarning() << "无法打开更新包文件";
+        qWarning() << "无法打开更新包文件:" << zipFile;
         return false;
     }
 
-    QByteArray data = file.readAll();
+    const QByteArray data = file.readAll();
     file.close();
+    if (data.size() < 22) {
+        qWarning() << "更新包文件无效";
+        return false;
+    }
 
-    QBuffer buffer(&data);
-    buffer.open(QIODevice::ReadOnly);
+    auto readU16 = [&data](int offset) -> quint16 {
+        if (offset < 0 || offset + 2 > data.size()) return 0;
+        return quint16(quint8(data.at(offset)))
+             | (quint16(quint8(data.at(offset + 1))) << 8);
+    };
+    auto readU32 = [&data](int offset) -> quint32 {
+        if (offset < 0 || offset + 4 > data.size()) return 0;
+        return quint32(quint8(data.at(offset)))
+             | (quint32(quint8(data.at(offset + 1))) << 8)
+             | (quint32(quint8(data.at(offset + 2))) << 16)
+             | (quint32(quint8(data.at(offset + 3))) << 24);
+    };
 
-    // 读取 ZIP 文件头
-    while (buffer.pos() < buffer.size()) {
-        // ZIP 文件头标识
-        char signature[4];
-        if (buffer.read(signature, 4) != 4) break;
-
-        // 检查是否是文件头标识 (0x04034b50)
-        if (signature[0] != 0x50 || signature[1] != 0x4B || 
-            signature[2] != 0x03 || signature[3] != 0x04) {
+    // 从包尾向前查找中央目录结束记录（EOCD）
+    int eocd = -1;
+    const int minPos = qMax(0, data.size() - 65557);
+    for (int i = data.size() - 22; i >= minPos; --i) {
+        if (readU32(i) == 0x06054b50) {
+            eocd = i;
             break;
         }
+    }
+    if (eocd < 0) {
+        qWarning() << "更新包缺少 ZIP 中央目录结束记录";
+        return false;
+    }
 
-        // 读取文件头信息
-        quint16 version, flags, method, modTime, modDate;
-        quint32 crc, compSize, uncompSize;
-        quint16 nameLen, extraLen;
+    const quint16 entryCount = readU16(eocd + 10);
+    const quint32 cdSize = readU32(eocd + 12);
+    const quint32 cdOffset = readU32(eocd + 16);
+    if (quint64(cdOffset) + quint64(cdSize) > quint64(data.size())) {
+        qWarning() << "更新包中央目录范围无效";
+        return false;
+    }
 
-        buffer.read((char*)&version, 2);
-        buffer.read((char*)&flags, 2);
-        buffer.read((char*)&method, 2);
-        buffer.read((char*)&modTime, 2);
-        buffer.read((char*)&modDate, 2);
-        buffer.read((char*)&crc, 4);
-        buffer.read((char*)&compSize, 4);
-        buffer.read((char*)&uncompSize, 4);
-        buffer.read((char*)&nameLen, 2);
-        buffer.read((char*)&extraLen, 2);
+    const QString rootPath = QDir(targetDir).absolutePath();
+    int pos = int(cdOffset);
+    for (quint16 index = 0; index < entryCount; ++index) {
+        if (readU32(pos) != 0x02014b50) {
+            qWarning() << "更新包中央目录项损坏";
+            return false;
+        }
+        const quint16 flags = readU16(pos + 8);
+        const quint16 method = readU16(pos + 10);
+        const quint32 compSize = readU32(pos + 20);
+        const quint16 nameLen = readU16(pos + 28);
+        const quint16 extraLen = readU16(pos + 30);
+        const quint16 commentLen = readU16(pos + 32);
+        const quint32 localOffset = readU32(pos + 42);
+        if (pos + 46 + nameLen > data.size()) {
+            qWarning() << "更新包文件名范围无效";
+            return false;
+        }
 
-        // 读取文件名
-        QByteArray nameData = buffer.read(nameLen);
-        QString fileName = QString::fromLocal8Bit(nameData);
-        
-        // 跳过额外字段
-        buffer.skip(extraLen);
+        const QByteArray nameData = data.mid(pos + 46, nameLen);
+        QString fileName = (flags & 0x0800) ? QString::fromUtf8(nameData)
+                                            : QString::fromLocal8Bit(nameData);
+        fileName.replace(QLatin1Char('\\'), QLatin1Char('/'));
+        pos += 46 + nameLen + extraLen + commentLen;
 
-        // 读取压缩数据
-        QByteArray compressedData = buffer.read(compSize);
+        if (fileName.isEmpty() || fileName.startsWith(QLatin1Char('/'))
+                || fileName.contains(QLatin1Char(':'))) {
+            qWarning() << "跳过非法更新包路径:" << fileName;
+            continue;
+        }
+        const QStringList parts = fileName.split(QLatin1Char('/'), Qt::SkipEmptyParts);
+        bool unsafe = false;
+        for (const QString &part : parts) {
+            if (part == QLatin1String("..")) {
+                unsafe = true;
+                break;
+            }
+        }
+        if (unsafe) {
+            qWarning() << "跳过非法更新包路径:" << fileName;
+            continue;
+        }
+
+        const QString destPath = QDir(rootPath).absoluteFilePath(fileName);
+        if (fileName.endsWith(QLatin1Char('/'))) {
+            QDir().mkpath(destPath);
+            continue;
+        }
+        const QString cleanDest = QDir::cleanPath(destPath);
+        if (!cleanDest.startsWith(rootPath + QLatin1Char('/')) && cleanDest != rootPath) {
+            qWarning() << "跳过越界更新包路径:" << fileName;
+            continue;
+        }
+
+        // 从中央目录读取压缩大小（兼容启用数据描述符的 ZIP），
+        // 本地文件头仅用于定位压缩数据起始位置
+        if (quint64(localOffset) + 30 > quint64(data.size())
+                || readU32(int(localOffset)) != 0x04034b50) {
+            qWarning() << "更新包本地文件头损坏:" << fileName;
+            return false;
+        }
+        const quint16 localNameLen = readU16(int(localOffset) + 26);
+        const quint16 localExtraLen = readU16(int(localOffset) + 28);
+        const quint64 dataStart = quint64(localOffset) + 30 + localNameLen + localExtraLen;
+        if (dataStart + compSize > quint64(data.size())) {
+            qWarning() << "更新包压缩数据范围无效:" << fileName;
+            return false;
+        }
+
+        const QByteArray compressedData = data.mid(int(dataStart), int(compSize));
         QByteArray uncompressedData;
-
-        // 解压文件
         if (method == 0) {  // 存储
             uncompressedData = compressedData;
         } else if (method == 8) {  // DEFLATE
             if (!inflateData(compressedData, uncompressedData)) {
                 qWarning() << "解压文件失败:" << fileName;
-                continue;
+                return false;
             }
         } else {
-            qWarning() << "不支持的压缩方法:" << method;
-            continue;
+            qWarning() << "不支持的压缩方法:" << method << fileName;
+            return false;
         }
 
-        // 创建目标文件
-        QString filePath = targetDir + "/" + fileName;
-        QFileInfo fileInfo(filePath);
-        
-        // 创建目录
-        if (fileName.endsWith('/')) {
-            QDir().mkpath(filePath);
-            continue;
+        QDir().mkpath(QFileInfo(destPath).absolutePath());
+        QFile outFile(destPath);
+        if (!outFile.open(QIODevice::WriteOnly | QIODevice::Truncate)
+                || outFile.write(uncompressedData) != uncompressedData.size()) {
+            qWarning() << "写入更新文件失败:" << destPath;
+            return false;
         }
-
-        // 确保目标目录存在
-        QDir().mkpath(fileInfo.absolutePath());
-
-        // 写入文件
-        QFile outFile(filePath);
-        if (outFile.open(QIODevice::WriteOnly)) {
-            outFile.write(uncompressedData);
-            outFile.close();
-        } else {
-            qWarning() << "无法写入文件:" << filePath;
-        }
+        outFile.close();
     }
 
     return true;
@@ -815,17 +1063,34 @@ bool Settings::extractZip(const QString &zipFile, const QString &targetDir)
 bool Settings::prepareUpdate(const QString &zipFilePath)
 {
     qInfo() << "准备更新包";
-    QDir tempDirObj(UPDATE_DIR);
+    const QString updateDir = updateDirPath();
+    QDir tempDirObj(updateDir);
     if (tempDirObj.exists()) {
         tempDirObj.removeRecursively();
     }
-    QDir().mkpath(UPDATE_DIR);
+    if (!QDir().mkpath(updateDir)) {
+        qWarning() << "无法创建更新目录:" << updateDir;
+        QFile::remove(zipFilePath);
+        return false;
+    }
 
-    if (!extractZip(zipFilePath, UPDATE_DIR)) {
+    if (!extractZip(zipFilePath, updateDir)) {
         qWarning() << "解压更新包失败";
+        QDir(updateDir).removeRecursively();
+        QFile::remove(zipFilePath);
         return false;
     }
     qInfo() << "解压更新包完成";
+
+    // 兼容压缩包内含顶层目录的发布结构
+    flattenUpdateDir(updateDir);
+    const QString exePath = QDir(updateDir).absoluteFilePath(APPLICATION_NAME);
+    if (!QFile::exists(exePath)) {
+        qWarning() << "更新包中未找到主程序:" << exePath;
+        QDir(updateDir).removeRecursively();
+        QFile::remove(zipFilePath);
+        return false;
+    }
 
     QFile::remove(zipFilePath);
     return true;
@@ -834,28 +1099,34 @@ bool Settings::prepareUpdate(const QString &zipFilePath)
 // 安装已就绪的更新（点击"立即安装"或重启后自动提示）
 void Settings::installReadyUpdate()
 {
-    if (showMessage(mToolWidget == nullptr ? nullptr : mToolWidget,
-        "更新就绪", QString("新版本 v%1 已就绪，是否立即重启更新？").arg(mUpdateVersion),
-        MessageType::Info, Qt::PlainText, "立即重启", "稍后重启") == QDialog::Accepted)
-    {
-        doInstallUpdate();
-    }
-    // 稍后重启：保持 UpdateReady 状态，下次重启时自动提示
+    // 请求 QML 侧弹窗确认
+    emit updateDialogRequested("更新就绪", mUpdateVersion, mUpdateChangelog,
+                               "立即重启", true);
+    // 用户在 QML 中确认后调用 doInstallUpdate()；稍后重启则保持 UpdateReady 状态
 }
 
 // 实际执行更新安装（不弹确认）
 void Settings::doInstallUpdate()
 {
-    QDir tempDirObj(UPDATE_DIR);
-    QString appPath = QDir::toNativeSeparators(tempDirObj.absoluteFilePath(APPLICATION_NAME));
-    UAC::runArguments("-update", true, appPath);
+    QDir tempDirObj(updateDirPath());
+    const QString appPath = QDir::toNativeSeparators(tempDirObj.absoluteFilePath(APPLICATION_NAME));
+    if (!QFile::exists(appPath)) {
+        qWarning() << "更新程序不存在:" << appPath;
+        TrayManager::instance().showMessage("更新失败", "更新文件缺失，请重新下载更新。");
+        return;
+    }
+    if (!UAC::runArguments("-update", true, appPath)) {
+        qWarning() << "启动更新程序失败:" << appPath;
+        TrayManager::instance().showMessage("更新失败", "无法启动更新程序，请稍后重试。");
+        return;
+    }
     QCoreApplication::quit();
 }
 
 // 检测是否有上次未安装的更新（重启后自动提示安装）
 void Settings::checkPendingUpdate()
 {
-    QDir updateDir(UPDATE_DIR);
+    QDir updateDir(updateDirPath());
     if (!QFile::exists(updateDir.absoluteFilePath(APPLICATION_NAME)))
         return;
 
@@ -891,21 +1162,18 @@ void Settings::showUpdateDialogIfNeeded()
 
     if (mUpdateState == UpdateAvailable) {
         // 检测到新版本但未下载：提示下载
-        if (showUpdateDialog("发现新版本", "立即下载", true)) {
-            downloadLatestUpdate();
-        }
+        showUpdateDialog("发现新版本", "立即下载", true);
     } else if (mUpdateState == UpdateReady) {
-        // 新版本已就绪：提示安装（点"立即安装"直接安装，不再二次确认）
-        if (showUpdateDialog("更新就绪", "立即安装", true)) {
-            doInstallUpdate();
-        }
+        // 新版本已就绪：提示安装（由 QML 侧按钮触发 doInstallUpdate）
+        showUpdateDialog("更新就绪", "立即安装", true);
     }
 }
 
 // 更新完成后展示更新内容弹窗（"立即体验"）
 void Settings::showUpdateCompleteDialogIfNeeded()
 {
-    QFile markerFile(QDir(DIR_DB).absoluteFilePath("update_complete.txt"));
+    QDir dataDir(dataDirPath());
+    QFile markerFile(dataDir.absoluteFilePath("update_complete.txt"));
     if (!markerFile.open(QIODevice::ReadOnly | QIODevice::Text)) return;
 
     const QString content = QString::fromUtf8(markerFile.readAll());
@@ -921,57 +1189,14 @@ void Settings::showUpdateCompleteDialogIfNeeded()
 
     if (mUpdateVersion.isEmpty()) return;
 
-    showUpdateDialog("更新完成", "立即体验", false);
+    emit updateCompleteRequested(mUpdateVersion, mUpdateChangelog);
 }
 
-// 显示更新内容弹窗，返回用户是否点击了主按钮（actionText）
+// 显示更新内容弹窗（信号驱动，QML 侧弹窗；返回 true 表示立即触发主操作）
 bool Settings::showUpdateDialog(const QString &title, const QString &actionText, bool allowLater)
 {
-    QDialog dialog(mToolWidget);
-    dialog.setWindowTitle(title);
-    dialog.setFixedSize(480, 400);
-    dialog.setStyleSheet(
-        QString("QDialog { background-color: %1; }"
-                "QTextBrowser { background-color: %2; border: 1px solid %3; border-radius: %4px; }")
-            .arg(COLOR_BG_WIDGET)
-            .arg(COLOR_BG_CARD)
-            .arg(COLOR_BORDER_DARK)
-            .arg(RADIUS_MEDIUM)
-    );
-
-    QVBoxLayout *layout = new QVBoxLayout(&dialog);
-    layout->setContentsMargins(20, 16, 20, 16);
-    layout->setSpacing(12);
-
-    // 版本标题
-    QLabel *versionLabel = new QLabel(QString("新版本 v%1").arg(mUpdateVersion), &dialog);
-    versionLabel->setStyleSheet("font-size: 16px; font-weight: bold;");
-    layout->addWidget(versionLabel);
-
-    // 更新日志
-    QTextBrowser *browser = new QTextBrowser(&dialog);
-    browser->setOpenExternalLinks(true);
-    if (mUpdateChangelog.isEmpty()) {
-        browser->setPlainText("本次更新未提供更新日志。");
-    } else {
-        browser->setMarkdown(mUpdateChangelog);
-    }
-    layout->addWidget(browser, 1);
-
-    // 按钮
-    QHBoxLayout *btnLayout = new QHBoxLayout();
-    btnLayout->addStretch(1);
-    if (allowLater) {
-        MacStyleButton *laterBtn = new MacStyleButton("稍后", &dialog);
-        connect(laterBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
-        btnLayout->addWidget(laterBtn);
-    }
-    MacStyleButton *actionBtn = new MacStyleButton(actionText, &dialog);
-    actionBtn->setNormalColorBlue(true);
-    connect(actionBtn, &QPushButton::clicked, &dialog, &QDialog::accept);
-    btnLayout->addWidget(actionBtn);
-    layout->addLayout(btnLayout);
-
-    return dialog.exec() == QDialog::Accepted;
+    emit updateDialogRequested(title, mUpdateVersion, mUpdateChangelog, actionText, allowLater);
+    // QML 异步弹窗，按钮动作由 QML 侧调用 downloadLatestUpdate()/doInstallUpdate()
+    return false;
 }
     

@@ -33,6 +33,9 @@ LazyDogTools::LazyDogTools(QObject *parent)
     mSettings = new Settings(this);
     connect(mSettings, SIGNAL(toolActiveChanged()), this, SLOT(trayUpdate()));
 
+    // 工具启用/禁用状态变化时刷新托盘（QML 应用页切换开关触发）
+    connect(&ToolManager::instance(), SIGNAL(toolStateChanged()), this, SLOT(trayUpdate()));
+
     // 初始化托盘
     initTray();
 

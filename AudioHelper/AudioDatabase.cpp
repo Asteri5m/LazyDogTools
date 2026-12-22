@@ -6,6 +6,8 @@
  */
 
 #include "AudioDatabase.h"
+#include <QDir>
+#include "utils/Constants.h"
 
 AudioDatabase::AudioDatabase(QObject *parent)
     : QObject(parent)

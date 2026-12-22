@@ -6,107 +6,14 @@
  * @author Asteri5m
  * @date 2024-02-07 20:47:57
  * @brief 通用自定义方法
+ *
+ * UI 相关辅助函数（showMessage / addDropShadowEffect / createHintLabel 等）
+ * 已迁移至 QML，此处仅保留与 UI 无关的通用数据结构与工具函数。
  */
 
-#include <QApplication>
-#include <QHBoxLayout>
-#include <QDialog>
-#include <QLabel>
-#include <QFrame>
-#include "Constants.h"
-#include "components/MacStyleButton.h"
-#include "widgets/SmoothScrollArea.h"
-
-enum MessageType {
-    Info,
-    Warning,
-    Critical
-};
-
-// 通用的显示消息框方法
-inline int showMessage(QWidget *parent, const QString &title, const QString &message,
-                       MessageType messageType = Info, Qt::TextFormat textFormat = Qt::AutoText,
-                       const QString &button1Text = "确定", const QString &button2Text = "")
-{
-    QDialog dialog(parent);
-
-    dialog.setWindowTitle(title);
-    dialog.setModal(true);
-    dialog.resize(520, 320); // 最大尺寸
-    dialog.setStyleSheet("background-color:" COLOR_BG_CARD ";");
-
-    QVBoxLayout *mainLayout = new QVBoxLayout(&dialog);
-
-    // =========================
-    // 顶部区域
-    // =========================
-    QHBoxLayout *topLayout = new QHBoxLayout();
-    QLabel *iconLabel = new QLabel();
-    QStyle::StandardPixmap iconType;
-
-    switch (messageType)
-    {
-    case Info:
-        iconType = QStyle::SP_MessageBoxInformation;
-        break;
-    case Warning:
-        iconType = QStyle::SP_MessageBoxWarning;
-        break;
-    case Critical:
-        iconType = QStyle::SP_MessageBoxCritical;
-        break;
-    }
-
-    iconLabel->setPixmap(QApplication::style()->standardIcon(iconType).pixmap(32, 32));
-    topLayout->setSpacing(16);
-    topLayout->addWidget(iconLabel, 0, Qt::AlignTop);
-
-    // =========================
-    // 滚动文本区域
-    // =========================
-    SmoothScrollArea *scrollArea = new SmoothScrollArea();
-    scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-
-    QWidget *contentWidget = new QWidget();
-    QVBoxLayout *contentLayout = new QVBoxLayout(contentWidget);
-    contentLayout->setContentsMargins(0, 0, 0, 0);
-
-    QLabel *textLabel = new QLabel();
-    textLabel->setWordWrap(true);
-    textLabel->setAlignment(Qt::AlignLeft | Qt::AlignTop);
-    textLabel->setText(message);
-    textLabel->setTextFormat(textFormat);
-    textLabel->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::LinksAccessibleByMouse);
-    textLabel->setOpenExternalLinks(true);
-    contentLayout->addWidget(textLabel);
-    scrollArea->setWidget(contentWidget);
-    topLayout->addWidget(scrollArea);
-    mainLayout->addLayout(topLayout);
-
-    // =========================
-    // 按钮区域
-    // =========================
-    QHBoxLayout *buttonLayout = new QHBoxLayout();
-    MacStyleButton *button1 = new MacStyleButton(button1Text);
-    button1->setNormalColorBlue(true);
-    buttonLayout->addStretch(1);
-    buttonLayout->addWidget(button1);
-    QObject::connect(button1, &QPushButton::clicked, &dialog, &QDialog::accept);
-
-    if (!button2Text.isEmpty())
-    {
-        MacStyleButton *button2 = new MacStyleButton(button2Text);
-        buttonLayout->addWidget(button2);
-        QObject::connect(button2, &QPushButton::clicked, &dialog, &QDialog::reject);
-    }
-
-    mainLayout->addLayout(buttonLayout);
-    // 调整大小
-    dialog.adjustSize();
-    dialog.setFixedSize(qMin(520, dialog.width() + 30), qMin(320, dialog.height()));
-    return dialog.exec();
-}
-
+#include <QHash>
+#include <QList>
+#include <QString>
 
 template<typename K, typename V>
 class OrderedMap {
@@ -214,38 +121,6 @@ inline QString getStackTrace()
     
     free(symbol);
     return stackTrace;
-}
-
-
-#include <QGraphicsDropShadowEffect>
-// 给窗口添加阴影
-inline void addDropShadowEffect(QWidget *widget)
-{
-    auto *shadow = new QGraphicsDropShadowEffect;
-    shadow->setBlurRadius(36);
-    shadow->setOffset(0, 3);
-    shadow->setColor(QColor(15, 23, 42, 18));
-    widget->setGraphicsEffect(shadow);
-}
-
-// 创建说明文字标签（次要颜色小字）
-inline QLabel* createHintLabel(const QString &text)
-{
-    QLabel *hint = new QLabel(text);
-    hint->setStyleSheet(QString("color: %1; font-size: %2px;").arg(COLOR_TEXT_SECONDARY).arg(FONT_SIZE_MEDIUM));
-    return hint;
-}
-
-// 创建标题+说明组合：在内层容器中让说明与标题底部对齐，容器整体在行内居中
-inline QWidget* createTitleWithHint(const QString &title, const QString &hintText)
-{
-    QWidget *widget = new QWidget();
-    QHBoxLayout *layout = new QHBoxLayout(widget);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(6);
-    layout->addWidget(new QLabel(title), 0, Qt::AlignBottom);
-    layout->addWidget(createHintLabel(hintText), 0, Qt::AlignBottom);
-    return widget;
 }
 
 #endif // CUSTOM_H

@@ -1,10 +1,10 @@
-QT       += core gui svg sql network
+QT       += core gui svg sql network qml quick quickcontrols2
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
 
-LIBS += -lUser32 -lDbgHelp -lversion -lole32
+LIBS += -lUser32 -lGdi32 -lDbgHelp -lversion -lole32
 
 # You can make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.
@@ -24,37 +24,16 @@ SOURCES += \
     managers/TrayManager.cpp
 
 SOURCES += \
-    models/ToolModel.cpp \
-    models/ToolWidgetModel.cpp
+    models/ToolModel.cpp
 
 SOURCES += \
-    widgets/AcrylicWidget.cpp \
-    widgets/ColorPickerWidget.cpp \
-    widgets/CustomGroupBox.cpp \
-    widgets/SettingsWidget.cpp \
-    widgets/SmoothScrollArea.cpp \
-    widgets/TransparentWidget.cpp
-
-SOURCES += \
-    components/CustomKeySequenceEdit.cpp \
-    components/HintLabel.cpp \
-    components/JumpButton.cpp \
-    components/LeftMenuButton.cpp \
-    components/MacStyleButton.cpp \
-    components/MacStyleCheckBox.cpp \
-    components/MacStyleComboBox.cpp \
-    components/MacStyleSlider.cpp \
-    components/MacStyleSpinBox.cpp \
-    components/MacSwitchButton.cpp \
-    components/SeparatorLine.cpp
+    AcrylicBackend.cpp
 
 SOURCES += \
     AudioHelper/AudioDatabase.cpp \
     AudioHelper/AudioHelper.cpp \
     AudioHelper/AudioHelperServer.cpp \
-    AudioHelper/AudioHelperWidget.cpp \
     AudioHelper/AudioManager.cpp \
-    AudioHelper/SelectionDialog.cpp \
     AudioHelper/TaskMonitor.cpp
 
 HEADERS += \
@@ -75,40 +54,20 @@ HEADERS += \
     managers/TrayManager.h
 
 HEADERS += \
-    models/ToolModel.h \
-    models/ToolWidgetModel.h
+    models/ToolModel.h
 
 HEADERS += \
-    widgets/AcrylicWidget.h \
-    widgets/ColorPickerWidget.h \
-    widgets/CustomGroupBox.h \
-    widgets/SettingsWidget.h \
-    widgets/SmoothScrollArea.h \
-    widgets/TransparentWidget.h
-
-HEADERS += \
-    components/CustomKeySequenceEdit.h \
-    components/HintLabel.h \
-    components/JumpButton.h \
-    components/LeftMenuButton.h \
-    components/MacStyleButton.h \
-    components/MacStyleCheckBox.h \
-    components/MacStyleComboBox.h \
-    components/MacStyleSlider.h \
-    components/MacStyleSpinBox.h \
-    components/MacSwitchButton.h \
-    components/SeparatorLine.h
+    AcrylicBackend.h
 
 HEADERS += \
     AudioHelper/AudioCustom.h \
     AudioHelper/AudioDatabase.h \
     AudioHelper/AudioHelper.h \
     AudioHelper/AudioHelperServer.h \
-    AudioHelper/AudioHelperWidget.h \
     AudioHelper/AudioManager.h \
     AudioHelper/PolicyConfig.h \
-    AudioHelper/SelectionDialog.h \
-    AudioHelper/TaskMonitor.h
+    AudioHelper/TaskMonitor.h \
+    AudioHelper/IconProvider.h
 
 #设置图标
 RC_ICONS = images\ico\favicon.ico
@@ -121,14 +80,17 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 
 RESOURCES += \
     images.qrc \
-    text.qrc
+    text.qrc \
+    qml.qrc
+
+QML_IMPORT_PATH =
 
 QMAKE_PROJECT_DEPTH = 0
 
 DEFINES += QT_MESSAGELOGCONTEXT
 
 # 版本信息
-VERSION = 0.0.6
+VERSION = 0.0.7
 # 语言
 RC_LANG = 0x0004
 # 产品名称

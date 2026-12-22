@@ -6,19 +6,16 @@
  */
 
 #include "ToolModel.h"
-
+#include <QDebug>
 
 ToolModel::ToolModel(QObject *parent)
     : QObject { parent }
-    , mToolWidget (nullptr)
+    , mTray(nullptr)
 {
-
 }
 
 ToolModel::~ToolModel()
 {
-    if (mToolWidget != nullptr)
-        mToolWidget->deleteLater();
 }
 
 TrayList *ToolModel::getTray()
@@ -33,19 +30,12 @@ void ToolModel::setTray(TrayList *tray)
 
 void ToolModel::showWindow()
 {
-    if (mToolWidget == nullptr)
-    {
-        mToolWidget = new ToolWidgetModel();
-        connect(mToolWidget, SIGNAL(closed()), this, SLOT(toolWindowClosed()));
-        connect(mToolWidget, SIGNAL(windowEvent(QString,QString)), this, SLOT(toolWindowEvent(QString,QString)));
-    }
-    mToolWidget->show();
-    mToolWidget->activateWindow();
+    emit showWindowRequested();
 }
 
 void ToolModel::toolWindowClosed()
 {
-    mToolWidget = nullptr;
+    emit closed();
 }
 
 void ToolModel::toolWindowEvent(const QString &type, const QString &context)
@@ -56,4 +46,12 @@ void ToolModel::toolWindowEvent(const QString &type, const QString &context)
 void ToolModel::hotKeyEvent(const QString &event)
 {
     qWarning() << "未处理事件:" << event;
+}
+
+void ToolModel::activate()
+{
+}
+
+void ToolModel::deactivate()
+{
 }

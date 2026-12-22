@@ -55,16 +55,26 @@ public:
     static void getProcessList(TaskInfoList *taskInfoList);
     static void getWindowsList(TaskInfoList *taskInfoList);
 
+    // ============ QML 后端接口 ============
+    // 返回 "名称" 列表与 "路径" 列表（一一对应）
+    Q_INVOKABLE QStringList processNames() const;
+    Q_INVOKABLE QStringList processPaths() const;
+    Q_INVOKABLE QStringList windowNames() const;
+    Q_INVOKABLE QStringList windowPaths() const;
+    // 刷新（异步枚举）
+    Q_INVOKABLE void refresh();
+    // 配置过滤规则（供 QML 读取偏好设置后调用）
+    Q_INVOKABLE void configureFilters(bool filterSystem, bool filterDuplicate);
+
 public slots:
     void update();
 
-private slots:
-    void updateModel();
-
 signals:
-    void backgroundUpdate();
+    // 数据枚举完成
+    void updated();
 
 private:
+    void updateModel();
     void updateProcessModel();
     void updateWindowsModel();
     bool filterProcess(QString& text);
@@ -75,11 +85,11 @@ private:
     QStandardItemModel* mWindowsModel;
     QFileInfoList *mProcessInfoList;
     QFileInfoList *mWindowsInfoList;
+    QStringList *mProcessNames;   // 与 mProcessInfoList 对应的名称
+    QStringList *mWindowsNames;   // 与 mWindowsInfoList 对应的名称
     QStringList *mProcessFilter;
     QStringList *mWindowsFilter;
     FilterMode mFilterMode;
-    QThread *mThread;
-    QThreadPool mThreadPool;
 };
 
 #endif // TASKMONITOR_H

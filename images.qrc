@@ -1,19 +1,16 @@
 <RCC>
     <qresource prefix="/ico">
         <file alias="apps.svg">images/ico/apps.svg</file>
-        <file alias="arrow_black.svg">images/ico/arrow_black.svg</file>
-        <file alias="arrow_white.svg">images/ico/arrow_white.svg</file>
+        <file alias="arrow.svg">images/ico/arrow.svg</file>
         <file alias="audiohelper.svg">images/ico/audiohelper.svg</file>
-        <file alias="check_black.svg">images/ico/check_black.svg</file>
-        <file alias="check_white.svg">images/ico/check_white.svg</file>
+        <file alias="check.svg">images/ico/check.svg</file>
         <file alias="close.svg">images/ico/close.svg</file>
         <file alias="dashboard.svg">images/ico/dashboard.svg</file>
         <file alias="favicon.ico">images/ico/favicon.ico</file>
         <file alias="gamepad.svg">images/ico/gamepad.svg</file>
         <file alias="headphone.svg">images/ico/headphone.svg</file>
         <file alias="home.svg">images/ico/home.svg</file>
-        <file alias="jump_black.svg">images/ico/jump_black.svg</file>
-        <file alias="jump_white.svg">images/ico/jump_white.svg</file>
+        <file alias="jump.svg">images/ico/jump.svg</file>
         <file alias="keyboard.svg">images/ico/keyboard.svg</file>
         <file alias="list-settings.svg">images/ico/list-settings.svg</file>
         <file alias="loop.svg">images/ico/loop.svg</file>
@@ -25,15 +22,21 @@
         <file alias="translate.svg">images/ico/translate.svg</file>
         <file alias="user-settings.svg">images/ico/user-settings.svg</file>
         <file alias="at.svg">images/ico/at.svg</file>
-        <file alias="keyboard_check.svg">images/ico/keyboard_check.svg</file>
-        <file alias="settings_check.svg">images/ico/settings_check.svg</file>
-        <file alias="apps_check.svg">images/ico/apps_check.svg</file>
-        <file alias="at_check.svg">images/ico/at_check.svg</file>
-        <file alias="todo_check.svg">images/ico/todo_check.svg</file>
-        <file alias="user-settings_check.svg">images/ico/user-settings_check.svg</file>
         <file alias="palette.svg">images/ico/palette.svg</file>
-        <file alias="palette_check.svg">images/ico/palette_check.svg</file>
         <file alias="favicon_64.ico">images/ico/favicon_64.ico</file>
+        <file alias="win-min.svg">images/ico/win-min.svg</file>
+        <file alias="win-max.svg">images/ico/win-max.svg</file>
+        <file alias="win-restore.svg">images/ico/win-restore.svg</file>
+        <file alias="win-close.svg">images/ico/win-close.svg</file>
+        <file alias="chevron-down.svg">images/ico/chevron-down.svg</file>
+        <file alias="back.svg">images/ico/back.svg</file>
+        <file alias="folder.svg">images/ico/folder.svg</file>
+        <file alias="file.svg">images/ico/file.svg</file>
+        <file alias="window.svg">images/ico/window.svg</file>
+        <file alias="refresh.svg">images/ico/refresh.svg</file>
+        <file alias="search.svg">images/ico/search.svg</file>
+        <file alias="up.svg">images/ico/up.svg</file>
+        <file alias="enter.svg">images/ico/enter.svg</file>
     </qresource>
     <qresource prefix="/shields"/>
 </RCC>

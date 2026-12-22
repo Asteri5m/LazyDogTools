@@ -19,6 +19,8 @@ public:
     LazyDogTools(QObject *parent = nullptr);
     ~LazyDogTools();
 
+    Settings *settings() const { return mSettings; }
+
 public slots:
     void onMessageAvailable(QString);
 

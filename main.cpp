@@ -5,13 +5,116 @@
 #include "managers/SingleApplication.h"
 #include "managers/Settings.h"
 #include "managers/ThemeManager.h"
+#include "managers/ToolManager.h"
+#include "managers/TrayManager.h"
+#include "AcrylicBackend.h"
+#include "AudioHelper/AudioHelper.h"
+#include "AudioHelper/TaskMonitor.h"
+#include "AudioHelper/IconProvider.h"
+#include "utils/Constants.h"
 #include <QProcess>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QQuickStyle>
+#include <QQuickWindow>
+#include <QDir>
+#include <QFile>
+#include <Windows.h>
+
+// freetype 字体引擎标记文件路径（与 ThemeManager 共享）
+static QString freetypeFlagPath()
+{
+    QDir dir("data");
+    if (!dir.exists()) dir.mkpath(".");
+    return dir.filePath("freetype.flag");
+}
+
+// 决定是否启用 freetype 字体引擎：
+// 首次运行（标记文件不存在）时根据系统 DPI 检测决定，之后从标记文件读取。
+static bool resolveFreetypeEnabled()
+{
+    QString flagPath = freetypeFlagPath();
+
+    // 已存在标记文件则直接读取
+    if (QFile::exists(flagPath))
+    {
+        QFile file(flagPath);
+        if (file.open(QIODevice::ReadOnly))
+        {
+            bool enabled = QString::fromUtf8(file.readAll()).trimmed() == "true";
+            file.close();
+            return enabled;
+        }
+    }
+
+    // 首次运行：根据系统 DPI 检测（高 DPI 下启用 freetype 以获得更好的字体渲染）
+    bool highDpi = false;
+    typedef UINT (WINAPI *GetDpiForSystemFn)(void);
+    HMODULE user32 = LoadLibraryW(L"user32.dll");
+    if (user32)
+    {
+        GetDpiForSystemFn getDpi = (GetDpiForSystemFn)GetProcAddress(user32, "GetDpiForSystem");
+        if (getDpi)
+        {
+            UINT dpi = getDpi();
+            highDpi = dpi >= 120;   // >= 120 DPI 即 125% 缩放及以上
+        }
+        FreeLibrary(user32);
+    }
+
+    // 将检测结果写入标记文件，供下次启动读取
+    QFile file(flagPath);
+    if (file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+        file.write(highDpi ? "true" : "false");
+        file.close();
+    }
+
+    return highDpi;
+}
 
 
 int main(int argc, char *argv[])
 {
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
-    qputenv("QT_QPA_PLATFORM", "windows:fontengine=freetype");
+
+    // 维护模式：需在 SingleApplication / 日志 / 界面初始化之前处理，
+    // 避免更新进程在 update 目录生成日志和数据，或被单例检查拦截
+    bool isStartup = false;
+    bool isUpdate = false;
+    bool isClear = false;
+    for (int i = 1; i < argc; ++i)
+    {
+        const QString arg = QString::fromLocal8Bit(argv[i]);
+        if (arg == "-startup") isStartup = true;
+        else if (arg == "-update") isUpdate = true;
+        else if (arg == "-clear") isClear = true;
+    }
+
+    if (isStartup || isUpdate || isClear)
+    {
+        QCoreApplication core(argc, argv);
+        if (isStartup)
+            return UAC::setApplicationStartup(true, true) ? 0 : 1;
+        if (isUpdate)
+            return Settings::updateApp() ? 0 : 1;
+
+        // -clear：先等待更新进程退出，清理 update 目录与临时文件，再启动主程序
+        Sleep(1500);
+        Settings::clearUpdate();
+        const QString appPath = QCoreApplication::applicationFilePath();
+        if (!QProcess::startDetached(appPath, QStringList(),
+                                     QCoreApplication::applicationDirPath()))
+        {
+            qWarning() << "重新启动程序失败:" << appPath;
+        }
+        return 0;
+    }
+
+    // freetype 字体引擎：首次运行检测决定，之后从数据库读取（重启后生效）
+    const bool freetypeEnabled = resolveFreetypeEnabled();
+    if (freetypeEnabled)
+        qputenv("QT_QPA_PLATFORM", "windows:fontengine=freetype");
 
     try {
         // 设置全局日志，初始为debug，直到加载到设置内容后修改
@@ -19,23 +122,7 @@ int main(int argc, char *argv[])
         // 设置全局未处理异常过滤器
         SetUnhandledExceptionFilter(LogHandler::UnhandledExceptionFilter);
 
-
-
         SingleApplication a(argc, argv, "LazyDogTools-SingleApplication");
-
-        // 检查启动参数
-        QStringList args = QApplication::arguments();
-        bool isStartup = args.contains("-startup");
-        bool isUpdate = args.contains("-update");
-        bool isClear = args.contains("-clear");
-
-        if (isStartup) return UAC::setApplicationStartup(true, true) ? 0 : 1;
-        if (isUpdate) return Settings::updateApp() ? 0 : 1;
-        if (isClear)
-        {
-            Settings::clearUpdate();
-            Sleep(1000); // 等待更新进程结束
-        }
 
 #ifdef QT_NO_DEBUG
         if (a.isRunning())
@@ -69,18 +156,64 @@ int main(int argc, char *argv[])
         QFont font;
         font.setFamilies({FONT_FAMILY_PRIMARY, FONT_FAMILY_DEFAULT});
         a.setFont(font);
-        QPalette palette;
-        palette.setColor(QPalette::Text, QColor(COLOR_TEXT_PRIMARY));
-        palette.setColor(QPalette::WindowText, QColor(COLOR_TEXT_PRIMARY));
-        palette.setColor(QPalette::ButtonText, QColor(COLOR_TEXT_PRIMARY));
-        a.setPalette(palette);
 
         LazyDogTools w;
         QObject::connect(&a, SIGNAL(signalMessageAvailable(QString)), &w, SLOT(onMessageAvailable(QString)));
         QApplication::setQuitOnLastWindowClosed(false);
 
         // 初始化主题管理器（信号会在首次加载设置时触发）
-        ThemeManager::instance();
+        ThemeManager &themeManager = ThemeManager::instance();
+        Q_UNUSED(themeManager);
+
+        // ============ 注册 QML 单例 ============
+        qmlRegisterSingletonInstance("LazyDogTools", 1, 0, "ThemeManager", &ThemeManager::instance());
+        qmlRegisterSingletonInstance("LazyDogTools", 1, 0, "AcrylicBackend", &AcrylicBackend::instance());
+        qmlRegisterSingletonInstance("LazyDogTools", 1, 0, "ToolManager", &ToolManager::instance());
+        qmlRegisterSingletonInstance("LazyDogTools", 1, 0, "TrayManager", &TrayManager::instance());
+
+        // Settings 由 LazyDogTools 持有，通过 context 暴露
+        Settings *settings = w.settings();
+        qmlRegisterSingletonInstance("LazyDogTools", 1, 0, "Settings", settings);
+
+        // AudioHelper 作为 QML 单例，无论工具是否启用都强制创建并注册
+        const QString audioToolId = "音频助手";
+        AudioHelper *audioHelper = qobject_cast<AudioHelper*>(ToolManager::instance().ensureCreated(audioToolId));
+        if (audioHelper)
+        {
+            qmlRegisterSingletonInstance("LazyDogTools", 1, 0, "AudioHelper", audioHelper);
+        }
+        else
+        {
+            qWarning() << "AudioHelper 创建失败，无法注册 QML 单例";
+        }
+
+        // TaskMonitor：暴露进程/窗口枚举给 QML（添加关联项时使用）
+        static TaskMonitor taskMonitor;
+        taskMonitor.update();
+        qmlRegisterSingletonInstance("LazyDogTools", 1, 0, "TaskMonitor", &taskMonitor);
+
+        // 强制使用 Basic 风格，使自定义控件样式（background/contentItem/indicator）生效
+        QQuickStyle::setStyle("Basic");
+
+        // 启用 freetype 时让 Qt Quick 文本也使用原生字体栅格化（freetype 引擎），
+        // 避免默认距离场渲染使窗口文字不受 freetype 引擎影响
+        if (freetypeEnabled)
+            QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering);
+
+        // 注册 Theme 单例（QML 文件作为单例类型）
+        qmlRegisterSingletonType(QUrl("qrc:/qml/Theme.qml"), "LazyDogTools.Theme", 1, 0, "Theme");
+
+        // 创建 QML 引擎并加载主界面
+        QQmlApplicationEngine engine;
+        // 注册文件/文件夹图标提供者（image://icon/<path>）
+        engine.addImageProvider(QStringLiteral("icon"), new IconProvider());
+        engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+        if (engine.rootObjects().isEmpty())
+        {
+            qCritical() << "QML 主界面加载失败";
+            return 1;
+        }
+
         return a.exec();
     }
     catch (const std::exception& e) {

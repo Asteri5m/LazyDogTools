@@ -29,41 +29,60 @@ struct HotkeyInfo
 typedef QMap<QString, HotkeyInfo> HotkeyMap;
 typedef QMap<int, QString> HotkeyIdMap;
 
-// 更新状态
-enum UpdateState {
-    NoUpdate = 0,        // 无更新
-    UpdateAvailable,     // 检测到新版本，可下载
-    UpdateDownloading,   // 正在下载
-    UpdateReady,         // 下载并解压就绪，可安装
-};
-
 class Settings : public ToolModel
 {
     Q_OBJECT
+    Q_PROPERTY(int updateState READ updateState NOTIFY updateStateChanged)
+    Q_PROPERTY(QString updateVersion READ updateVersion NOTIFY updateStateChanged)
+    Q_PROPERTY(QString currentVersion READ currentVersion CONSTANT)
+    Q_PROPERTY(QString buildDate READ buildDate CONSTANT)
+
 public:
+    // 更新状态
+    enum UpdateState {
+        NoUpdate = 0,        // 无更新
+        UpdateAvailable,     // 检测到新版本，可下载
+        UpdateDownloading,   // 正在下载
+        UpdateReady,         // 下载并解压就绪，可安装
+    };
+    Q_ENUM(UpdateState)
+
     Settings(QObject *parent=nullptr);
     ~Settings();
     // 数据查询存储接口
-    QString loadConfig(const QString& key) const;
-    bool saveConfig(const QString& key, const QString& value) const;
-    bool registerHotkey(const QString& key, const QKeySequence &keySequence);
-    void unregisterHotkey(const QString& key);
-    bool queryHotkeyState(const QString& key);
+    Q_INVOKABLE QString loadConfig(const QString& key) const;
+    Q_INVOKABLE bool saveConfig(const QString& key, const QString& value);
+    Q_INVOKABLE bool registerHotkey(const QString& key, const QKeySequence &keySequence);
+    Q_INVOKABLE void unregisterHotkey(const QString& key);
+    Q_INVOKABLE bool queryHotkeyState(const QString& key);
+    Q_INVOKABLE bool isHotkeyConflict(const QString& key);   // 热键已设置但注册失败（冲突）
+
+    // 平台操作（供 QML 调用）
+    Q_INVOKABLE bool setApplicationStartup(bool enabled);   // 开机自启动
+    Q_INVOKABLE QString logDirPath() const;                  // 日志目录绝对路径
+    Q_INVOKABLE QString readTextFile(const QString &filePath) const;  // 读取文本文件内容
 
     // 更新相关
-    void checkForUpdates();       // 主动检测更新（手动点击）
-    void autoCheckForUpdates();   // 自动检测更新（启动/定时）
-    void applyUpdateTimer();      // 根据配置应用/刷新定时检测
-    void downloadLatestUpdate();  // 下载最新更新（点击"立即下载"）
-    void installReadyUpdate();    // 安装就绪的更新（点击"立即安装"）
-    bool checkVersion(const QString &remoteVersion);
+    Q_INVOKABLE void checkForUpdates();       // 主动检测更新（手动点击）
+    Q_INVOKABLE void autoCheckForUpdates();   // 自动检测更新（启动/定时）
+    Q_INVOKABLE void applyUpdateTimer();      // 根据配置应用/刷新定时检测
+    Q_INVOKABLE void downloadLatestUpdate();  // 下载最新更新（点击"立即下载"）
+    Q_INVOKABLE void installReadyUpdate();    // 安装就绪的更新（点击"立即安装"）
+    Q_INVOKABLE bool checkVersion(const QString &remoteVersion);
     static bool updateApp();
     static bool copyDirectory(const QString &sourceDirPath, const QString &targetDirPath);
     static void clearUpdate();
 
+    // 版本信息（供界面显示，统一来源于 Constants.h）
+    QString currentVersion() const { return QStringLiteral(CURRENT_VERSION); }
+    QString buildDate() const { return QStringLiteral(BUILD_DATE); }
+
     // 更新状态查询
     UpdateState updateState() const { return mUpdateState; }
     QString updateVersion() const { return mUpdateVersion; }
+    Q_INVOKABLE QString updateChangelog() const { return mUpdateChangelog; }
+    // 直接执行安装（QML 确认后调用，不弹确认框）
+    Q_INVOKABLE void doInstallUpdate();
 
     // 打开首选项时按需弹出更新内容弹窗（检测到新版本/更新就绪时提示）
     void showUpdateDialogIfNeeded();
@@ -95,9 +114,10 @@ private:
     bool prepareUpdate(const QString &zipFilePath);
     void checkPendingUpdate();
     bool showUpdateDialog(const QString &title, const QString &actionText, bool allowLater);  // 显示更新内容弹窗
-    void doInstallUpdate();  // 实际执行安装（不弹确认）
     bool extractZip(const QString &zipFile, const QString &targetDir);
     bool inflateData(const QByteArray &compressedData, QByteArray &uncompressedData);
+    // 工具启用/禁用时同步注册/注销其全局热键
+    void updateToolHotkeys(const QString &toolName, bool enabled);
 
     // 数据库相关操作
     bool initializeDatabase();
@@ -110,6 +130,14 @@ signals:
     void updateAvailable(const QString &newVersion, const QString &downloadUrl, const QString &changelog);
     void noUpdateAvailable();
     void updateStateChanged();  // 更新状态变化（通知界面联动）
+
+    // 供 QML 弹窗的请求信号（替代原 Widgets 弹窗）
+    void updateDialogRequested(const QString &title, const QString &version, const QString &changelog,
+                               const QString &actionText, bool allowLater);
+    void updateCompleteRequested(const QString &version, const QString &changelog);
+
+    // 设置修改后通知（供日志/联动刷新）
+    void configChanged(const QString &key, const QString &value);
 
 public slots:
     void showWindow();

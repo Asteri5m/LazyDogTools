@@ -17,15 +17,13 @@ TaskMonitor::TaskMonitor(QObject *parent)
     , mWindowsModel(new QStandardItemModel(this))
     , mProcessInfoList(new QFileInfoList)
     , mWindowsInfoList(new QFileInfoList)
+    , mProcessNames(new QStringList())
+    , mWindowsNames(new QStringList())
     , mProcessFilter(new QStringList())
     , mWindowsFilter(new QStringList())
     , mFilterMode(FilterMode::All)
-    , mThread(new QThread(this))
 {
-    this->moveToThread(mThread);
-    // 更新操作移到子线程，避免卡顿。
-    connect(this, SIGNAL(backgroundUpdate()), this, SLOT(updateModel()));
-    mThread->start();
+    // 对象保留在主线程，供 QML 单例使用
 }
 
 // 析构函数
@@ -33,8 +31,8 @@ TaskMonitor::~TaskMonitor()
 {
     delete mProcessInfoList;
     delete mWindowsInfoList;
-    mThread->quit();
-    mThread->wait();
+    delete mProcessNames;
+    delete mWindowsNames;
 }
 
 // 获取进程模型
@@ -181,16 +179,61 @@ void TaskMonitor::getWindowsList(TaskInfoList *taskInfoList)
 }
 
 
-// 更新数据（更新模型）
+// 更新数据（更新模型，主线程同步执行）
 void TaskMonitor::update()
 {
-    emit backgroundUpdate();
+    updateModel();
 }
 
 void TaskMonitor::updateModel()
 {
     updateProcessModel();
     updateWindowsModel();
+    emit updated();
+}
+
+// ============ QML 后端接口 ============
+
+QStringList TaskMonitor::processNames() const
+{
+    return *mProcessNames;
+}
+
+QStringList TaskMonitor::processPaths() const
+{
+    QStringList paths;
+    for (const auto &info : *mProcessInfoList)
+        paths.append(info.absoluteFilePath());
+    return paths;
+}
+
+QStringList TaskMonitor::windowNames() const
+{
+    return *mWindowsNames;
+}
+
+QStringList TaskMonitor::windowPaths() const
+{
+    QStringList paths;
+    for (const auto &info : *mWindowsInfoList)
+        paths.append(info.absoluteFilePath());
+    return paths;
+}
+
+void TaskMonitor::refresh()
+{
+    update();
+}
+
+void TaskMonitor::configureFilters(bool filterSystem, bool filterDuplicate)
+{
+    mProcessFilter->clear();
+    mWindowsFilter->clear();
+    if (filterSystem) {
+        *mProcessFilter << "C:/Windows/" << "C:/Program Files/WindowsApps/";
+        *mWindowsFilter << "C:/Windows/" << "C:/Program Files/WindowsApps/";
+    }
+    mFilterMode = filterDuplicate ? FilterMode::Clear : FilterMode::All;
 }
 
 // 更新进程模型
@@ -209,6 +252,7 @@ void TaskMonitor::updateProcessModel()
     // 清空模型和进程信息列表
     mProcessModel->clear();
     mProcessInfoList->clear();
+    mProcessNames->clear();
 
     processCount = cbNeeded / sizeof(DWORD);
 
@@ -246,6 +290,7 @@ void TaskMonitor::updateProcessModel()
         QString friendName = getExeDescription(drivepath);
         if (friendName == "")
             friendName = fileInfo.baseName();
+        mProcessNames->append(friendName);
 
         QFileIconProvider iconProvider;
         QStandardItem *item = new QStandardItem(iconProvider.icon(fileInfo), friendName);
@@ -308,6 +353,7 @@ void TaskMonitor::updateWindowsModel()
     // 清空模型和窗口信息列表
     mWindowsModel->clear();
     mWindowsInfoList->clear();
+    mWindowsNames->clear();
 
     // 使用 lambda 表达式作为 EnumWindows 的回调
     EnumWindows([](HWND hwnd, LPARAM lParam) -> BOOL 
@@ -347,6 +393,7 @@ void TaskMonitor::updateWindowsModel()
         // 将进程信息添加到文件信息列表,因为是递归查找窗口，所以是逆序的，需要将数据往头部插入
         QFileInfo fileInfo(drivepath);
         monitor->mWindowsInfoList->insert(0,fileInfo);
+        monitor->mWindowsNames->insert(0, title);
 
         QFileIconProvider iconProvider;
         QStandardItem *item = new QStandardItem(iconProvider.icon(fileInfo), title);
@@ -363,7 +410,7 @@ bool TaskMonitor::filterProcess(QString &text)
 {
     foreach (QString filter, *mProcessFilter)
     {
-        if (text.startsWith(filter))
+        if (text.startsWith(filter, Qt::CaseInsensitive))
             return false;
     }
 
@@ -379,7 +426,7 @@ bool TaskMonitor::filterWindows(QString &text)
 {
     foreach (QString filter, *mWindowsFilter)
     {
-        if (text.startsWith(filter))
+        if (text.startsWith(filter, Qt::CaseInsensitive))
             return false;
     }
 

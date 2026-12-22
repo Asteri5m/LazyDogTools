@@ -1,0 +1,34 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qml/main.qml</file>
+        <file>qml/Theme.qml</file>
+        <file>qml/AudioHelperWindow.qml</file>
+        <file>qml/components/AppSwitch.qml</file>
+        <file>qml/components/AppButton.qml</file>
+        <file>qml/components/AppComboBox.qml</file>
+        <file>qml/components/AppSlider.qml</file>
+        <file>qml/components/ColorPicker.qml</file>
+        <file>qml/components/SettingsRow.qml</file>
+        <file>qml/components/GroupBox.qml</file>
+        <file>qml/components/Separator.qml</file>
+        <file>qml/components/HotkeyField.qml</file>
+        <file>qml/components/DiskBrowser.qml</file>
+        <file>qml/components/TitleBar.qml</file>
+        <file>qml/components/TitleBarButton.qml</file>
+        <file>qml/components/NavItem.qml</file>
+        <file>qml/components/Sidebar.qml</file>
+        <file>qml/components/SpringScrollView.qml</file>
+        <file>qml/components/SegmentedControl.qml</file>
+        <file>qml/components/ColorDotGroup.qml</file>
+        <file>qml/components/IconButton.qml</file>
+        <file>qml/pages/SettingsBasePage.qml</file>
+        <file>qml/pages/SettingsAppPage.qml</file>
+        <file>qml/pages/SettingsThemePage.qml</file>
+        <file>qml/pages/SettingsHotkeyPage.qml</file>
+        <file>qml/pages/SettingsAboutPage.qml</file>
+        <file>qml/pages/AudioHelperHomePage.qml</file>
+        <file>qml/pages/AudioHelperPrefsPage.qml</file>
+        <file>qml/pages/qmldir</file>
+        <file>qml/components/qmldir</file>
+    </qresource>
+</RCC>

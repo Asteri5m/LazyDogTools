@@ -26,7 +26,12 @@ LogHandler::LogHandler()
 LogHandler::~LogHandler()
 {
     // 意外终止时输出缓冲区（不轮转，轮转由正常写日志流程控制）
-    if (!mLogBuffer.isEmpty()){
+    bool hasBuffered = false;
+    {
+        QMutexLocker locker(&mMutex);
+        hasBuffered = !mLogBuffer.isEmpty();
+    }
+    if (hasBuffered) {
         setLogLevel(DebugLevel);
         clearBuffer();
     }
@@ -219,41 +224,49 @@ QString LogHandler::extractFunctionName(const QString& functionSignature)
 
 void LogHandler::setLogLevel(LogLevel level)
 {
+    QMutexLocker locker(&mMutex);
     mLogLevel = level;
 }
 
 LogLevel LogHandler::logLevel() const
 {
+    QMutexLocker locker(&mMutex);
     return mLogLevel;
 }
 
 void LogHandler::setRotateMode(RotateMode mode)
 {
+    QMutexLocker locker(&mMutex);
     mRotateMode = mode;
 }
 
 RotateMode LogHandler::rotateMode() const
 {
+    QMutexLocker locker(&mMutex);
     return mRotateMode;
 }
 
 void LogHandler::setMaxSizeMB(int mb)
 {
+    QMutexLocker locker(&mMutex);
     mMaxSizeMB = qBound(1, mb, 10);
 }
 
 int LogHandler::maxSizeMB() const
 {
+    QMutexLocker locker(&mMutex);
     return mMaxSizeMB;
 }
 
 void LogHandler::setMaxBackupCount(int count)
 {
+    QMutexLocker locker(&mMutex);
     mMaxBackupCount = qBound(1, count, 100);
 }
 
 int LogHandler::maxBackupCount() const
 {
+    QMutexLocker locker(&mMutex);
     return mMaxBackupCount;
 }
 
@@ -282,24 +295,25 @@ QString LogHandler::logLevelToString(LogLevel level)
 void LogHandler::bufferLog(QtMsgType type, const QString& tag, const QString& msg)
 {
     // 将日志信息存储在缓冲区中
+    QMutexLocker locker(&mMutex);
     mLogBuffer.append({ type, tag, msg });
 }
 
 void LogHandler::clearBuffer()
 {
-    // 输出缓冲区中的日志
-    for (auto it = mLogBuffer.constBegin(); it != mLogBuffer.constEnd(); ++it) {
-        const auto &logEntry = *it;
-        const QtMsgType type = logEntry.type;
-        const QString& tag   = logEntry.tag;
-        const QString& msg   = logEntry.msg;
-
-        if (LogHandler::instance().enablePrint(type)) {
-            LogHandler::instance().writeLog(type, tag, msg);
-        }
+    LogBuffer pending;
+    {
+        QMutexLocker locker(&mMutex);
+        pending = mLogBuffer;
+        mLogBuffer.clear();
     }
 
-    mLogBuffer.clear();
+    // 输出缓冲区中的日志
+    for (const auto &logEntry : pending) {
+        if (enablePrint(logEntry.type)) {
+            writeLog(logEntry.type, logEntry.tag, logEntry.msg);
+        }
+    }
 }
 
 bool LogHandler::enablePrint(QtMsgType type)
