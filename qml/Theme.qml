@@ -63,7 +63,7 @@ QtObject {
             if (ThemeManager.backgroundTone === "跟随主色调")
                 return ThemeManager.darkBackground
             if (ThemeManager.backgroundTone === "默认")
-                return "#101012"
+                return "#17181A"
             return ThemeManager.darkBackgroundFor(ThemeManager.backgroundTone)
         }
         var c = toneColor()
@@ -77,7 +77,7 @@ QtObject {
             if (ThemeManager.backgroundTone === "跟随主色调")
                 return ThemeManager.darkCard
             if (ThemeManager.backgroundTone === "默认")
-                return "#18191B"
+                return "#232527"
             return ThemeManager.darkCardFor(ThemeManager.backgroundTone)
         }
         return "#FFFFFF"

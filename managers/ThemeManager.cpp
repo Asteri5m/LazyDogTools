@@ -115,7 +115,7 @@ QColor ThemeManager::darkBackgroundColor() const
         if (preset.primaryColor == mPrimaryColor)
             return preset.darkBackground;
     }
-    return QColor("#101012");
+    return QColor("#17181A");
 }
 
 QColor ThemeManager::darkCardColor() const
@@ -124,7 +124,7 @@ QColor ThemeManager::darkCardColor() const
         if (preset.primaryColor == mPrimaryColor)
             return preset.darkCard;
     }
-    return QColor("#18191B");
+    return QColor("#232527");
 }
 
 QColor ThemeManager::darkBackgroundFor(const QString &presetName) const
@@ -133,7 +133,7 @@ QColor ThemeManager::darkBackgroundFor(const QString &presetName) const
         if (preset.name == presetName)
             return preset.darkBackground;
     }
-    return QColor("#101012");
+    return QColor("#17181A");
 }
 
 QColor ThemeManager::darkCardFor(const QString &presetName) const
@@ -142,7 +142,7 @@ QColor ThemeManager::darkCardFor(const QString &presetName) const
         if (preset.name == presetName)
             return preset.darkCard;
     }
-    return QColor("#18191B");
+    return QColor("#232527");
 }
 
 QStringList ThemeManager::fontFamilies() const
