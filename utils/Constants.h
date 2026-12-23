@@ -157,12 +157,13 @@
 #define DB_SETTINGS      "Settings.db"
 #define DB_AUDIOHELPER   "AudioHelper.db"
 #define DB_THEMES        "Theme.db"
+#define DB_BATTERYHELPER "BatteryHelper.db"
 
 // =====================================================
 // 更新相关
 // =====================================================
-#define BUILD_DATE          "2026.12.22"  // 构建日期
-#define CURRENT_VERSION     "0.0.7.Beta"  // 当前版本号
+#define BUILD_DATE          "2026.12.23"  // 构建日期
+#define CURRENT_VERSION     "0.1.0.Beta"  // 当前版本号
 #define GITHUB_API_URL      "https://api.github.com/repos/Asteri5m/LazyDogTools/releases/latest"
 #define UPDATE_DIR          "update"
 #define APPLICATION_NAME    "LazyDogTools.exe"

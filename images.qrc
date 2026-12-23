@@ -3,6 +3,11 @@
         <file alias="apps.svg">images/ico/apps.svg</file>
         <file alias="arrow.svg">images/ico/arrow.svg</file>
         <file alias="audiohelper.svg">images/ico/audiohelper.svg</file>
+        <file alias="battery.svg">images/ico/battery.svg</file>
+        <file alias="mouse.svg">images/ico/mouse.svg</file>
+        <file alias="device-list.svg">images/ico/device-list.svg</file>
+        <file alias="adapted-devices.svg">images/ico/adapted-devices.svg</file>
+        <file alias="diagnostic.svg">images/ico/diagnostic.svg</file>
         <file alias="check.svg">images/ico/check.svg</file>
         <file alias="close.svg">images/ico/close.svg</file>
         <file alias="dashboard.svg">images/ico/dashboard.svg</file>

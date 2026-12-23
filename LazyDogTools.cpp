@@ -15,6 +15,7 @@
 #include "managers/LogHandler.h"
 #include "managers/ToolManager.h"
 #include "AudioHelper/AudioHelper.h"
+#include "BatteryHelper/BatteryHelper.h"
 
 LazyDogTools::LazyDogTools(QObject *parent)
     :QObject{ parent }
@@ -91,6 +92,13 @@ void LazyDogTools::initTools()
                                                 true },
                                                 [this]() { return new AudioHelper(this); });
 
+    // 电量助手
+    ToolManager::instance().registerTool<BatteryHelper>("电量助手",
+                                                {"电量助手", ":/ico/battery.svg", "一款显示鼠标、键盘、耳机与手柄电量的小助手",
+                                                {},
+                                                true },
+                                                [this]() { return new BatteryHelper(this); });
+
 #ifdef QT_DEBUG
     for (int i = 2; i < 50; i++) {
         QString name = QString("音频助手%1").arg(i);
@@ -114,13 +122,14 @@ void LazyDogTools::initTray()
 
     ToolManager& toolManager = ToolManager::instance();
     const ToolInfoMap& allToolsInfo = toolManager.getAllTools();
-    for (auto it = allToolsInfo.begin(); it != allToolsInfo.end(); ++it)
+    for (const QString &toolId : toolManager.toolIds())
     {
-        if (it->enabled)
-        {
-            ToolModel *tool = toolManager.getCreatedTool(it.key());
-            trayManager.addMenuItem(it->Name, [tool]() { tool->showWindow(); }, nullptr, QIcon(it->IconPath));
-        }
+        const ToolInfo &toolInfo = allToolsInfo.value(toolId);
+        if (!toolInfo.enabled)
+            continue;
+        ToolModel *tool = toolManager.getCreatedTool(toolId);
+        if (tool)
+            trayManager.addMenuItem(toolInfo.Name, [tool]() { tool->showWindow(); }, nullptr, QIcon(toolInfo.IconPath));
     }
 
     // 添加固定项

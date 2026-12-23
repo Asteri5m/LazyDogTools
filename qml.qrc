@@ -3,6 +3,8 @@
         <file>qml/main.qml</file>
         <file>qml/Theme.qml</file>
         <file>qml/AudioHelperWindow.qml</file>
+        <file>qml/BatteryHelperWindow.qml</file>
+        <file>qml/BatteryFloatWindow.qml</file>
         <file>qml/components/AppSwitch.qml</file>
         <file>qml/components/AppButton.qml</file>
         <file>qml/components/AppComboBox.qml</file>
@@ -21,6 +23,7 @@
         <file>qml/components/SegmentedControl.qml</file>
         <file>qml/components/ColorDotGroup.qml</file>
         <file>qml/components/IconButton.qml</file>
+        <file>qml/components/TrayStylePicker.qml</file>
         <file>qml/pages/SettingsBasePage.qml</file>
         <file>qml/pages/SettingsAppPage.qml</file>
         <file>qml/pages/SettingsThemePage.qml</file>
@@ -28,7 +31,11 @@
         <file>qml/pages/SettingsAboutPage.qml</file>
         <file>qml/pages/AudioHelperHomePage.qml</file>
         <file>qml/pages/AudioHelperPrefsPage.qml</file>
+        <file>qml/pages/BatteryHelperDevicePage.qml</file>
+        <file>qml/pages/BatteryHelperSupportedPage.qml</file>
+        <file>qml/pages/BatteryHelperPrefsPage.qml</file>
         <file>qml/pages/qmldir</file>
         <file>qml/components/qmldir</file>
+        <file>BatteryHelper/BatterySupportedDevices.json</file>
     </qresource>
 </RCC>

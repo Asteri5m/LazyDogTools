@@ -20,10 +20,7 @@ ToolManager& ToolManager::instance()
 
 QStringList ToolManager::toolIds() const
 {
-    QStringList ids;
-    for (auto it = mToolInfoMap.constBegin(); it != mToolInfoMap.constEnd(); ++it)
-        ids.append(it.key());
-    return ids;
+    return mToolOrder;
 }
 
 QString ToolManager::toolName(const QString &toolID) const

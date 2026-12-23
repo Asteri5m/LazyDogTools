@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import LazyDogTools.Theme 1.0 as T
 
-// 苹果风格按钮：primary 为强调色胶囊按钮，否则为浅灰胶囊按钮
+// 按钮：primary 为强调色胶囊按钮，否则为浅灰胶囊按钮
 Button {
     id: control
 

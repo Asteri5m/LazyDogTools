@@ -4,7 +4,7 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
 
-LIBS += -lUser32 -lGdi32 -lDbgHelp -lversion -lole32
+LIBS += -lUser32 -lGdi32 -lDbgHelp -lversion -lole32 -lsetupapi -lhid -lcfgmgr32
 
 # You can make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.
@@ -35,6 +35,12 @@ SOURCES += \
     AudioHelper/AudioHelperServer.cpp \
     AudioHelper/AudioManager.cpp \
     AudioHelper/TaskMonitor.cpp
+
+SOURCES += \
+    BatteryHelper/BatteryHelper.cpp \
+    BatteryHelper/BatteryMonitor.cpp \
+    BatteryHelper/BatteryProtocols.cpp \
+    BatteryHelper/BatteryProtocolData.cpp
 
 HEADERS += \
     LazyDogTools.h
@@ -69,6 +75,11 @@ HEADERS += \
     AudioHelper/TaskMonitor.h \
     AudioHelper/IconProvider.h
 
+HEADERS += \
+    BatteryHelper/BatteryHelper.h \
+    BatteryHelper/BatteryMonitor.h \
+    BatteryHelper/BatteryProtocols.h
+
 #设置图标
 RC_ICONS = images\ico\favicon.ico
 
@@ -90,7 +101,7 @@ QMAKE_PROJECT_DEPTH = 0
 DEFINES += QT_MESSAGELOGCONTEXT
 
 # 版本信息
-VERSION = 0.0.7
+VERSION = 0.1.0
 # 语言
 RC_LANG = 0x0004
 # 产品名称

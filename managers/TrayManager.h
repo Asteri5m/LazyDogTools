@@ -11,7 +11,15 @@
 #include <QObject>
 #include <QSystemTrayIcon>
 #include <QMenu>
+#include <QIcon>
+#include <QList>
 #include <functional>
+
+// 独立托盘图标条目
+struct AuxiliaryTrayItem {
+    QIcon icon;
+    QString tooltip;
+};
 
 class TrayManager : public QObject
 {
@@ -36,6 +44,15 @@ public:
     // 清除所有子项
     void clear();
 
+    // 动态设置主托盘图标与提示（用于工具临时替换托盘图标）
+    void setMainIcon(const QIcon &icon, const QString &tooltip = QString());
+
+    // 独立托盘图标（辅助工具使用，例如电量助手）：支持单个或多个
+    void showAuxiliaryIcon(const QIcon &icon, const QString &tooltip);
+    void setAuxiliaryIcons(const QList<AuxiliaryTrayItem> &items);
+    void hideAuxiliaryIcon();
+    void setAuxiliaryAction(std::function<void()> callback);
+
 public Q_SLOTS:
     // 接口转发
     void showMessage(const QString &title, const QString &msg, const QIcon &icon, int msecs = 3000);
@@ -47,6 +64,14 @@ private:
 
     QSystemTrayIcon* mTrayIcon;
     QMenu* mTrayMenu;
+    QList<QSystemTrayIcon*> mAuxIcons;
+    QIcon mDefaultIcon;
+    std::function<void()> mAuxAction;
+    bool mAuxShown;
+    qint64 mMainIconKey = 0;
+    QString mMainTooltip;
+    QList<qint64> mAuxIconKeys;
+    QList<QString> mAuxTooltips;
 };
 
 #endif // TRAYMANAGER_H

@@ -6,7 +6,7 @@ import LazyDogTools 1.0
 import LazyDogTools.Theme 1.0 as T
 import "../components" as C
 
-// 关于页面（苹果风格：居中应用图标 + 信息卡片）
+// 关于页面（居中应用图标 + 信息卡片）
 C.SpringScrollView {
     id: scroll
     clip: true

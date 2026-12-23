@@ -16,3 +16,4 @@ SpringScrollView 1.0 SpringScrollView.qml
 SegmentedControl 1.0 SegmentedControl.qml
 ColorDotGroup 1.0 ColorDotGroup.qml
 IconButton 1.0 IconButton.qml
+TrayStylePicker 1.0 TrayStylePicker.qml

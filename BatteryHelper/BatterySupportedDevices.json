@@ -1,0 +1,6444 @@
+{
+  "schemaVersion": 1,
+  "title": "电量助手已适配设备清单",
+  "description": "记录所有已适配的设备型号与通用电池读取能力；包含内置专用协议与扩展协议族。connection 区分有线与 2.4G 连接方式（无法逐 PID 确认时标注“2.4G / 有线”），familyId/familyName 标识协议族。",
+  "devices": [
+    {
+      "name": "Valkyrie M1 PRO",
+      "vendorId": "374A",
+      "productId": "A301",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "Valkyrie M1 PRO",
+      "vendorId": "374A",
+      "productId": "A302",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "Valkyrie M2",
+      "vendorId": "374A",
+      "productId": "A304",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "Valkyrie M2",
+      "vendorId": "374A",
+      "productId": "A305",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "Valkyrie M2 Pro",
+      "vendorId": "374A",
+      "productId": "A307",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "Valkyrie M2 Pro",
+      "vendorId": "374A",
+      "productId": "A308",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "Valkyrie M3",
+      "vendorId": "374A",
+      "productId": "A312",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "Valkyrie M3",
+      "vendorId": "374A",
+      "productId": "A313",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "Valkyrie M3 PRO",
+      "vendorId": "374A",
+      "productId": "A315",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "Valkyrie M3 PRO",
+      "vendorId": "374A",
+      "productId": "A316",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "Valkyrie M5 PRO",
+      "vendorId": "374A",
+      "productId": "A324",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "Valkyrie M5 PRO",
+      "vendorId": "374A",
+      "productId": "A325",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "Valkyrie M5 PRO",
+      "vendorId": "374A",
+      "productId": "A327",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "valkyrie",
+      "familyId": "valkyrie",
+      "familyName": "Valkyrie VK 系列无线鼠标"
+    },
+    {
+      "name": "HyperX Cloud III Wireless",
+      "vendorId": "03F0",
+      "productId": "05B7",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "hyperx-cloud3",
+      "familyId": "hyperx-cloud3",
+      "familyName": "HyperX Cloud III / Cloud II Core Wireless"
+    },
+    {
+      "name": "HyperX Cloud III Wireless",
+      "vendorId": "03F0",
+      "productId": "0C9D",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "hyperx-cloud3",
+      "familyId": "hyperx-cloud3",
+      "familyName": "HyperX Cloud III / Cloud II Core Wireless"
+    },
+    {
+      "name": "HyperX Cloud III Wireless",
+      "vendorId": "03F0",
+      "productId": "0FCC",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "hyperx-cloud3",
+      "familyId": "hyperx-cloud3",
+      "familyName": "HyperX Cloud III / Cloud II Core Wireless"
+    },
+    {
+      "name": "HyperX Cloud II Core Wireless",
+      "vendorId": "03F0",
+      "productId": "069F",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "hyperx-cloud3",
+      "familyId": "hyperx-cloud3",
+      "familyName": "HyperX Cloud III / Cloud II Core Wireless"
+    },
+    {
+      "name": "HyperX Cloud II Core Wireless",
+      "vendorId": "03F0",
+      "productId": "0795",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "hyperx-cloud3",
+      "familyId": "hyperx-cloud3",
+      "familyName": "HyperX Cloud III / Cloud II Core Wireless"
+    },
+    {
+      "name": "HyperX Cloud II Core Wireless",
+      "vendorId": "03F0",
+      "productId": "0995",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "hyperx-cloud3",
+      "familyId": "hyperx-cloud3",
+      "familyName": "HyperX Cloud III / Cloud II Core Wireless"
+    },
+    {
+      "name": "AULA F108 Pro",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "F108Pro Dongle",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "2.4G 无线键盘（05AC:024F）",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "2.4G Dongle",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "瓦尔基里 VK99 Pro",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "VK99Pro Wireless Receiver",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "瓦尔基里 VK75",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "VK 75 Wireless Receiver",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "瓦尔基里 VK-87",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "VK-87 Wireless Receiver",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "狼途 LT95 Pro",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "LT95PRO-2.4G",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "狼途 LT75 Pro",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "LT75PRO-2.4G",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "PD100M 2.4G",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "PD100M 2.4G",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "狼途 T88",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "T88-2.4G",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "狼蛛 F-NB98",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "KB98 Dongle",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "2.4G 无线键盘（05AC:024F）",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "2.4G Wireless Keyboard",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "GANSS GS3104T-PRO",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "GS3104T-PRO 2.4G",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "GANSS GS3108T-PRO",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "GS3108T-PRO 2.4G",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "GANSS GS3075T",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "productString": "GS3075T 2.4G",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "aula-keyboard",
+      "familyId": "aula-keyboard",
+      "familyName": "AULA / 狼蛛 / 瓦尔基里 / 狼途 / GANSS 2.4G 键盘接收器"
+    },
+    {
+      "name": "Razer BlackShark V2 Pro (2020)",
+      "vendorId": "1532",
+      "productId": "0528",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer BlackShark V2 Pro (2023)",
+      "vendorId": "1532",
+      "productId": "0555",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer BlackShark V2 Pro (2023)",
+      "vendorId": "1532",
+      "productId": "0556",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer BlackShark V2 Pro (2023)",
+      "vendorId": "1532",
+      "productId": "0557",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Mouse Dock Pro",
+      "vendorId": "1532",
+      "productId": "00A4",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathStalker V2 Pro",
+      "vendorId": "1532",
+      "productId": "0290",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathStalker V2 Pro",
+      "vendorId": "1532",
+      "productId": "0292",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathStalker V2 Pro TKL",
+      "vendorId": "1532",
+      "productId": "0296",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathStalker V2 Pro TKL",
+      "vendorId": "1532",
+      "productId": "0298",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer BlackWidow V3 Mini HyperSpeed",
+      "vendorId": "1532",
+      "productId": "0271",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer BlackWidow V3 Mini HyperSpeed",
+      "vendorId": "1532",
+      "productId": "0258",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer BlackWidow V4 Mini HyperSpeed",
+      "vendorId": "1532",
+      "productId": "02BA",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer BlackWidow V4 Mini HyperSpeed",
+      "vendorId": "1532",
+      "productId": "02B9",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer BlackWidow V4 Tenkeyless HyperSpeed",
+      "vendorId": "1532",
+      "productId": "02D5",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer BlackWidow V4 Tenkeyless HyperSpeed",
+      "vendorId": "1532",
+      "productId": "02D7",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Reclusa Mini 65% HyperSpeed",
+      "vendorId": "1532",
+      "productId": "02F5",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer BlackWidow V3 Pro",
+      "vendorId": "1532",
+      "productId": "025A",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer BlackWidow V3 Pro",
+      "vendorId": "1532",
+      "productId": "025C",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Naga Epic",
+      "vendorId": "1532",
+      "productId": "001F",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Mamba (2012)",
+      "vendorId": "1532",
+      "productId": "0024",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Mamba (2012)",
+      "vendorId": "1532",
+      "productId": "0025",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Ouroboros",
+      "vendorId": "1532",
+      "productId": "0032",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Naga Epic Chroma",
+      "vendorId": "1532",
+      "productId": "003E",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Naga Epic Chroma",
+      "vendorId": "1532",
+      "productId": "003F",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Mamba",
+      "vendorId": "1532",
+      "productId": "0044",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Mamba",
+      "vendorId": "1532",
+      "productId": "0045",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Lancehead",
+      "vendorId": "1532",
+      "productId": "0059",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Lancehead",
+      "vendorId": "1532",
+      "productId": "005A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Atheris",
+      "vendorId": "1532",
+      "productId": "0062",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Lancehead Wireless",
+      "vendorId": "1532",
+      "productId": "006F",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Lancehead Wireless",
+      "vendorId": "1532",
+      "productId": "0070",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Mamba Wireless",
+      "vendorId": "1532",
+      "productId": "0072",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Mamba Wireless",
+      "vendorId": "1532",
+      "productId": "0073",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Pro Click",
+      "vendorId": "1532",
+      "productId": "0077",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Pro Click",
+      "vendorId": "1532",
+      "productId": "0080",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper Ultimate",
+      "vendorId": "1532",
+      "productId": "007A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper Ultimate",
+      "vendorId": "1532",
+      "productId": "007B",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathAdder V2 Pro",
+      "vendorId": "1532",
+      "productId": "007C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathAdder V2 Pro",
+      "vendorId": "1532",
+      "productId": "007D",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk X HyperSpeed",
+      "vendorId": "1532",
+      "productId": "0083",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk Ultimate",
+      "vendorId": "1532",
+      "productId": "0086",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk Ultimate",
+      "vendorId": "1532",
+      "productId": "0088",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Naga Pro",
+      "vendorId": "1532",
+      "productId": "008F",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Naga Pro",
+      "vendorId": "1532",
+      "productId": "0090",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Orochi V2",
+      "vendorId": "1532",
+      "productId": "0094",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Pro Click Mini",
+      "vendorId": "1532",
+      "productId": "009A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathAdder V2 X HyperSpeed",
+      "vendorId": "1532",
+      "productId": "009C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper Mini SE",
+      "vendorId": "1532",
+      "productId": "009E",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper Mini SE",
+      "vendorId": "1532",
+      "productId": "009F",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper V2 Pro",
+      "vendorId": "1532",
+      "productId": "00A5",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper V2 Pro",
+      "vendorId": "1532",
+      "productId": "00A6",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Naga V2 Pro",
+      "vendorId": "1532",
+      "productId": "00A7",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Naga V2 Pro",
+      "vendorId": "1532",
+      "productId": "00A8",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk V3 Pro",
+      "vendorId": "1532",
+      "productId": "00AA",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk V3 Pro",
+      "vendorId": "1532",
+      "productId": "00AB",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Cobra Pro",
+      "vendorId": "1532",
+      "productId": "00AF",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Cobra Pro",
+      "vendorId": "1532",
+      "productId": "00B0",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer HyperPolling Dongle",
+      "vendorId": "1532",
+      "productId": "00B3",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Naga V2 HyperSpeed",
+      "vendorId": "1532",
+      "productId": "00B4",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathAdder V3 Pro",
+      "vendorId": "1532",
+      "productId": "00B6",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathAdder V3 Pro",
+      "vendorId": "1532",
+      "productId": "00B7",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper V3 HyperSpeed",
+      "vendorId": "1532",
+      "productId": "00B8",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk V3 X HyperSpeed",
+      "vendorId": "1532",
+      "productId": "00B9",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathAdder V4 Pro",
+      "vendorId": "1532",
+      "productId": "00BE",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathAdder V4 Pro",
+      "vendorId": "1532",
+      "productId": "00BF",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathAdder V4 Pro",
+      "vendorId": "1532",
+      "productId": "00F0",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper V3 Pro",
+      "vendorId": "1532",
+      "productId": "00C0",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper V3 Pro",
+      "vendorId": "1532",
+      "productId": "00C1",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathAdder V3 Pro",
+      "vendorId": "1532",
+      "productId": "00C2",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathAdder V3 Pro",
+      "vendorId": "1532",
+      "productId": "00C3",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathAdder V3 HyperSpeed",
+      "vendorId": "1532",
+      "productId": "00C4",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer DeathAdder V3 HyperSpeed",
+      "vendorId": "1532",
+      "productId": "00C5",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Pro Click V2 Vertical Edition",
+      "vendorId": "1532",
+      "productId": "00C7",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Pro Click V2 Vertical Edition",
+      "vendorId": "1532",
+      "productId": "00C8",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk V3 Pro 35K",
+      "vendorId": "1532",
+      "productId": "00CC",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk V3 Pro 35K",
+      "vendorId": "1532",
+      "productId": "00CD",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Pro Click V2",
+      "vendorId": "1532",
+      "productId": "00D0",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Pro Click V2",
+      "vendorId": "1532",
+      "productId": "00D1",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk Mobile",
+      "vendorId": "1532",
+      "productId": "00D3",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk Mobile",
+      "vendorId": "1532",
+      "productId": "00D4",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk V3 Pro 35K Phantom Green",
+      "vendorId": "1532",
+      "productId": "00D6",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk V3 Pro 35K Phantom Green",
+      "vendorId": "1532",
+      "productId": "00D7",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk V4 Pro",
+      "vendorId": "1532",
+      "productId": "00E2",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Basilisk V4 Pro",
+      "vendorId": "1532",
+      "productId": "00E3",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper V4 Pro",
+      "vendorId": "1532",
+      "productId": "00E5",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper V4 Pro",
+      "vendorId": "1532",
+      "productId": "00E6",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper V3 Pro SE",
+      "vendorId": "1532",
+      "productId": "00DE",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Viper V3 Pro SE",
+      "vendorId": "1532",
+      "productId": "00DF",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "MCHOSE G87 有线",
+      "vendorId": "41E4",
+      "productId": "2201",
+      "type": "keyboard",
+      "connection": "有线",
+      "protocol": "sinowealth",
+      "familyId": "sinowealth",
+      "familyName": "SinoWealth 520 字节 Feature 有线键盘"
+    },
+    {
+      "name": "MCHOSE G75 V2 有线",
+      "vendorId": "3837",
+      "productId": "3016",
+      "type": "keyboard",
+      "connection": "有线",
+      "protocol": "sinowealth",
+      "familyId": "sinowealth",
+      "familyName": "SinoWealth 520 字节 Feature 有线键盘"
+    },
+    {
+      "name": "2.4G 键盘接收器（3554:FA09）",
+      "vendorId": "3554",
+      "productId": "FA09",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "receiver-2.4g",
+      "familyId": "receiver-2.4g",
+      "familyName": "2.4G 键盘接收器（0x13/0x4A 只读电量）"
+    },
+    {
+      "name": "AUSDOM M06 Pro",
+      "vendorId": "363C",
+      "productId": "EA00",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM M06 Pro",
+      "vendorId": "363C",
+      "productId": "EA01",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM M05 Pro",
+      "vendorId": "363C",
+      "productId": "EA03",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200",
+      "vendorId": "363C",
+      "productId": "ED00",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200",
+      "vendorId": "363C",
+      "productId": "ED05",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200",
+      "vendorId": "363C",
+      "productId": "ED08",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200",
+      "vendorId": "363C",
+      "productId": "ED0A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200",
+      "vendorId": "363C",
+      "productId": "ED0C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200P",
+      "vendorId": "363C",
+      "productId": "ED1C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200",
+      "vendorId": "363C",
+      "productId": "ED1E",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200",
+      "vendorId": "363C",
+      "productId": "ED26",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200",
+      "vendorId": "363C",
+      "productId": "FC08",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200",
+      "vendorId": "363C",
+      "productId": "FC0A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200",
+      "vendorId": "363C",
+      "productId": "FC0C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200P",
+      "vendorId": "363C",
+      "productId": "FC1C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200",
+      "vendorId": "363C",
+      "productId": "FC1E",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AJAZZ AJ200",
+      "vendorId": "363C",
+      "productId": "FC26",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G03 SE",
+      "vendorId": "363C",
+      "productId": "FD01",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G03 SE",
+      "vendorId": "363C",
+      "productId": "FD02",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G03 GT",
+      "vendorId": "363C",
+      "productId": "FD05",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G03 GT",
+      "vendorId": "363C",
+      "productId": "FD06",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G02",
+      "vendorId": "363C",
+      "productId": "FD07",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G02",
+      "vendorId": "363C",
+      "productId": "FD08",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G02 Max",
+      "vendorId": "363C",
+      "productId": "FD09",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G02 Max",
+      "vendorId": "363C",
+      "productId": "FD0A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G04 AIR Nearlink",
+      "vendorId": "363C",
+      "productId": "FF92",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G04 AIR",
+      "vendorId": "363C",
+      "productId": "FF93",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G03 AIR",
+      "vendorId": "363C",
+      "productId": "FF94",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G03 AIR",
+      "vendorId": "363C",
+      "productId": "FF95",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G03 Pro",
+      "vendorId": "363C",
+      "productId": "FF98",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G03 Pro",
+      "vendorId": "363C",
+      "productId": "FF99",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G04 Pro",
+      "vendorId": "363C",
+      "productId": "FF9A",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G04 Pro",
+      "vendorId": "363C",
+      "productId": "FF9B",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G04 Ultra",
+      "vendorId": "363C",
+      "productId": "FF9C",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G04 Ultra",
+      "vendorId": "363C",
+      "productId": "FF9D",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G03 Ultra",
+      "vendorId": "363C",
+      "productId": "FF9E",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "AUSDOM G03 Ultra",
+      "vendorId": "363C",
+      "productId": "FF9F",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "ajazz_aj200",
+      "familyName": "AJAZZ AJ200 / 阿斯盾 Ausdom G02–G04 & M05–M06 (363C HECHI)"
+    },
+    {
+      "name": "Akko V9 MAX",
+      "vendorId": "38EE",
+      "productId": "0024",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "akko_ff1c",
+      "familyName": "Akko / Wobkey 2.4G (FF1C:0092)"
+    },
+    {
+      "name": "Akko / Wobkey 2.4G",
+      "vendorId": "38EE",
+      "productId": "000F",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "akko_ff1c",
+      "familyName": "Akko / Wobkey 2.4G (FF1C:0092)"
+    },
+    {
+      "name": "AJAZZ AK992",
+      "vendorId": "320F",
+      "productId": "50C3",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "akko_ff1c",
+      "familyName": "Akko / Wobkey 2.4G (FF1C:0092)",
+      "productString": "2.4G Receiver"
+    },
+    {
+      "name": "Delux M900 Pro 4K",
+      "vendorId": "320F",
+      "productId": "2260",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "akko_ff1c",
+      "familyName": "Akko / Wobkey 2.4G (FF1C:0092)",
+      "productString": "DELUX 4K Receive"
+    },
+    {
+      "name": "Alienware AW610M (2.4G)",
+      "vendorId": "0461",
+      "productId": "4EC0",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "alienware_aw610m",
+      "familyName": "Alienware AW610M"
+    },
+    {
+      "name": "Alienware AW610M (USB)",
+      "vendorId": "0461",
+      "productId": "4E9D",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "alienware_aw610m",
+      "familyName": "Alienware AW610M"
+    },
+    {
+      "name": "ROG Falchion",
+      "vendorId": "0B05",
+      "productId": "193C",
+      "type": "keyboard",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_falchion",
+      "familyName": "ASUS ROG Falchion Wireless Keyboard"
+    },
+    {
+      "name": "ROG Falchion",
+      "vendorId": "0B05",
+      "productId": "193E",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_falchion",
+      "familyName": "ASUS ROG Falchion Wireless Keyboard"
+    },
+    {
+      "name": "ROG Falchion RX Low Profile",
+      "vendorId": "0B05",
+      "productId": "1B04",
+      "type": "keyboard",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_falchion",
+      "familyName": "ASUS ROG Falchion Wireless Keyboard"
+    },
+    {
+      "name": "ROG Claymore II",
+      "vendorId": "0B05",
+      "productId": "196B",
+      "type": "keyboard",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_keyboard",
+      "familyName": "ASUS ROG Claymore II / Azoth / Strix Scope Wireless"
+    },
+    {
+      "name": "ROG Azoth",
+      "vendorId": "0B05",
+      "productId": "1A83",
+      "type": "keyboard",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_keyboard",
+      "familyName": "ASUS ROG Claymore II / Azoth / Strix Scope Wireless"
+    },
+    {
+      "name": "ROG Azoth X",
+      "vendorId": "0B05",
+      "productId": "1C24",
+      "type": "keyboard",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_keyboard",
+      "familyName": "ASUS ROG Claymore II / Azoth / Strix Scope Wireless"
+    },
+    {
+      "name": "ROG Azoth X",
+      "vendorId": "0B05",
+      "productId": "1C25",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_keyboard",
+      "familyName": "ASUS ROG Claymore II / Azoth / Strix Scope Wireless"
+    },
+    {
+      "name": "ROG Azoth 96 HE",
+      "vendorId": "0B05",
+      "productId": "1C10",
+      "type": "keyboard",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_keyboard",
+      "familyName": "ASUS ROG Claymore II / Azoth / Strix Scope Wireless"
+    },
+    {
+      "name": "ROG Azoth Extreme",
+      "vendorId": "0B05",
+      "productId": "1B3F",
+      "type": "keyboard",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_keyboard",
+      "familyName": "ASUS ROG Claymore II / Azoth / Strix Scope Wireless"
+    },
+    {
+      "name": "ROG Azoth Extreme SE",
+      "vendorId": "0B05",
+      "productId": "1CEF",
+      "type": "keyboard",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_keyboard",
+      "familyName": "ASUS ROG Claymore II / Azoth / Strix Scope Wireless"
+    },
+    {
+      "name": "ROG Strix Scope II 96 Wireless",
+      "vendorId": "0B05",
+      "productId": "1AAE",
+      "type": "keyboard",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_keyboard",
+      "familyName": "ASUS ROG Claymore II / Azoth / Strix Scope Wireless"
+    },
+    {
+      "name": "ROG Strix Scope II 96 RX Wireless",
+      "vendorId": "0B05",
+      "productId": "1B78",
+      "type": "keyboard",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_keyboard",
+      "familyName": "ASUS ROG Claymore II / Azoth / Strix Scope Wireless"
+    },
+    {
+      "name": "ROG Strix Scope RX TKL Wireless",
+      "vendorId": "0B05",
+      "productId": "1A07",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "asus_rog_keyboard",
+      "familyName": "ASUS ROG Claymore II / Azoth / Strix Scope Wireless"
+    },
+    {
+      "name": "ATK Z87",
+      "vendorId": "373B",
+      "productId": "1012",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "atk_z87_ff1c",
+      "familyName": "ATK Z87 键盘 (FF1C:0092)"
+    },
+    {
+      "name": "ATK Z87",
+      "vendorId": "373B",
+      "productId": "1013",
+      "type": "keyboard",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "atk_z87_ff1c",
+      "familyName": "ATK Z87 键盘 (FF1C:0092)"
+    },
+    {
+      "name": "AULA G9",
+      "vendorId": "38A6",
+      "productId": "0021",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "aula_g9",
+      "familyName": "AULA G9 Wireless Headset (38A6 FFAB:0000)"
+    },
+    {
+      "name": "AULA G9",
+      "vendorId": "38A6",
+      "productId": "0030",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "aula_g9",
+      "familyName": "AULA G9 Wireless Headset (38A6 FFAB:0000)"
+    },
+    {
+      "name": "AULA A7Pro",
+      "vendorId": "38A6",
+      "productId": "0001",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "aula_headset_38a6",
+      "familyName": "AULA Wireless Headsets (38A6 FF90:0001)"
+    },
+    {
+      "name": "AULA G7Pro V2 / A7Max",
+      "vendorId": "38A6",
+      "productId": "001A",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "aula_headset_38a6",
+      "familyName": "AULA Wireless Headsets (38A6 FF90:0001)"
+    },
+    {
+      "name": "AULA G7 V2",
+      "vendorId": "38A6",
+      "productId": "0025",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "aula_headset_38a6",
+      "familyName": "AULA Wireless Headsets (38A6 FF90:0001)"
+    },
+    {
+      "name": "AULA G7Max",
+      "vendorId": "38A6",
+      "productId": "0027",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "aula_headset_38a6",
+      "familyName": "AULA Wireless Headsets (38A6 FF90:0001)"
+    },
+    {
+      "name": "AULA G7L",
+      "vendorId": "38A6",
+      "productId": "0029",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "aula_headset_38a6",
+      "familyName": "AULA Wireless Headsets (38A6 FF90:0001)"
+    },
+    {
+      "name": "AULA G7Pro",
+      "vendorId": "4C4A",
+      "productId": "4155",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "aula_headset_38a6",
+      "familyName": "AULA Wireless Headsets (38A6 FF90:0001)",
+      "productString": "AULA-G7Pro"
+    },
+    {
+      "name": "AULA X5",
+      "vendorId": "38A6",
+      "productId": "28F9",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "aula_x5",
+      "familyName": "AULA Wireless Mice (38A6 FFA8:0002)"
+    },
+    {
+      "name": "狼蛛 L9",
+      "vendorId": "38A6",
+      "productId": "28FD",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "aula_x5",
+      "familyName": "AULA Wireless Mice (38A6 FFA8:0002)",
+      "productString": "AULA Receiver"
+    },
+    {
+      "name": "狼蛛昆仑 L5 / L5 Ultra",
+      "vendorId": "38A6",
+      "productId": "2F1A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "aula_x5",
+      "familyName": "AULA Wireless Mice (38A6 FFA8:0002)",
+      "productString": "AULA Receiver"
+    },
+    {
+      "name": "银雕 YD-Y95",
+      "vendorId": "258A",
+      "productId": "019D",
+      "type": "keyboard",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "bytech_916_wired",
+      "familyName": "银雕 YD-Y95 / Bytech 916 有线键盘"
+    },
+    {
+      "name": "IPI 雾",
+      "vendorId": "372E",
+      "productId": "10F9",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "bytech_mouse_uni",
+      "familyName": "BY-tech MouseUni Wireless/Wired Mice (372E FF04:0001 Report 08)"
+    },
+    {
+      "name": "IPI 雾",
+      "vendorId": "372E",
+      "productId": "10F8",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "bytech_mouse_uni",
+      "familyName": "BY-tech MouseUni Wireless/Wired Mice (372E FF04:0001 Report 08)"
+    },
+    {
+      "name": "CHERRY XTRFY K63W Pro",
+      "vendorId": "046A",
+      "productId": "0144",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "cherry_evision_ff1c",
+      "familyName": "CHERRY XTRFY K63W Pro (FF1C:0092)"
+    },
+    {
+      "name": "CHERRY XTRFY M50 Wireless",
+      "vendorId": "046A",
+      "productId": "01D3",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "cherry_m50",
+      "familyName": "CHERRY XTRFY M50 Wireless (FFA0:0002)"
+    },
+    {
+      "name": "CHERRY MX 2.0S Wireless",
+      "vendorId": "046A",
+      "productId": "01AC",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "cherry_mx2s_ff1c",
+      "familyName": "CHERRY MX 2.0S Wireless (FF1C:0092)"
+    },
+    {
+      "name": "CHERRY MX 3.0S Wireless",
+      "vendorId": "046A",
+      "productId": "00EA",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "cherry_mx3s_ff1c",
+      "familyName": "CHERRY MX 3.0S Wireless (FF1C:0092)"
+    },
+    {
+      "name": "CHERRY MX 3.0S Wireless",
+      "vendorId": "046A",
+      "productId": "00E3",
+      "type": "keyboard",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "cherry_mx3s_ff1c",
+      "familyName": "CHERRY MX 3.0S Wireless (FF1C:0092)"
+    },
+    {
+      "name": "CHERRY MX 8.2 Xaga",
+      "vendorId": "046A",
+      "productId": "01C3",
+      "type": "keyboard",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "cherry_mx3s_ff1c",
+      "familyName": "CHERRY MX 3.0S Wireless (FF1C:0092)"
+    },
+    {
+      "name": "CHERRY MX 3.0S Pokemon",
+      "vendorId": "046A",
+      "productId": "01CF",
+      "type": "keyboard",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "cherry_mx3s_ff1c",
+      "familyName": "CHERRY MX 3.0S Wireless (FF1C:0092)"
+    },
+    {
+      "name": "CHERRY MX 8.3",
+      "vendorId": "046A",
+      "productId": "01DA",
+      "type": "keyboard",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "cherry_mx3s_ff1c",
+      "familyName": "CHERRY MX 3.0S Wireless (FF1C:0092)"
+    },
+    {
+      "name": "CHERRY MX 8.3",
+      "vendorId": "046A",
+      "productId": "01DB",
+      "type": "keyboard",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "cherry_mx3s_ff1c",
+      "familyName": "CHERRY MX 3.0S Wireless (FF1C:0092)"
+    },
+    {
+      "name": "CROCIRIS X7",
+      "vendorId": "36F9",
+      "productId": "AA20",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "crociris_x7",
+      "familyName": "CROCIRIS X7 8K 2.4G Receiver"
+    },
+    {
+      "name": "Dareu 2.4G 鼠标",
+      "vendorId": "260D",
+      "productId": "1156",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "dareu_jm_24g",
+      "familyName": "Dareu 2.4G 鼠标（匠盟协议）",
+      "productString": "2.4G Wireless Receiver"
+    },
+    {
+      "name": "Dareu 2.4G 鼠标",
+      "vendorId": "260D",
+      "productId": "1114",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "dareu_jm_24g",
+      "familyName": "Dareu 2.4G 鼠标（匠盟协议）",
+      "productString": "2.4G Wireless Receiver"
+    },
+    {
+      "name": "Dareu A950 Air",
+      "vendorId": "260D",
+      "productId": "1175",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "dareu_jm_24g",
+      "familyName": "Dareu 2.4G 鼠标（匠盟协议）",
+      "productString": "DAREU Receiver"
+    },
+    {
+      "name": "Dareu 2.4G 鼠标",
+      "vendorId": "260D",
+      "productId": "1257",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "dareu_jm_24g",
+      "familyName": "Dareu 2.4G 鼠标（匠盟协议）",
+      "productString": "DAREU Receiver"
+    },
+    {
+      "name": "Dareu TM290",
+      "vendorId": "260D",
+      "productId": "1261",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "dareu_jm_24g",
+      "familyName": "Dareu 2.4G 鼠标（匠盟协议）",
+      "productString": "DAREU Receiver"
+    },
+    {
+      "name": "Darmoshark M3 PRO (USB)",
+      "vendorId": "1915",
+      "productId": "072D",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "darmoshark_n5_wired",
+      "familyName": "Darmoshark N5 (USB)"
+    },
+    {
+      "name": "Darmoshark N5",
+      "vendorId": "1915",
+      "productId": "073C",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "darmoshark_n5_wired",
+      "familyName": "Darmoshark N5 (USB)"
+    },
+    {
+      "name": "Darmoshark M3 Micro Pro (USB)",
+      "vendorId": "1915",
+      "productId": "073E",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "darmoshark_n5_wired",
+      "familyName": "Darmoshark N5 (USB)"
+    },
+    {
+      "name": "Darmoshark M2 PRO (USB)",
+      "vendorId": "1915",
+      "productId": "073F",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "darmoshark_n5_wired",
+      "familyName": "Darmoshark N5 (USB)"
+    },
+    {
+      "name": "2.4G 无线鼠标（248A）",
+      "vendorId": "248A",
+      "productId": "5B2F",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "delux_m800_pro",
+      "familyName": "248A 2.4G Wireless Mouse (Delux M800 Pro / Inphic IN9)"
+    },
+    {
+      "name": "2.4G 无线鼠标（248A）",
+      "vendorId": "248A",
+      "productId": "5B2E",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "delux_m800_pro",
+      "familyName": "248A 2.4G Wireless Mouse (Delux M800 Pro / Inphic IN9)"
+    },
+    {
+      "name": "DURGOD K330W",
+      "vendorId": "2F68",
+      "productId": "8041",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "durgod_k330w_passive",
+      "familyName": "DURGOD K330W via Infinite Link V2 (passive)",
+      "productString": "DURGOD Infinite Link"
+    },
+    {
+      "name": "EPOS H3PRO Hybrid",
+      "vendorId": "1395",
+      "productId": "0303",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "epos_h3pro_dongle",
+      "familyName": "EPOS H3PRO Hybrid (2.4G Dongle)"
+    },
+    {
+      "name": "EPOS H3PRO Hybrid",
+      "vendorId": "1395",
+      "productId": "0101",
+      "type": "headset",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "epos_h3pro_wired",
+      "familyName": "EPOS H3PRO Hybrid (Wired USB)"
+    },
+    {
+      "name": "EWEADN 2.4G 接收器",
+      "vendorId": "372E",
+      "productId": "1027",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "eweadn_beiyin",
+      "familyName": "EWEADN S7/S9 系列 beiyin 接收器"
+    },
+    {
+      "name": "EWEADN 2.4G 接收器",
+      "vendorId": "372E",
+      "productId": "1029",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "eweadn_beiyin",
+      "familyName": "EWEADN S7/S9 系列 beiyin 接收器"
+    },
+    {
+      "name": "EWEADN 2.4G 接收器",
+      "vendorId": "372E",
+      "productId": "103D",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "eweadn_beiyin",
+      "familyName": "EWEADN S7/S9 系列 beiyin 接收器"
+    },
+    {
+      "name": "EWEADN 2.4G 接收器",
+      "vendorId": "372E",
+      "productId": "105E",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "eweadn_beiyin",
+      "familyName": "EWEADN S7/S9 系列 beiyin 接收器"
+    },
+    {
+      "name": "EWEADN 2.4G 接收器",
+      "vendorId": "372E",
+      "productId": "106E",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "eweadn_beiyin",
+      "familyName": "EWEADN S7/S9 系列 beiyin 接收器"
+    },
+    {
+      "name": "EWEADN 2.4G 接收器",
+      "vendorId": "372E",
+      "productId": "107B",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "eweadn_beiyin",
+      "familyName": "EWEADN S7/S9 系列 beiyin 接收器"
+    },
+    {
+      "name": "EWEADN 2.4G 接收器",
+      "vendorId": "372E",
+      "productId": "107C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "eweadn_beiyin",
+      "familyName": "EWEADN S7/S9 系列 beiyin 接收器"
+    },
+    {
+      "name": "EWEADN 2.4G 接收器",
+      "vendorId": "372E",
+      "productId": "108A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "eweadn_beiyin",
+      "familyName": "EWEADN S7/S9 系列 beiyin 接收器"
+    },
+    {
+      "name": "EWEADN 2.4G 接收器",
+      "vendorId": "372E",
+      "productId": "108D",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "eweadn_beiyin",
+      "familyName": "EWEADN S7/S9 系列 beiyin 接收器"
+    },
+    {
+      "name": "EWEADN 有线鼠标",
+      "vendorId": "088D",
+      "productId": "062E",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "eweadn_wired_identify",
+      "familyName": "EWEADN 有线鼠标"
+    },
+    {
+      "name": "FIFINE HT6 Wireless",
+      "vendorId": "3142",
+      "productId": "00C3",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "fifine_ht6",
+      "familyName": "FIFINE HT6 Wireless"
+    },
+    {
+      "name": "Glorious Model O Wireless",
+      "vendorId": "258A",
+      "productId": "2022",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "glorious_model_o_wireless",
+      "familyName": "Glorious Model O Wireless 2.4G 接收器",
+      "productString": "Model O Wireless"
+    },
+    {
+      "name": "华为星跃鼠标 GT 竞技版（CD28S）",
+      "vendorId": "12D1",
+      "productId": "10DB",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "huawei_cd28s",
+      "familyName": "华为星跃鼠标 GT 竞技版 / HUAWEI Mouse CD28S (FFB3:0001)"
+    },
+    {
+      "name": "Incott 8K Wireless",
+      "vendorId": "093A",
+      "productId": "522C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "incott_8k_passive",
+      "familyName": "Incott 8K Wireless",
+      "productString": "incott 8K wireless mouse"
+    },
+    {
+      "name": "2.4G 无线鼠标（HS6219）",
+      "vendorId": "32C2",
+      "productId": "0027",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "inphic_hs6219",
+      "familyName": "OnMicro HS6219 / BYKC6239 2.4G Wireless Mouse (32C2:0027)"
+    },
+    {
+      "name": "Keychron Nape Pro",
+      "vendorId": "3434",
+      "productId": "0440",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "keychron_nape_pro_wired",
+      "familyName": "Keychron Nape Pro (Wired USB)"
+    },
+    {
+      "name": "2.4G 无线键盘（1A2C:8FFF）",
+      "vendorId": "1A2C",
+      "productId": "8FFF",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "langtu_keyboard",
+      "familyName": "狼途 / AOC GKM100 / 1A2C:8FFF 2.4G 无线键盘"
+    },
+    {
+      "name": "Attack Shark X98",
+      "vendorId": "1A2C",
+      "productId": "A034",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "langtu_keyboard",
+      "familyName": "狼途 / AOC GKM100 / 1A2C:8FFF 2.4G 无线键盘"
+    },
+    {
+      "name": "AJAZZ AK820 Max Plus",
+      "vendorId": "1A2C",
+      "productId": "A036",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "langtu_keyboard",
+      "familyName": "狼途 / AOC GKM100 / 1A2C:8FFF 2.4G 无线键盘"
+    },
+    {
+      "name": "LANGTU T75 (Wired)",
+      "vendorId": "1A2C",
+      "productId": "A071",
+      "type": "keyboard",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "langtu_keyboard",
+      "familyName": "狼途 / AOC GKM100 / 1A2C:8FFF 2.4G 无线键盘"
+    },
+    {
+      "name": "LEOBOG GM5 SE",
+      "vendorId": "248A",
+      "productId": "5B4A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "leobog_gm5_se",
+      "familyName": "LEOBOG GM5 SE (248A:5B4A)"
+    },
+    {
+      "name": "Lofree Flow Lite84",
+      "vendorId": "05AC",
+      "productId": "024F",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "lofree_flow",
+      "familyName": "Lofree Flow Lite84 2.4G",
+      "productString": "2.4G Wireless Receiver"
+    },
+    {
+      "name": "Logitech G325 LIGHTSPEED",
+      "vendorId": "046D",
+      "productId": "0B21",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "logitech_g325",
+      "familyName": "Logitech G325 LIGHTSPEED"
+    },
+    {
+      "name": "MACHENIKE L7 Air 1K",
+      "vendorId": "320F",
+      "productId": "226F",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "machenike_l7_air",
+      "familyName": "MACHENIKE L7 Air 1K",
+      "productString": "2.4G Wireless Receiver"
+    },
+    {
+      "name": "Misiom-Aries Pro",
+      "vendorId": "39A5",
+      "productId": "3D21",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "misiom_aries_pro",
+      "familyName": "Misiom 觅声白羊座 Pro（39A5:3D21）",
+      "productString": "Misiom-Aries Pro"
+    },
+    {
+      "name": "Ninjutso Sora V3",
+      "vendorId": "093A",
+      "productId": "EB02",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "ninjutso_sora_v3",
+      "familyName": "Ninjutso Sora V3 Wireless Mouse"
+    },
+    {
+      "name": "Ninjutso Sora V3",
+      "vendorId": "093A",
+      "productId": "E010",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "declarative-families",
+      "familyId": "ninjutso_sora_v3",
+      "familyName": "Ninjutso Sora V3 Wireless Mouse"
+    },
+    {
+      "name": "2.4G 无线鼠标（1EA7）",
+      "vendorId": "1EA7",
+      "productId": "0066",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "raigor_1ea7",
+      "familyName": "1EA7 / 32C2 2.4G Wireless Mouse"
+    },
+    {
+      "name": "2.4G 无线鼠标（1EA7）",
+      "vendorId": "1EA7",
+      "productId": "0064",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "raigor_1ea7",
+      "familyName": "1EA7 / 32C2 2.4G Wireless Mouse"
+    },
+    {
+      "name": "2.4G 无线鼠标（32C2）",
+      "vendorId": "32C2",
+      "productId": "0066",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "raigor_1ea7",
+      "familyName": "1EA7 / 32C2 2.4G Wireless Mouse"
+    },
+    {
+      "name": "2.4G 无线鼠标（32C2）",
+      "vendorId": "32C2",
+      "productId": "0064",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "raigor_1ea7",
+      "familyName": "1EA7 / 32C2 2.4G Wireless Mouse"
+    },
+    {
+      "name": "Razer Kraken V4",
+      "vendorId": "1532",
+      "productId": "056C",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v2_hs_rx",
+      "familyName": "Razer Kraken V4 / Barracuda X Chroma Receiver"
+    },
+    {
+      "name": "Razer Barracuda X Chroma",
+      "vendorId": "1532",
+      "productId": "0574",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v2_hs_rx",
+      "familyName": "Razer Kraken V4 / Barracuda X Chroma Receiver"
+    },
+    {
+      "name": "Razer BlackShark V2 HyperSpeed",
+      "vendorId": "1532",
+      "productId": "056E",
+      "type": "headset",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v2_hs_wired",
+      "familyName": "Razer BlackShark V2 HyperSpeed / Kraken V4 (USB)"
+    },
+    {
+      "name": "Razer Kraken V4",
+      "vendorId": "1532",
+      "productId": "056B",
+      "type": "headset",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v2_hs_wired",
+      "familyName": "Razer BlackShark V2 HyperSpeed / Kraken V4 (USB)"
+    },
+    {
+      "name": "Razer Kraken V4 Pro",
+      "vendorId": "1532",
+      "productId": "0567",
+      "type": "headset",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v2_hs_wired",
+      "familyName": "Razer BlackShark V2 HyperSpeed / Kraken V4 (USB)"
+    },
+    {
+      "name": "Razer BlackShark V3",
+      "vendorId": "1532",
+      "productId": "057A",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v3",
+      "familyName": "Razer BlackShark V3 Wireless Headset"
+    },
+    {
+      "name": "Razer BlackShark V3 Pro PS",
+      "vendorId": "1532",
+      "productId": "101B",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v3",
+      "familyName": "Razer BlackShark V3 Wireless Headset"
+    },
+    {
+      "name": "Razer BlackShark V3 Pro 2.4G Receiver",
+      "vendorId": "1532",
+      "productId": "0577",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v3_pro_rx",
+      "familyName": "Razer BlackShark V3 Pro 2.4G Receiver"
+    },
+    {
+      "name": "Razer BlackShark V3 Pro Xbox 2.4G Receiver",
+      "vendorId": "1532",
+      "productId": "0A55",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v3_pro_xbox_rx",
+      "familyName": "Razer BlackShark V3 Pro Xbox 2.4G Receiver"
+    },
+    {
+      "name": "Razer BlackShark V3 Xbox 2.4G Receiver",
+      "vendorId": "1532",
+      "productId": "0A58",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v3_pro_xbox_rx",
+      "familyName": "Razer BlackShark V3 Pro Xbox 2.4G Receiver"
+    },
+    {
+      "name": "Razer BlackShark V3 Pro",
+      "vendorId": "1532",
+      "productId": "0576",
+      "type": "headset",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v3_wired",
+      "familyName": "Razer BlackShark V3 / V3 Pro (USB)"
+    },
+    {
+      "name": "Razer BlackShark V3",
+      "vendorId": "1532",
+      "productId": "0579",
+      "type": "headset",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v3_wired",
+      "familyName": "Razer BlackShark V3 / V3 Pro (USB)"
+    },
+    {
+      "name": "Razer BlackShark V3 X HyperSpeed",
+      "vendorId": "1532",
+      "productId": "057D",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v3x",
+      "familyName": "Razer BlackShark V3 X HyperSpeed"
+    },
+    {
+      "name": "Razer BlackShark V3 X HyperSpeed",
+      "vendorId": "1532",
+      "productId": "057C",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "razer_blackshark_v3x",
+      "familyName": "Razer BlackShark V3 X HyperSpeed"
+    },
+    {
+      "name": "Redragon M690 PRO",
+      "vendorId": "258A",
+      "productId": "002F",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "redragon_m690_pro",
+      "familyName": "Redragon M690 PRO Wireless Mouse"
+    },
+    {
+      "name": "MonsGeek M2 V5 HE",
+      "vendorId": "3151",
+      "productId": "5038",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "4014",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "4017",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "4021",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "4027",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "4038",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "5006",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "5008",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "MonsGeek 2.4G 键盘",
+      "vendorId": "3151",
+      "productId": "502D",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "5037",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "503D",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "503F",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "5040",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "5042",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 无线鼠标",
+      "vendorId": "3151",
+      "productId": "5045",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "504E",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "5050",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "5052",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "505A",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "3151",
+      "productId": "5072",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "342D",
+      "productId": "E3E0",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "342D",
+      "productId": "E3E1",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "342D",
+      "productId": "E3E2",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "342D",
+      "productId": "E3E6",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "342D",
+      "productId": "E3E7",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "342D",
+      "productId": "E3E8",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "342D",
+      "productId": "E3F5",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "342D",
+      "productId": "E3F6",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "342D",
+      "productId": "E3F7",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "342D",
+      "productId": "E3FB",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "342D",
+      "productId": "E3FC",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "342D",
+      "productId": "E3FD",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A205",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A217",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A220",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A223",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A226",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A229",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A234",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A237",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A251",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A263",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A268",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A272",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A281",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A311",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A314",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A319",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A322",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A355",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "374A",
+      "productId": "A364",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "38EE",
+      "productId": "0000",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "38EE",
+      "productId": "0002",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "38EE",
+      "productId": "0004",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "38EE",
+      "productId": "0039",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "347A",
+      "productId": "A302",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "347A",
+      "productId": "A305",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "379A",
+      "productId": "1804",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "379A",
+      "productId": "1807",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "38A9",
+      "productId": "0002",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "25AA",
+      "productId": "2008",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "25AA",
+      "productId": "4008",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "25AA",
+      "productId": "4018",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "0DB0",
+      "productId": "197E",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "0DB0",
+      "productId": "8E9A",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "145F",
+      "productId": "0376",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "145F",
+      "productId": "038D",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "145F",
+      "productId": "03B5",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "145F",
+      "productId": "03B6",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "14A5",
+      "productId": "C045",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "2.4G 接收器",
+      "vendorId": "046A",
+      "productId": "012F",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan",
+      "familyName": "容源 2.4G 接收器（MonsGeek/Akko 驱动列表）"
+    },
+    {
+      "name": "AJAZZ AK870",
+      "vendorId": "3151",
+      "productId": "4011",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan_checksum",
+      "familyName": "容源 2.4G 接收器（带校验的状态查询）"
+    },
+    {
+      "name": "CAROTMAS Mars68",
+      "vendorId": "3151",
+      "productId": "502B",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan_checksum",
+      "familyName": "容源 2.4G 接收器（带校验的状态查询）"
+    },
+    {
+      "name": "ZAP68",
+      "vendorId": "3151",
+      "productId": "502F",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan_checksum",
+      "familyName": "容源 2.4G 接收器（带校验的状态查询）"
+    },
+    {
+      "name": "VGN Neon75 Air",
+      "vendorId": "391D",
+      "productId": "2A05",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan_checksum",
+      "familyName": "容源 2.4G 接收器（带校验的状态查询）"
+    },
+    {
+      "name": "VGN Neon75 Turbo",
+      "vendorId": "391D",
+      "productId": "2A07",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan_checksum",
+      "familyName": "容源 2.4G 接收器（带校验的状态查询）"
+    },
+    {
+      "name": "VGN Neon75 Extreme",
+      "vendorId": "3151",
+      "productId": "5055",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan_checksum",
+      "familyName": "容源 2.4G 接收器（带校验的状态查询）"
+    },
+    {
+      "name": "2.4G 鼠标接收器",
+      "vendorId": "3151",
+      "productId": "5020",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan_mouse",
+      "familyName": "容源 2.4G 鼠标接收器"
+    },
+    {
+      "name": "2.4G 鼠标接收器",
+      "vendorId": "3151",
+      "productId": "504B",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan_mouse",
+      "familyName": "容源 2.4G 鼠标接收器"
+    },
+    {
+      "name": "2.4G 鼠标接收器",
+      "vendorId": "374A",
+      "productId": "A329",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan_mouse",
+      "familyName": "容源 2.4G 鼠标接收器"
+    },
+    {
+      "name": "2.4G 鼠标接收器",
+      "vendorId": "391D",
+      "productId": "1A0E",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan_mouse",
+      "familyName": "容源 2.4G 鼠标接收器"
+    },
+    {
+      "name": "EWEADN GS01",
+      "vendorId": "3151",
+      "productId": "5031",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "rongyuan_mouse_gs01",
+      "familyName": "前行者 GS01 2.4G 鼠标接收器"
+    },
+    {
+      "name": "Royal Kludge MG6 Pro (USB)",
+      "vendorId": "2E3C",
+      "productId": "00A5",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "royal_kludge_mg6",
+      "familyName": "Royal Kludge MG6 Pro (2E3C FF00/FFF2:0001)"
+    },
+    {
+      "name": "Royal Kludge MG6 Pro (USB)",
+      "vendorId": "2E3C",
+      "productId": "00E5",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "royal_kludge_mg6",
+      "familyName": "Royal Kludge MG6 Pro (2E3C FF00/FFF2:0001)"
+    },
+    {
+      "name": "Royal Kludge MG6 Pro",
+      "vendorId": "2E3C",
+      "productId": "00A6",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "royal_kludge_mg6",
+      "familyName": "Royal Kludge MG6 Pro (2E3C FF00/FFF2:0001)"
+    },
+    {
+      "name": "Royal Kludge MG6 Pro",
+      "vendorId": "2E3C",
+      "productId": "00E6",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "royal_kludge_mg6",
+      "familyName": "Royal Kludge MG6 Pro (2E3C FF00/FFF2:0001)"
+    },
+    {
+      "name": "SAVAGE SG5/SG6/SG7 Pro (2.4G)",
+      "vendorId": "38C4",
+      "productId": "C795",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "savage_sg",
+      "familyName": "SAVAGE SG5/SG6/SG7 Pro (FF02:0001)"
+    },
+    {
+      "name": "SAVAGE SG5 Pro",
+      "vendorId": "38C4",
+      "productId": "C746",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "savage_sg",
+      "familyName": "SAVAGE SG5/SG6/SG7 Pro (FF02:0001)"
+    },
+    {
+      "name": "SAVAGE SG6 Pro",
+      "vendorId": "38C4",
+      "productId": "C747",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "savage_sg",
+      "familyName": "SAVAGE SG5/SG6/SG7 Pro (FF02:0001)"
+    },
+    {
+      "name": "SAVAGE SG7 Pro",
+      "vendorId": "38C4",
+      "productId": "C748",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "savage_sg",
+      "familyName": "SAVAGE SG5/SG6/SG7 Pro (FF02:0001)"
+    },
+    {
+      "name": "SAVAGE SG5 Ultra Dock",
+      "vendorId": "38C4",
+      "productId": "C750",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "savage_sg",
+      "familyName": "SAVAGE SG5/SG6/SG7 Pro (FF02:0001)"
+    },
+    {
+      "name": "SKN Ultra-Link 8K",
+      "vendorId": "362D",
+      "productId": "D028",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "skn_ultralink_8k",
+      "familyName": "SKN / VGN Keychron-Platform 8K Wireless Mouse"
+    },
+    {
+      "name": "京造 JZ M5",
+      "vendorId": "362D",
+      "productId": "D107",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "skn_ultralink_8k",
+      "familyName": "SKN / VGN Keychron-Platform 8K Wireless Mouse",
+      "productString": "Wireless Link-KM"
+    },
+    {
+      "name": "VGN Dragonfly 3 Turbo",
+      "vendorId": "391D",
+      "productId": "1023",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "skn_ultralink_8k",
+      "familyName": "SKN / VGN Keychron-Platform 8K Wireless Mouse"
+    },
+    {
+      "name": "VGN Dragonfly 3 Turbo+",
+      "vendorId": "391D",
+      "productId": "1024",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "skn_ultralink_8k",
+      "familyName": "SKN / VGN Keychron-Platform 8K Wireless Mouse"
+    },
+    {
+      "name": "VGN Dragonfly F1 V5 Turbo",
+      "vendorId": "391D",
+      "productId": "1025",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "skn_ultralink_8k",
+      "familyName": "SKN / VGN Keychron-Platform 8K Wireless Mouse"
+    },
+    {
+      "name": "VGN Dragonfly F1 V5 Turbo+",
+      "vendorId": "391D",
+      "productId": "1026",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "skn_ultralink_8k",
+      "familyName": "SKN / VGN Keychron-Platform 8K Wireless Mouse"
+    },
+    {
+      "name": "VGN Dragonfly 3 MINI Turbo",
+      "vendorId": "391D",
+      "productId": "103C",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "skn_ultralink_8k",
+      "familyName": "SKN / VGN Keychron-Platform 8K Wireless Mouse"
+    },
+    {
+      "name": "VGN Dragonfly 3 MINI Turbo+",
+      "vendorId": "391D",
+      "productId": "103D",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "skn_ultralink_8k",
+      "familyName": "SKN / VGN Keychron-Platform 8K Wireless Mouse"
+    },
+    {
+      "name": "VGN Dragonfly F1 V5 Air Turbo",
+      "vendorId": "391D",
+      "productId": "1042",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "skn_ultralink_8k",
+      "familyName": "SKN / VGN Keychron-Platform 8K Wireless Mouse"
+    },
+    {
+      "name": "VGN Dragonfly F1 V5 Air Turbo+",
+      "vendorId": "391D",
+      "productId": "1043",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "skn_ultralink_8k",
+      "familyName": "SKN / VGN Keychron-Platform 8K Wireless Mouse"
+    },
+    {
+      "name": "VGN Dragonfly 3 RT+",
+      "vendorId": "391D",
+      "productId": "1045",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "skn_ultralink_8k",
+      "familyName": "SKN / VGN Keychron-Platform 8K Wireless Mouse"
+    },
+    {
+      "name": "Sony PULSE 3D",
+      "vendorId": "054C",
+      "productId": "0D5E",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "sony_pulse3d_passive",
+      "familyName": "Sony PULSE 3D / Gold / Platinum (Passive)"
+    },
+    {
+      "name": "Sony Wireless Stereo Headset (Gold)",
+      "vendorId": "12BA",
+      "productId": "0035",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "sony_pulse3d_passive",
+      "familyName": "Sony PULSE 3D / Gold / Platinum (Passive)"
+    },
+    {
+      "name": "Sony Platinum Wireless Headset",
+      "vendorId": "12BA",
+      "productId": "0050",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "sony_pulse3d_passive",
+      "familyName": "Sony PULSE 3D / Gold / Platinum (Passive)"
+    },
+    {
+      "name": "URX Core75",
+      "vendorId": "36B0",
+      "productId": "3002",
+      "type": "keyboard",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "urx_core75",
+      "familyName": "URX Core75",
+      "productString": "URX Core75 Wireless"
+    },
+    {
+      "name": "VGN N75 V2",
+      "vendorId": "391D",
+      "productId": "2003",
+      "type": "keyboard",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "vgn_beiying_wired",
+      "familyName": "VGN N75 V2（有线 USB）"
+    },
+    {
+      "name": "VGN Dragonfly F1 V2 Extreme",
+      "vendorId": "391D",
+      "productId": "101B",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "vgn_ldms",
+      "familyName": "VGN Dragonfly F1 V2 Extreme / Falcon 3 Extreme"
+    },
+    {
+      "name": "VGN Dragonfly F1 V2 Extreme",
+      "vendorId": "391D",
+      "productId": "1A18",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "vgn_ldms",
+      "familyName": "VGN Dragonfly F1 V2 Extreme / Falcon 3 Extreme"
+    },
+    {
+      "name": "VGN Falcon 3 Extreme",
+      "vendorId": "391D",
+      "productId": "102E",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "vgn_ldms",
+      "familyName": "VGN Dragonfly F1 V2 Extreme / Falcon 3 Extreme"
+    },
+    {
+      "name": "VGN Falcon 3 Extreme",
+      "vendorId": "391D",
+      "productId": "1A2A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "vgn_ldms",
+      "familyName": "VGN Dragonfly F1 V2 Extreme / Falcon 3 Extreme",
+      "productString": "Falcon 3 Extreme"
+    },
+    {
+      "name": "VGN Falcon 3 Extreme+",
+      "vendorId": "391D",
+      "productId": "1037",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "vgn_ldms",
+      "familyName": "VGN Dragonfly F1 V2 Extreme / Falcon 3 Extreme"
+    },
+    {
+      "name": "VGN Falcon 3 Extreme+",
+      "vendorId": "391D",
+      "productId": "1A29",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "vgn_ldms",
+      "familyName": "VGN Dragonfly F1 V2 Extreme / Falcon 3 Extreme"
+    },
+    {
+      "name": "VGN V98Pro V3",
+      "vendorId": "258A",
+      "productId": "024E",
+      "type": "keyboard",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "vgn_v98pro_v3_wired",
+      "familyName": "VGN V98Pro V3 有线",
+      "productString": "VGN V98Pro V3"
+    },
+    {
+      "name": "Darmoshark N5 / M3 PRO 鼠标",
+      "vendorId": "1915",
+      "productId": "0723",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "waizowl_ogm_8k",
+      "familyName": "Waizowl OGM 8K / Darmoshark N5 Receiver"
+    },
+    {
+      "name": "Darmoshark M3 PRO (2.4G)",
+      "vendorId": "1915",
+      "productId": "0725",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "waizowl_ogm_8k",
+      "familyName": "Waizowl OGM 8K / Darmoshark N5 Receiver"
+    },
+    {
+      "name": "Waizowl OGM 8K",
+      "vendorId": "1915",
+      "productId": "0728",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "waizowl_ogm_8k",
+      "familyName": "Waizowl OGM 8K / Darmoshark N5 Receiver"
+    },
+    {
+      "name": "Darmoshark M3 PRO (4K)",
+      "vendorId": "1915",
+      "productId": "0734",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "waizowl_ogm_8k",
+      "familyName": "Waizowl OGM 8K / Darmoshark N5 Receiver"
+    },
+    {
+      "name": "Darmoshark M3 Ultra (8K)",
+      "vendorId": "1915",
+      "productId": "0805",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "waizowl_ogm_8k",
+      "familyName": "Waizowl OGM 8K / Darmoshark N5 Receiver"
+    },
+    {
+      "name": "Xiaomi Gaming Mouse 2",
+      "vendorId": "2717",
+      "productId": "5110",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "declarative-families",
+      "familyId": "xiaomi_gaming2",
+      "familyName": "Xiaomi Gaming Mouse 2（2717:5111 / 5110）"
+    },
+    {
+      "name": "Xiaomi Gaming Mouse 2",
+      "vendorId": "2717",
+      "productId": "5111",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiaomi_gaming2",
+      "familyName": "Xiaomi Gaming Mouse 2（2717:5111 / 5110）"
+    },
+    {
+      "name": "XIBERIA T7",
+      "vendorId": "36F9",
+      "productId": "F008",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiberia",
+      "familyName": "XIBERIA 2.4G 耳机"
+    },
+    {
+      "name": "XIBERIA K03S",
+      "vendorId": "36F9",
+      "productId": "F016",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiberia",
+      "familyName": "XIBERIA 2.4G 耳机",
+      "productString": "XIBERIA K03S"
+    },
+    {
+      "name": "XIBERIA K06S",
+      "vendorId": "36F9",
+      "productId": "F002",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiberia",
+      "familyName": "XIBERIA 2.4G 耳机",
+      "productString": "XIBERIA K06S Wireless"
+    },
+    {
+      "name": "XIBERIA T10",
+      "vendorId": "36F9",
+      "productId": "F001",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiberia",
+      "familyName": "XIBERIA 2.4G 耳机",
+      "productString": "XIBERIA T10 Wireless"
+    },
+    {
+      "name": "XIBERIA S21GS",
+      "vendorId": "36F9",
+      "productId": "F039",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiberia_actions_4801",
+      "familyName": "XIBERIA / CROCIRIS Actions 2.4G 耳机（36F9 / 10D6:4801 K03S）",
+      "productString": "S21GS"
+    },
+    {
+      "name": "XIBERIA K03S",
+      "vendorId": "36F9",
+      "productId": "C009",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiberia_actions_4801",
+      "familyName": "XIBERIA / CROCIRIS Actions 2.4G 耳机（36F9 / 10D6:4801 K03S）",
+      "productString": "XIBERIA K03S"
+    },
+    {
+      "name": "CROCIRIS T7 GT",
+      "vendorId": "36F9",
+      "productId": "F009",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiberia_actions_4801",
+      "familyName": "XIBERIA / CROCIRIS Actions 2.4G 耳机（36F9 / 10D6:4801 K03S）",
+      "productString": "crociris T7 GT"
+    },
+    {
+      "name": "XIBERIA K03S",
+      "vendorId": "10D6",
+      "productId": "4801",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiberia_actions_4801",
+      "familyName": "XIBERIA / CROCIRIS Actions 2.4G 耳机（36F9 / 10D6:4801 K03S）",
+      "productString": "XIBERIA K03S"
+    },
+    {
+      "name": "XIBERIA K03S",
+      "vendorId": "36F9",
+      "productId": "C001",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiberia_k03s_c001",
+      "familyName": "XIBERIA K03S Wireless 7.1 (36F9:C001)",
+      "productString": "XIBERIA K03S Wireless 7.1"
+    },
+    {
+      "name": "XIBERIA K02S Pro",
+      "vendorId": "36F9",
+      "productId": "C001",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiberia_k03s_c001",
+      "familyName": "XIBERIA K03S Wireless 7.1 (36F9:C001)",
+      "productString": "K02S PRO"
+    },
+    {
+      "name": "XIBERIA K05S",
+      "vendorId": "36F9",
+      "productId": "C001",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiberia_k03s_c001",
+      "familyName": "XIBERIA K03S Wireless 7.1 (36F9:C001)",
+      "productString": "K05S"
+    },
+    {
+      "name": "XIBERIA S21",
+      "vendorId": "36F9",
+      "productId": "C001",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "declarative-families",
+      "familyId": "xiberia_k03s_c001",
+      "familyName": "XIBERIA K03S Wireless 7.1 (36F9:C001)",
+      "productString": "XIBERIA S21 Wireless 7.1"
+    },
+    {
+      "name": "ATK F1 Ultimate",
+      "vendorId": "373B",
+      "productId": "1031",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "ATK F1 Ultimate",
+      "vendorId": "373B",
+      "productId": "102E",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "ATK A9 Ultimate",
+      "vendorId": "373B",
+      "productId": "11D9",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "ATK A9 Ultimate",
+      "vendorId": "373B",
+      "productId": "11B6",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "VGN F2 Pro Max",
+      "vendorId": "3554",
+      "productId": "FB3E",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "VGN F2 Pro Max",
+      "vendorId": "3554",
+      "productId": "FB3D",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "前行者 Z7",
+      "vendorId": "3554",
+      "productId": "F517",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "ATK Zero",
+      "vendorId": "373B",
+      "productId": "11D8",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "ATK F1 V3 Ultimate+",
+      "vendorId": "373B",
+      "productId": "1278",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "VXE R1 Pro Max",
+      "vendorId": "3554",
+      "productId": "F58A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "VXE R1 Pro Max",
+      "vendorId": "3554",
+      "productId": "F58C",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "VXE R1 SE+",
+      "vendorId": "3554",
+      "productId": "F58E",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "VXE R1 SE+",
+      "vendorId": "3554",
+      "productId": "F58F",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "VGN F1 Pro",
+      "vendorId": "3554",
+      "productId": "F503",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "VGN F1 Pro",
+      "vendorId": "3554",
+      "productId": "F502",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "Scyrox V6 / V8",
+      "vendorId": "3554",
+      "productId": "F5F7",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "Scyrox V6 / V8",
+      "vendorId": "3554",
+      "productId": "F5F6",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "EXX 阿尔法 6",
+      "vendorId": "3554",
+      "productId": "FB5E",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "EXX 阿尔法 6",
+      "vendorId": "3554",
+      "productId": "FB5F",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "LAMZU Crystal 8K 接收器",
+      "vendorId": "3554",
+      "productId": "F50D",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "LAMZU Crystal 有线",
+      "vendorId": "3554",
+      "productId": "F50F",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "LAMZU Crystal 8K 接收器",
+      "vendorId": "3554",
+      "productId": "F510",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "compx",
+      "familyId": "compx",
+      "familyName": "COMPX 电量协议"
+    },
+    {
+      "name": "ATK A9 Pro Max",
+      "vendorId": "373B",
+      "productId": "047B",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "atk-hechi",
+      "familyId": "atk-hechi",
+      "familyName": "ATK HECHI 电量协议"
+    },
+    {
+      "name": "ATK HECHI 1K 接收器",
+      "vendorId": "373B",
+      "productId": "047C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "atk-hechi",
+      "familyId": "atk-hechi",
+      "familyName": "ATK HECHI 电量协议"
+    },
+    {
+      "name": "ATK HECHI 8K 接收器",
+      "vendorId": "373B",
+      "productId": "04AC",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "atk-hechi",
+      "familyId": "atk-hechi",
+      "familyName": "ATK HECHI 电量协议"
+    },
+    {
+      "name": "达尔优 A980 PRO",
+      "vendorId": "260D",
+      "productId": "1166",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "dareu-a980pro",
+      "familyId": "dareu-a980pro",
+      "familyName": "Dareu A980 PRO"
+    },
+    {
+      "name": "Ninjutso Sora V2",
+      "vendorId": "1915",
+      "productId": "AE1C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "ninjutso-sora",
+      "familyId": "ninjutso-sora",
+      "familyName": "Ninjutso Sora V2（Feature 5）"
+    },
+    {
+      "name": "Ninjutso Sora V2 8K",
+      "vendorId": "1915",
+      "productId": "AE8A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "ninjutso-sora",
+      "familyId": "ninjutso-sora",
+      "familyName": "Ninjutso Sora V2（Feature 5）"
+    },
+    {
+      "name": "Ninjutso Sora V2 8K",
+      "vendorId": "1915",
+      "productId": "AE8C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "ninjutso-sora",
+      "familyId": "ninjutso-sora",
+      "familyName": "Ninjutso Sora V2（Feature 5）"
+    },
+    {
+      "name": "Ninjutso Sora V2",
+      "vendorId": "1915",
+      "productId": "AE11",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "ninjutso-sora",
+      "familyId": "ninjutso-sora",
+      "familyName": "Ninjutso Sora V2（Feature 5）"
+    },
+    {
+      "name": "Ninjutso Sora V2",
+      "vendorId": "1915",
+      "productId": "AE12",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "ninjutso-sora",
+      "familyId": "ninjutso-sora",
+      "familyName": "Ninjutso Sora V2（Feature 5）"
+    },
+    {
+      "name": "Ninjutso Sora V2",
+      "vendorId": "1915",
+      "productId": "AE13",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "ninjutso-sora",
+      "familyId": "ninjutso-sora",
+      "familyName": "Ninjutso Sora V2（Feature 5）"
+    },
+    {
+      "name": "Ninjutso Sora V2 8K",
+      "vendorId": "1915",
+      "productId": "AE14",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "ninjutso-sora",
+      "familyId": "ninjutso-sora",
+      "familyName": "Ninjutso Sora V2（Feature 5）"
+    },
+    {
+      "name": "Ninjutso Sora V2 8K",
+      "vendorId": "1915",
+      "productId": "AE15",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "ninjutso-sora",
+      "familyId": "ninjutso-sora",
+      "familyName": "Ninjutso Sora V2（Feature 5）"
+    },
+    {
+      "name": "Ninjutso Sora V2 8K",
+      "vendorId": "1915",
+      "productId": "AE16",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "ninjutso-sora",
+      "familyId": "ninjutso-sora",
+      "familyName": "Ninjutso Sora V2（Feature 5）"
+    },
+    {
+      "name": "VAXEE XE Wireless",
+      "vendorId": "3057",
+      "productId": "1003",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "ZYGEN NP-01S Wireless",
+      "vendorId": "3057",
+      "productId": "1004",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "VAXEE AX Wireless",
+      "vendorId": "3057",
+      "productId": "1005",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "ZYGEN NP-01 Wireless",
+      "vendorId": "3057",
+      "productId": "1006",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "VAXEE XE-S Wireless",
+      "vendorId": "3057",
+      "productId": "1007",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "VAXEE XE-S-L Wireless",
+      "vendorId": "3057",
+      "productId": "1008",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "VAXEE x NINJUTSO Sora Wireless",
+      "vendorId": "3057",
+      "productId": "1009",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "VAXEE E1 Wireless",
+      "vendorId": "3057",
+      "productId": "1010",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "ZYGEN NP-01S V2 Wireless",
+      "vendorId": "3057",
+      "productId": "1011",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "VAXEE XE V2 Wireless",
+      "vendorId": "3057",
+      "productId": "1012",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "ZYGEN NP-01S Ergo Wireless",
+      "vendorId": "3057",
+      "productId": "1013",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "VAXEE NP-01S V3 Wireless",
+      "vendorId": "3057",
+      "productId": "1014",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "VAXEE NP-01 Ergo Wireless",
+      "vendorId": "3057",
+      "productId": "1015",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vaxee",
+      "familyId": "vaxee",
+      "familyName": "VAXEE Feature 14 电量协议"
+    },
+    {
+      "name": "ZYNOO GP1",
+      "vendorId": "3886",
+      "productId": "CA02",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "zynoo-gp1",
+      "familyId": "zynoo-gp1",
+      "familyName": "ZYNOO GP1 电量协议"
+    },
+    {
+      "name": "ZYNOO GP1",
+      "vendorId": "3886",
+      "productId": "CA03",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "zynoo-gp1",
+      "familyId": "zynoo-gp1",
+      "familyName": "ZYNOO GP1 电量协议"
+    },
+    {
+      "name": "ZYNOO GP1",
+      "vendorId": "3886",
+      "productId": "CA04",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "zynoo-gp1",
+      "familyId": "zynoo-gp1",
+      "familyName": "ZYNOO GP1 电量协议"
+    },
+    {
+      "name": "ZYNOO GP1",
+      "vendorId": "3886",
+      "productId": "CB9E",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "zynoo-gp1",
+      "familyId": "zynoo-gp1",
+      "familyName": "ZYNOO GP1 电量协议"
+    },
+    {
+      "name": "ZYNOO GP1",
+      "vendorId": "3886",
+      "productId": "CB9F",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "zynoo-gp1",
+      "familyId": "zynoo-gp1",
+      "familyName": "ZYNOO GP1 电量协议"
+    },
+    {
+      "name": "万灵花兽标准版 魔方接收器",
+      "vendorId": "36A7",
+      "productId": "A887",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "wlmouse-cube",
+      "familyId": "wlmouse-cube",
+      "familyName": "万灵花兽魔方版电量协议"
+    },
+    {
+      "name": "万灵花兽标准版 有线",
+      "vendorId": "36A7",
+      "productId": "A888",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "wlmouse-cube",
+      "familyId": "wlmouse-cube",
+      "familyName": "万灵花兽魔方版电量协议"
+    },
+    {
+      "name": "万灵 BEAST MIAO 有线",
+      "vendorId": "36A7",
+      "productId": "A867",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 BEAST MIAO 8K 接收器",
+      "vendorId": "36A7",
+      "productId": "A866",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 花•兽 Mini 有线",
+      "vendorId": "36A7",
+      "productId": "A886",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 花•兽 Mini 8K 接收器",
+      "vendorId": "36A7",
+      "productId": "A885",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 花•兽 Mini PRO 有线",
+      "vendorId": "36A7",
+      "productId": "A869",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 花•兽 Mini PRO 8K 接收器",
+      "vendorId": "36A7",
+      "productId": "A868",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 花•兽 MAX 有线",
+      "vendorId": "36A7",
+      "productId": "A881",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 花•兽 MAX 8K 接收器",
+      "vendorId": "36A7",
+      "productId": "A880",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 花•兽 X 有线",
+      "vendorId": "36A7",
+      "productId": "A884",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 花•兽 X 8K 接收器",
+      "vendorId": "36A7",
+      "productId": "A883",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 花•兽 X PRO 有线",
+      "vendorId": "36A7",
+      "productId": "A871",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 花•兽 X PRO 8K 接收器",
+      "vendorId": "36A7",
+      "productId": "A870",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 BEAST G 有线",
+      "vendorId": "36A7",
+      "productId": "A861",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 BEAST G 8K 接收器",
+      "vendorId": "36A7",
+      "productId": "A860",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 花•兽 X V2 有线",
+      "vendorId": "36A7",
+      "productId": "A857",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 花•兽 X V2 8K 接收器",
+      "vendorId": "36A7",
+      "productId": "A856",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵共享 1K 接收器",
+      "vendorId": "36A7",
+      "productId": "A882",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 幻 有线",
+      "vendorId": "36A7",
+      "productId": "A864",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 幻 / 幻 M 共享 8K 接收器",
+      "vendorId": "36A7",
+      "productId": "A863",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 幻 M 有线",
+      "vendorId": "36A7",
+      "productId": "A859",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 行者 有线",
+      "vendorId": "36A7",
+      "productId": "A873",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 行者 8K 接收器",
+      "vendorId": "36A7",
+      "productId": "A872",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 影 有线",
+      "vendorId": "36A7",
+      "productId": "A875",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 影 8K 接收器",
+      "vendorId": "36A7",
+      "productId": "A874",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 剑 X 有线",
+      "vendorId": "36A7",
+      "productId": "A879",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵 剑 X 8K 接收器",
+      "vendorId": "36A7",
+      "productId": "A878",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "万灵兼容共享 1K 接收器",
+      "vendorId": "373E",
+      "productId": "0065",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "LAMZU MAYA 8K 接收器",
+      "vendorId": "37B0",
+      "productId": "0015",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "LAMZU MAYA X",
+      "vendorId": "373E",
+      "productId": "001C",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "LAMZU MAYA X 1K 接收器",
+      "vendorId": "373E",
+      "productId": "001D",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "LAMZU MAYA X 8K 接收器",
+      "vendorId": "373E",
+      "productId": "001E",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "LAMZU LM20 8K 接收器",
+      "vendorId": "37B0",
+      "productId": "0048",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "CRDRAKO KO-ONE",
+      "vendorId": "373E",
+      "productId": "006A",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "CRDRAKO KO-ONE",
+      "vendorId": "373E",
+      "productId": "006B",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "UNIUS Black Lotus",
+      "vendorId": "373E",
+      "productId": "003C",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "UNIUS Black Lotus",
+      "vendorId": "373E",
+      "productId": "003D",
+      "type": "mouse",
+      "connection": "8K 接收器",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "UNIUS 黑莲花系列（TD009）",
+      "vendorId": "373E",
+      "productId": "009A",
+      "type": "mouse",
+      "connection": "8K 接收器",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "UNIUS 黑莲花系列（TD009）",
+      "vendorId": "373E",
+      "productId": "009B",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "由刃 破荒·零",
+      "vendorId": "373E",
+      "productId": "0086",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "LunaFury LUNA33",
+      "vendorId": "373E",
+      "productId": "0032",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "LunaFury LUNA33",
+      "vendorId": "373E",
+      "productId": "0033",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "LunaFury TYPE33",
+      "vendorId": "373E",
+      "productId": "0054",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "LunaFury TYPE33",
+      "vendorId": "373E",
+      "productId": "0084",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "webbrands-feature83",
+      "familyId": "feature83",
+      "familyName": "WebBrands Feature83 电量协议"
+    },
+    {
+      "name": "Finalmouse ULX",
+      "vendorId": "361D",
+      "productId": "0064",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "finalmouse",
+      "familyId": "finalmouse",
+      "familyName": "Finalmouse ULX / SLX 电量协议"
+    },
+    {
+      "name": "Finalmouse SLX / Starlight X 接收器",
+      "vendorId": "361D",
+      "productId": "012C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "finalmouse",
+      "familyId": "finalmouse",
+      "familyName": "Finalmouse ULX / SLX 电量协议"
+    },
+    {
+      "name": "Finalmouse SLX / Starlight X 接收器",
+      "vendorId": "361D",
+      "productId": "012D",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "finalmouse",
+      "familyId": "finalmouse",
+      "familyName": "Finalmouse ULX / SLX 电量协议"
+    },
+    {
+      "name": "Finalmouse SLX / Starlight X 有线",
+      "vendorId": "361D",
+      "productId": "0136",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "finalmouse",
+      "familyId": "finalmouse",
+      "familyName": "Finalmouse ULX / SLX 电量协议"
+    },
+    {
+      "name": "Finalmouse SLX / Starlight X 有线",
+      "vendorId": "361D",
+      "productId": "0137",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "finalmouse",
+      "familyId": "finalmouse",
+      "familyName": "Finalmouse ULX / SLX 电量协议"
+    },
+    {
+      "name": "MCHOSE A5 V3 Ultra+",
+      "vendorId": "3837",
+      "productId": "4026",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE K7 V2 Ultra+",
+      "vendorId": "3837",
+      "productId": "4028",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE A7 V3 Ultra+",
+      "vendorId": "3837",
+      "productId": "4033",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE A5 V3 Ultra+(3955)",
+      "vendorId": "3837",
+      "productId": "4034",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE K5 Pro",
+      "vendorId": "3837",
+      "productId": "4037",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE K5 Ultra",
+      "vendorId": "3837",
+      "productId": "4038",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE K5 V2",
+      "vendorId": "3837",
+      "productId": "4040",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE A5 V3 Pro",
+      "vendorId": "3837",
+      "productId": "4035",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE K7 V2 Pro",
+      "vendorId": "3837",
+      "productId": "403B",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE K7 V2 Pro+",
+      "vendorId": "3837",
+      "productId": "4027",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE K7 V2 Ultra",
+      "vendorId": "3837",
+      "productId": "403C",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE A7 V3",
+      "vendorId": "3837",
+      "productId": "4030",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE A7 V3 Pro",
+      "vendorId": "3837",
+      "productId": "4031",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE A7 V3 Pro+",
+      "vendorId": "3837",
+      "productId": "4032",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE A7 V3 Ultra",
+      "vendorId": "3837",
+      "productId": "403D",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE A7 V3-X",
+      "vendorId": "3837",
+      "productId": "403A",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE S0034",
+      "vendorId": "3837",
+      "productId": "403F",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE R7 Ultra",
+      "vendorId": "3837",
+      "productId": "4036",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE V7",
+      "vendorId": "3837",
+      "productId": "402A",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE V7 Pro",
+      "vendorId": "3837",
+      "productId": "403E",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE G3 V3",
+      "vendorId": "3837",
+      "productId": "4029",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "MCHOSE G3 S",
+      "vendorId": "3837",
+      "productId": "4041",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "迈从 2.4G 鼠标接收器",
+      "vendorId": "3837",
+      "productId": "1014",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "迈从 2.4G 鼠标接收器",
+      "vendorId": "3837",
+      "productId": "1016",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "迈从 2.4G 鼠标接收器",
+      "vendorId": "3837",
+      "productId": "1018",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "迈从 2.4G 鼠标接收器",
+      "vendorId": "3837",
+      "productId": "101C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "迈从 2.4G 鼠标接收器",
+      "vendorId": "3837",
+      "productId": "101D",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "mchose-v2",
+      "familyId": "mchose-v2",
+      "familyName": "迈从新版 M HUB 电量协议"
+    },
+    {
+      "name": "雷柏 VT7 接收器",
+      "vendorId": "24AE",
+      "productId": "1413",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rapoo-short",
+      "familyId": "rapoo-short",
+      "familyName": "雷柏 Report 07 被动电量协议"
+    },
+    {
+      "name": "雷柏 VT2 MAX 接收器",
+      "vendorId": "24AE",
+      "productId": "1423",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rapoo-short",
+      "familyId": "rapoo-short",
+      "familyName": "雷柏 Report 07 被动电量协议"
+    },
+    {
+      "name": "Logitech GPW5 Ultra / PRO X3 SUPERSTRIKE",
+      "vendorId": "046D",
+      "productId": "C54F",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "logitech-x3",
+      "familyId": "logitech-x3",
+      "familyName": "Logitech HID++ 统一电池"
+    },
+    {
+      "name": "ROG 龙鳞 2 Ace",
+      "vendorId": "0B05",
+      "productId": "1C69",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Gladius III Aimpoint",
+      "vendorId": "0B05",
+      "productId": "1A72",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Gladius III Aimpoint",
+      "vendorId": "0B05",
+      "productId": "1A70",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Gladius III Eva 2",
+      "vendorId": "0B05",
+      "productId": "1B0C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Gladius III Eva 2",
+      "vendorId": "0B05",
+      "productId": "1B0A",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Gladius III Wireless",
+      "vendorId": "0B05",
+      "productId": "197F",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Gladius III Wireless",
+      "vendorId": "0B05",
+      "productId": "197D",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Chakram X",
+      "vendorId": "0B05",
+      "productId": "1A1A",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Chakram X",
+      "vendorId": "0B05",
+      "productId": "1A18",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Harpe Ace Aim Lab Edition",
+      "vendorId": "0B05",
+      "productId": "1A94",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Harpe Ace Aim Lab Edition",
+      "vendorId": "0B05",
+      "productId": "1A92",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Keris Wireless Aimpoint",
+      "vendorId": "0B05",
+      "productId": "1A68",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Keris Wireless Aimpoint",
+      "vendorId": "0B05",
+      "productId": "1A66",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Spatha X",
+      "vendorId": "0B05",
+      "productId": "1979",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG Spatha X",
+      "vendorId": "0B05",
+      "productId": "1977",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "TUF Gaming M4 Wireless",
+      "vendorId": "0B05",
+      "productId": "19F4",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "TX Gaming Mouse",
+      "vendorId": "0B05",
+      "productId": "1A8D",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "TX Gaming Mouse Mini",
+      "vendorId": "0B05",
+      "productId": "1AF5",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "TX Gaming Mouse Mini",
+      "vendorId": "0B05",
+      "productId": "1AF3",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "TUF Gaming Mini Miku Edition",
+      "vendorId": "0B05",
+      "productId": "1C57",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "TUF Gaming Mini Miku Edition",
+      "vendorId": "0B05",
+      "productId": "1C56",
+      "type": "mouse",
+      "connection": "有线",
+      "protocol": "rog-standard",
+      "familyId": "rog-standard",
+      "familyName": "ROG / TUF 常规电量协议"
+    },
+    {
+      "name": "ROG SPEEDNOVA 8K 接收器",
+      "vendorId": "0B05",
+      "productId": "1AD0",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "rog-8k",
+      "familyId": "rog-8k",
+      "familyName": "ROG SPEEDNOVA 8K 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3414",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3415",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3501",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3502",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3503",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3504",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3505",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3506",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3507",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3508",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3509",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3510",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3511",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3512",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3513",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3514",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3515",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3516",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3517",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3518",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3519",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3520",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3521",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3522",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3523",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3524",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3525",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3526",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3527",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3528",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3529",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3601",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3603",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3604",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3605",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3606",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3607",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3608",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3609",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3610",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "3611",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "5406",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "5407",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "5501",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "5502",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "5503",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "5504",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "5601",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "5603",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7501",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7502",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7503",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7504",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7505",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7506",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7507",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7508",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7509",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7510",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7601",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7602",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7603",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7604",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "7605",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "9502",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "9503",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "9601",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "F004",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Pulsar 无线游戏鼠标",
+      "vendorId": "3710",
+      "productId": "F005",
+      "type": "mouse",
+      "connection": "2.4G / 有线",
+      "protocol": "pulsar-bibimbap",
+      "familyId": "pulsar-bibimbap",
+      "familyName": "Pulsar Bibimbap 电量协议"
+    },
+    {
+      "name": "Razer Cobra HyperSpeed",
+      "vendorId": "1532",
+      "productId": "00DA",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "Razer Cobra HyperSpeed",
+      "vendorId": "1532",
+      "productId": "00DB",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "razer",
+      "familyId": "razer",
+      "familyName": "Razer 无线设备（90 字节 Feature 电量协议）"
+    },
+    {
+      "name": "VGN 蜻蜓 F1 V5 Turbo+",
+      "vendorId": "391D",
+      "productId": "1A23",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vgn-kc2",
+      "familyId": "vgn-kc2",
+      "familyName": "VGN KC2 接收器电量协议"
+    },
+    {
+      "name": "VGN 蜻蜓 3 Turbo+",
+      "vendorId": "391D",
+      "productId": "1A21",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vgn-kc2",
+      "familyId": "vgn-kc2",
+      "familyName": "VGN KC2 接收器电量协议"
+    },
+    {
+      "name": "VGN 蜻蜓 3 MINI Turbo+",
+      "vendorId": "391D",
+      "productId": "1A36",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vgn-kc2",
+      "familyId": "vgn-kc2",
+      "familyName": "VGN KC2 接收器电量协议"
+    },
+    {
+      "name": "VGN Dragonfly 3 Turbo",
+      "vendorId": "391D",
+      "productId": "1A20",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vgn-kc2",
+      "familyId": "vgn-kc2",
+      "familyName": "VGN KC2 接收器电量协议"
+    },
+    {
+      "name": "VGN Dragonfly F1 V5 Turbo",
+      "vendorId": "391D",
+      "productId": "1A22",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vgn-kc2",
+      "familyId": "vgn-kc2",
+      "familyName": "VGN KC2 接收器电量协议"
+    },
+    {
+      "name": "VGN Dragonfly 3 MINI Turbo",
+      "vendorId": "391D",
+      "productId": "1A35",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vgn-kc2",
+      "familyId": "vgn-kc2",
+      "familyName": "VGN KC2 接收器电量协议"
+    },
+    {
+      "name": "VGN 蜻蜓 F1 V5 Air Turbo",
+      "vendorId": "391D",
+      "productId": "1A3B",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vgn-kc2",
+      "familyId": "vgn-kc2",
+      "familyName": "VGN KC2 接收器电量协议"
+    },
+    {
+      "name": "VGN 蜻蜓 F1 V5 Air Turbo+",
+      "vendorId": "391D",
+      "productId": "1A3C",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vgn-kc2",
+      "familyId": "vgn-kc2",
+      "familyName": "VGN KC2 接收器电量协议"
+    },
+    {
+      "name": "VGN 蜻蜓 3 RT+",
+      "vendorId": "391D",
+      "productId": "1A3E",
+      "type": "mouse",
+      "connection": "2.4G",
+      "protocol": "vgn-kc2",
+      "familyId": "vgn-kc2",
+      "familyName": "VGN KC2 接收器电量协议"
+    },
+    {
+      "name": "DARKRIM SHADOW",
+      "vendorId": "3654",
+      "productId": "6901",
+      "type": "headset",
+      "connection": "2.4G",
+      "protocol": "darkrim-headset",
+      "familyId": "darkrim-headset",
+      "familyName": "寸渊影弑 DARKRIM SHADOW 2.4G 耳机"
+    }
+  ],
+  "genericCapabilities": [
+    {
+      "id": "standard-hid",
+      "name": "标准 HID 电池字段",
+      "protocol": "standard-hid",
+      "connection": "有线 / 2.4G",
+      "types": [
+        "mouse",
+        "keyboard",
+        "headset",
+        "gamepad",
+        "other"
+      ],
+      "description": "适用于 HID 描述符中声明标准电池 Usage（0x06:0x20 或 0x85:0x64）的设备，通过 Feature Report 只读获取电量。"
+    },
+    {
+      "id": "bluetooth-windows",
+      "name": "Windows 蓝牙电量属性",
+      "protocol": "bluetooth-windows",
+      "connection": "蓝牙",
+      "types": [
+        "mouse",
+        "keyboard",
+        "headset",
+        "gamepad",
+        "other"
+      ],
+      "description": "按蓝牙 MAC 合并 HID 接口并读取 Windows Bluetooth Battery 属性；设备没有专用 HID 电量协议时，仍可显示系统提供的电量。"
+    },
+    {
+      "id": "logitech-hidpp",
+      "name": "Logitech HID++ 2.0 无线设备",
+      "protocol": "logitech-hidpp",
+      "connection": "2.4G / 有线",
+      "types": [
+        "mouse",
+        "keyboard",
+        "headset"
+      ],
+      "description": "支持 Logitech Lightspeed、Unifying、Bolt、Nano 等 USB 接收器（自动扫描槽位 1-6）以及带 FF00:0001/0002 HID++ 集合的直连设备，通过 HID++ 2.0 特性读取电量与充电状态，并兼容旧款 HID++ 1.0 电量寄存器。"
+    }
+  ]
+}

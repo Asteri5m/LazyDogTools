@@ -11,6 +11,7 @@
 #include "AudioHelper/AudioHelper.h"
 #include "AudioHelper/TaskMonitor.h"
 #include "AudioHelper/IconProvider.h"
+#include "BatteryHelper/BatteryHelper.h"
 #include "utils/Constants.h"
 #include <QProcess>
 #include <QQmlApplicationEngine>
@@ -185,6 +186,18 @@ int main(int argc, char *argv[])
         else
         {
             qWarning() << "AudioHelper 创建失败，无法注册 QML 单例";
+        }
+
+        // BatteryHelper：电量助手作为 QML 单例强制创建并注册
+        const QString batteryToolId = "电量助手";
+        BatteryHelper *batteryHelper = qobject_cast<BatteryHelper*>(ToolManager::instance().ensureCreated(batteryToolId));
+        if (batteryHelper)
+        {
+            qmlRegisterSingletonInstance("LazyDogTools", 1, 0, "BatteryHelper", batteryHelper);
+        }
+        else
+        {
+            qWarning() << "BatteryHelper 创建失败，无法注册 QML 单例";
         }
 
         // TaskMonitor：暴露进程/窗口枚举给 QML（添加关联项时使用）

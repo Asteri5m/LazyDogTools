@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import LazyDogTools.Theme 1.0 as T
 
-// 苹果风格分组卡片：圆角卡片，内容行之间用分隔线，边缘高光 + 柔化阴影
-// 分组标题由页面在卡片上方放置灰色小字（iOS 设置结构）
+// 分组卡片：圆角卡片，内容行之间用分隔线，边缘高光 + 柔化阴影
+// 分组标题由页面在卡片上方放置灰色小字
 Item {
     id: root
 

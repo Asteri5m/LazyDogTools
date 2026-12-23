@@ -3,7 +3,7 @@ import QtQuick.Controls
 import Qt5Compat.GraphicalEffects
 import LazyDogTools.Theme 1.0 as T
 
-// 标题栏按钮（参考 Arke 设计）：透明背景，hover 中性叠色，关闭按钮 hover 红色
+// 标题栏按钮：透明背景，hover 中性叠色，关闭按钮 hover 红色
 Button {
     id: control
 

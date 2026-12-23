@@ -4,7 +4,7 @@ import LazyDogTools 1.0
 pragma Singleton
 
 // 主题单例：从 ThemeManager 读取动态配色，供所有 QML 组件绑定使用
-// 采用苹果设计标准（Apple Human Interface Guidelines）的色彩与尺寸体系
+// 采用现代化设计标准的色彩与尺寸体系
 QtObject {
     // ============ 动态主色 / 强调色（随 ThemeManager 实时变化） ============
     // 原始主色（供深色背景/卡片匹配等内部使用）
@@ -33,7 +33,7 @@ QtObject {
     // 窗口本身保持透明，由内容层按材质决定叠加透明度
     readonly property color windowColor: "transparent"
 
-    // ============ 苹果设计色彩体系 ============
+    // ============ 设计色彩体系 ============
     // 是否深色模式（由 ThemeManager 根据主题模式 + 系统主题决定）
     readonly property bool isDark: ThemeManager.isDarkMode
 
@@ -127,17 +127,17 @@ QtObject {
     property color danger: isDark ? "#F07A8C" : "#FF3B30"           // 红色（危险操作）
     property color switchOff: isDark ? "#39393D" : "#C7C7CC"        // 开关关闭态
 
-    // 阴影（苹果柔和阴影）
+    // 阴影（柔和阴影）
     property color shadowColor: "#1A000000"
 
-    // ============ 标题栏按钮（参考 Arke 设计） ============
+    // ============ 标题栏按钮 ============
     property color titlebarWash: isDark ? "#1FFFFFFF" : "#141B1B1B"       // hover 中性叠色
     property color titlebarWashStrong: isDark ? "#2EFFFFFF" : "#1F1B1B1B" // 按下叠色
     property color titlebarClose: "#E81123"        // 关闭按钮 hover 红色（Windows 风格）
     property color titlebarClosePressed: "#C50F1F"
     readonly property int titlebarHeight: 32
 
-    // ============ 尺寸体系（苹果 8pt 网格） ============
+    // ============ 尺寸体系（ 8pt 网格） ============
     readonly property int radiusSmall: 6
     readonly property int radiusMedium: 10       // 控件圆角
     readonly property int radiusLarge: 12        // 卡片圆角

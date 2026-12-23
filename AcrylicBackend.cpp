@@ -478,8 +478,8 @@ void AcrylicBackend::setRoundedCorners(QWindow *window, bool rounded)
         &corner,
         sizeof(corner));
 
-    qDebug() << "[AcrylicBackend] rounded corner"
-             << (SUCCEEDED(hr) ? "OK" : "Fail");
+    if (!SUCCEEDED(hr))
+        qWarning() << "Set background rounded corner Fail";
 }
 
 void AcrylicBackend::setMaximized(QWindow *window, bool maximized)
@@ -799,6 +799,6 @@ void AcrylicBackend::applyToWindow(QWindow *window)
         }
     }
 
-    qDebug() << "[AcrylicBackend]" << mBackdropType
-             << (SUCCEEDED(hr) ? "OK" : "Fail");
+    if (!SUCCEEDED(hr))
+        qWarning() << "Set background type" << mBackdropType.toUtf8().constData() << "Fail";
 }

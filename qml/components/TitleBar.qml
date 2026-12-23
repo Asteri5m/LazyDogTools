@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import LazyDogTools.Theme 1.0 as T
 
-// 自绘标题栏（参考 Arke 设计）：icon + 标题 + 最小化/最大化/关闭按钮
+// 自绘标题栏：icon + 标题 + 最小化/最大化/关闭按钮
 Rectangle {
     id: root
 

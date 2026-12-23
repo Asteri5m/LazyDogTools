@@ -69,6 +69,8 @@ public:
     template <typename ToolType>
     void registerTool(const QString& toolID, const ToolInfo& info, ToolFactory<ToolType> factoryMethod)
     {
+        if (!mToolInfoMap.contains(toolID))
+            mToolOrder.append(toolID);
         mToolInfoMap[toolID] = info;
         mToolFactories[toolID] = [factoryMethod]() -> ToolModel* { return factoryMethod(); };
     }
@@ -79,6 +81,7 @@ signals:
 
 private:
     ToolInfoMap mToolInfoMap;  // 工具信息
+    QStringList mToolOrder;    // 工具注册顺序（决定应用列表/托盘菜单显示顺序）
     ToolFactories mToolFactories;  // 工厂函数
     CreatedToolsMap mCreatedTools;  // 已创建的工具对象
 };

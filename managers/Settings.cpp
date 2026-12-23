@@ -163,20 +163,22 @@ Settings::Settings(QObject *parent)
     // 加载tool的配置：启用状态、热键等等
     ToolManager& toolManager = ToolManager::instance();
     const ToolInfoMap& allToolsInfo = toolManager.getAllTools();
-    for (auto it = allToolsInfo.begin(); it != allToolsInfo.end(); ++it)
+    for (const QString &toolId : toolManager.toolIds())
     {
+        const ToolInfo &toolInfo = allToolsInfo.value(toolId);
+
         // 启用状态
-        bool enabled = loadConfigFromDB("enable:" + it->Name, "true") == "true" ? true : false;
-        mConfig->insert("enable:" + it->Name, enabled ? "true" : "false");
+        bool enabled = loadConfigFromDB("enable:" + toolInfo.Name, "true") == "true" ? true : false;
+        mConfig->insert("enable:" + toolInfo.Name, enabled ? "true" : "false");
         if (enabled)
-            toolManager.createTool(it.key());
+            toolManager.createTool(toolId);
         else
-            toolManager.disableTool(it.key());
+            toolManager.disableTool(toolId);
 
         // 热键
-        for (const auto& hotkey : it->HotkeyList)
+        for (const auto& hotkey : toolInfo.HotkeyList)
         {
-            QString name = QString("hotkey:%1:%2").arg(it->Name).arg(hotkey.Name);
+            QString name = QString("hotkey:%1:%2").arg(toolInfo.Name).arg(hotkey.Name);
             QString hotkeyValue = loadConfigFromDB(name, "");
             HotkeyInfo hotkeyInfo{"", false, 0};
             mConfig->insert(name, hotkeyValue);

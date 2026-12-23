@@ -88,6 +88,16 @@ ApplicationWindow {
         id: audioHelperWindow
     }
 
+    // 电量助手窗口
+    BatteryHelperWindow {
+        id: batteryHelperWindow
+    }
+
+    // 电量助手悬浮窗
+    BatteryFloatWindow {
+        id: batteryFloatWindow
+    }
+
     Component.onCompleted: {
         // 默认隐藏启动，仅显示托盘图标；需要时通过托盘菜单或更新提示再显示窗口
         updateAcrylic()
@@ -149,6 +159,21 @@ ApplicationWindow {
             // 工具被停用时关闭已打开的音频助手窗口
             if (audioHelperWindow.visible)
                 audioHelperWindow.close()
+        }
+    }
+
+    // 电量助手展示请求
+    Connections {
+        target: BatteryHelper
+        function onShowWindowRequested() {
+            AcrylicBackend.prepareWindow(batteryHelperWindow)
+            batteryHelperWindow.visible = true
+            batteryHelperWindow.requestActivate()
+        }
+        function onHideWindowRequested() {
+            // 工具被停用时关闭已打开的电量助手窗口
+            if (batteryHelperWindow.visible)
+                batteryHelperWindow.close()
         }
     }
 
