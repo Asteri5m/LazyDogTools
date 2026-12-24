@@ -79,6 +79,7 @@ C.SpringScrollView {
                 spacing: 0
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/information-line.svg"
                     title: "关于"
                     C.AppButton {
                         primary: false
@@ -90,6 +91,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/history-line.svg"
                     title: "更新历史"
                     C.AppButton {
                         primary: false
@@ -101,6 +103,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/scales-line.svg"
                     title: "开源协议"
                     C.AppButton {
                         primary: false

@@ -33,6 +33,7 @@ C.SpringScrollView {
             Layout.rightMargin: T.Theme.marginMedium
 
             C.SettingsRow {
+                iconSource: "qrc:/ico/cpu-line.svg"
                 title: "触发任务算法"
                 subtitle: "选择触发任务的算法模式"
                 C.AppComboBox {
@@ -62,6 +63,7 @@ C.SpringScrollView {
             Layout.rightMargin: T.Theme.marginMedium
 
             C.SettingsRow {
+                iconSource: "qrc:/ico/focus-3-line.svg"
                 title: "场景识别"
                 subtitle: "多条关联规则命中时的场景选择"
                 C.AppComboBox {
@@ -91,6 +93,7 @@ C.SpringScrollView {
             Layout.rightMargin: T.Theme.marginMedium
 
             C.SettingsRow {
+                iconSource: "qrc:/ico/notification-3-line.svg"
                 title: "切换时通知"
                 C.AppSwitch {
                     id: notifySwitch
@@ -120,6 +123,7 @@ C.SpringScrollView {
                 spacing: 0
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/filter-3-line.svg"
                     title: "过滤系统项"
                     subtitle: "添加关联项时过滤系统应用的进程与窗口"
                     C.AppSwitch {
@@ -132,6 +136,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/file-copy-line.svg"
                     title: "过滤重复项"
                     subtitle: "添加关联项时过滤同一可执行文件的重复进程"
                     C.AppSwitch {

@@ -37,6 +37,7 @@ C.SpringScrollView {
                 spacing: 0
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/restart-line.svg"
                     title: "开机自启动"
                     C.AppSwitch {
                         id: startSwitch
@@ -51,6 +52,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/shield-user-line.svg"
                     title: "管理员模式启动"
                     C.AppSwitch {
                         id: adminSwitch
@@ -81,6 +83,7 @@ C.SpringScrollView {
                 spacing: 0
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/refresh-line.svg"
                     title: "自动检查更新"
                     C.AppSwitch {
                         id: updateSwitch
@@ -95,6 +98,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/download-cloud-line.svg"
                     title: "自动下载更新"
                     subtitle: "检测到新版本后自动静默下载"
                     C.AppSwitch {
@@ -107,6 +111,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/timer-line.svg"
                     title: "检测间隔"
                     C.AppComboBox {
                         id: intervalCombo
@@ -139,6 +144,7 @@ C.SpringScrollView {
             Layout.rightMargin: T.Theme.marginMedium
 
             C.SettingsRow {
+                iconSource: "qrc:/ico/install-line.svg"
                 title: updateTitle()
                 subtitle: updateHint()
                 C.AppButton {
@@ -176,6 +182,7 @@ C.SpringScrollView {
                 spacing: 0
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/file-text-line.svg"
                     title: "日志等级"
                     subtitle: "低于所选等级的日志不记录"
                     C.AppComboBox {
@@ -192,6 +199,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/loop-left-line.svg"
                     title: "轮转方式"
                     C.SegmentedControl {
                         id: modeSegment
@@ -209,6 +217,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/file-zip-line.svg"
                     title: "轮转大小"
                     subtitle: "达到该大小后自动轮转"
                     C.AppComboBox {
@@ -226,6 +235,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/file-list-3-line.svg"
                     title: "轮转数量"
                     subtitle: "最多保留的日志文件数量"
                     C.AppComboBox {
@@ -242,6 +252,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/folder-open-line.svg"
                     title: "日志存储路径"
                     subtitle: Settings.logDirPath()
                     C.AppButton {

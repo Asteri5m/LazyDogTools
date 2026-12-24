@@ -58,6 +58,7 @@ C.SpringScrollView {
                 spacing: 0
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/pushpin-line.svg"
                     title: "托盘图标"
                     C.AppSwitch {
                         id: traySwitch
@@ -69,6 +70,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/picture-in-picture-line.svg"
                     title: "悬浮窗"
                     C.AppSwitch {
                         id: floatSwitch
@@ -99,6 +101,7 @@ C.SpringScrollView {
                 spacing: 0
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/battery-low-line.svg"
                     title: "低电量提醒"
                     C.AppSwitch {
                         id: lowNotifySwitch
@@ -110,6 +113,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/battery-2-line.svg"
                     title: "低电量阈值"
 
                     C.AppSlider {
@@ -166,6 +170,7 @@ C.SpringScrollView {
                 spacing: 0
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/layout-grid-line.svg"
                     title: "托盘显示方式"
                     ConfigCombo {
                         id: trayModeCombo
@@ -179,6 +184,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/battery-charge-line.svg"
                     title: "电量来源"
                     subtitle: "单一托盘时显示数据来源"
 
@@ -221,6 +227,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/shape-line.svg"
                     title: "电量显示风格"
                     C.TrayStylePicker {
                         id: trayStylePicker
@@ -249,6 +256,7 @@ C.SpringScrollView {
                 spacing: 0
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/map-pin-line.svg"
                     title: "位置"
                     ConfigCombo {
                         id: floatPosCombo
@@ -262,6 +270,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/stack-line.svg"
                     title: "显示层级"
                     ConfigCombo {
                         id: floatLevelCombo
@@ -275,6 +284,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/cursor-line.svg"
                     title: "点击穿透"
                     C.AppSwitch {
                         id: floatClickThroughSwitch
@@ -286,6 +296,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/contrast-drop-line.svg"
                     title: "整体透明度"
 
                     C.AppSlider {
@@ -315,6 +326,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/contrast-drop-2-line.svg"
                     title: "背景透明度"
 
                     C.AppSlider {
@@ -344,6 +356,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/font-family.svg"
                     title: "字体"
                     C.AppComboBox {
                         id: floatFontCombo
@@ -369,6 +382,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/font-size.svg"
                     title: "字体大小"
                     C.AppSlider {
                         id: floatFontSizeSlider
@@ -396,6 +410,7 @@ C.SpringScrollView {
                 C.Separator { Layout.fillWidth: true }
 
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/device-line.svg"
                     title: "显示哪些设备"
                     ConfigCombo {
                         id: floatDevicesCombo

@@ -38,6 +38,7 @@ C.SpringScrollView {
 
                 // 主题模式
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/contrast-line.svg"
                     title: "主题"
                     C.SegmentedControl {
                         id: modeSegment
@@ -53,6 +54,7 @@ C.SpringScrollView {
 
                 // 主色调（圆点选项组）
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/palette-line.svg"
                     title: "主色调"
                     subtitle: "选中项、焦点和按钮：" + ThemeManager.themeName
                     C.ColorDotGroup {
@@ -80,6 +82,7 @@ C.SpringScrollView {
 
                 // 背景色调
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/paint-line.svg"
                     title: "背景色调"
                     C.AppComboBox {
                         id: toneCombo
@@ -95,6 +98,7 @@ C.SpringScrollView {
 
                 // 背景质感
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/brush-line.svg"
                     title: "背景质感"
                     C.AppComboBox {
                         id: textureCombo
@@ -129,6 +133,7 @@ C.SpringScrollView {
 
                 // 字体
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/font-family.svg"
                     title: "字体"
                     C.AppComboBox {
                         id: fontCombo
@@ -144,6 +149,7 @@ C.SpringScrollView {
 
                 // freetype 字体引擎
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/text.svg"
                     title: "启动 freetype 字体引擎"
                     subtitle: "统一字体渲染效果，适应不同设备（重启后生效）"
                     C.AppSwitch {
@@ -157,6 +163,7 @@ C.SpringScrollView {
 
                 // 字体大小
                 C.SettingsRow {
+                    iconSource: "qrc:/ico/font-size.svg"
                     title: "字体大小"
                     C.SegmentedControl {
                         id: fontSizeSegment
@@ -177,6 +184,7 @@ C.SpringScrollView {
             Layout.rightMargin: T.Theme.marginMedium
 
             C.SettingsRow {
+                iconSource: "qrc:/ico/arrow-go-back-line.svg"
                 title: "恢复默认外观"
                 C.AppButton {
                     primary: false

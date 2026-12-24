@@ -43,6 +43,7 @@ C.SpringScrollView {
                         spacing: 0
 
                         C.SettingsRow {
+                            leadingIconSource: toolIconSource(modelData)
                             title: ToolManager.toolName(modelData)
                             subtitle: ToolManager.toolDescription(modelData)
 
@@ -92,4 +93,12 @@ C.SpringScrollView {
     }
 
     function toolCount() { return ToolManager.toolIds().length }
+
+    // 工具图标路径转为 qrc URL（ToolManager 返回 ":/ico/..." 形式）
+    function toolIconSource(toolId) {
+        var path = ToolManager.toolIcon(toolId) || ""
+        if (path.indexOf(":/") === 0)
+            return "qrc" + path
+        return path
+    }
 }
