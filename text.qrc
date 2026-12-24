@@ -1,7 +1,18 @@
 <RCC>
     <qresource prefix="/">
-        <file>text/about.html</file>
-        <file>text/license.txt</file>
+        <file>text/about-lazydogtools.html</file>
+        <file>text/about-audiohelper.html</file>
+        <file>text/about-batteryhelper.html</file>
+        <file>text/license-mit.txt</file>
+        <file>text/license-qt.txt</file>
+        <file>text/license-remix-icon.txt</file>
+        <file>text/license-sqlite.txt</file>
+        <file>text/license-freetype.txt</file>
+        <file>text/license-harfbuzz.txt</file>
+        <file>text/license-libpng.txt</file>
+        <file>text/license-pcre2.txt</file>
+        <file>text/license-zlib.txt</file>
+        <file>text/license-double-conversion.txt</file>
         <file>text/update_log.html</file>
     </qresource>
 </RCC>

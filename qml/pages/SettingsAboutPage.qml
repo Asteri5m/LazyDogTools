@@ -6,289 +6,519 @@ import LazyDogTools 1.0
 import LazyDogTools.Theme 1.0 as T
 import "../components" as C
 
-// 关于页面（居中应用图标 + 信息卡片）
-C.SpringScrollView {
-    id: scroll
-    clip: true
-    ScrollBar.vertical.policy: ScrollBar.AsNeeded
-    background: Rectangle { color: T.Theme.bgSurface }
+// 关于页面：主页面 + 右侧滑入的二级页面（关于 / 更新历史 / 开源协议）
+Item {
+    id: root
 
-    ColumnLayout {
-        width: scroll.availableWidth
-        spacing: T.Theme.marginMedium
+    // 二级页面状态（切换侧边栏菜单后返回仍保持）
+    property bool detailOpen: false
+    property string detailTitle: ""
+    property var detailSections: []
+    property var expandedSections: ({})
+    property bool detailIsHtml: false
+    // 切换二级页面时跳过展开/收起动画，避免新页面滑入瞬间出现旧展开项的收起动画
+    property bool suppressDetailsAnimation: false
 
-        // 应用图标 + 名称（居中）
-        Column {
-            Layout.fillWidth: true
-            topPadding: T.Theme.marginXLarge
-            spacing: 10
-
-            // 圆角图标（iOS 风格，带柔和阴影）
-            Rectangle {
-                width: 72
-                height: 72
-                radius: T.Theme.radiusXLarge
-                color: T.Theme.bgCard
-                anchors.horizontalCenter: parent.horizontalCenter
-
-                layer.enabled: true
-                layer.effect: DropShadow {
-                    radius: 12
-                    samples: 17
-                    color: T.Theme.isDark ? "#1E000000" : "#12000000"
-                    verticalOffset: 2
-                }
-
-                Image {
-                    anchors.fill: parent
-                    anchors.margins: 4
-                    source: "qrc:/ico/favicon_64.ico"
-                    fillMode: Image.PreserveAspectFit
-                }
-            }
-
-            Text {
-                text: "LazyDogTools"
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                font.pixelSize: T.Theme.fontSizeXXLarge
-                font.family: T.Theme.fontPrimary
-                font.weight: T.Theme.fontWeightSemibold
-                color: T.Theme.textPrimary
-            }
-
-            Text {
-                text: "版本 " + Settings.currentVersion + " (" + Settings.buildDate + ")"
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                font.pixelSize: T.Theme.fontSizeMedium
-                font.family: T.Theme.fontPrimary
-                font.weight: T.Theme.fontWeightRegular
-                color: T.Theme.textSecondary
-            }
-        }
-
-        // 信息卡片
-        C.GroupBox {
-            Layout.fillWidth: true
-            Layout.leftMargin: T.Theme.marginMedium
-            Layout.rightMargin: T.Theme.marginMedium
-
-            ColumnLayout {
-                width: parent.width
-                spacing: 0
-
-                C.SettingsRow {
-                    iconSource: "qrc:/ico/information-line.svg"
-                    title: "关于"
-                    C.AppButton {
-                        primary: false
-                        text: "查看"
-                        onClicked: showRichText("关于", "qrc:/text/about.html", true)
-                    }
-                }
-
-                C.Separator { Layout.fillWidth: true }
-
-                C.SettingsRow {
-                    iconSource: "qrc:/ico/history-line.svg"
-                    title: "更新历史"
-                    C.AppButton {
-                        primary: false
-                        text: "查看"
-                        onClicked: showRichText("更新历史", "qrc:/text/update_log.html", true)
-                    }
-                }
-
-                C.Separator { Layout.fillWidth: true }
-
-                C.SettingsRow {
-                    iconSource: "qrc:/ico/scales-line.svg"
-                    title: "开源协议"
-                    C.AppButton {
-                        primary: false
-                        text: "查看"
-                        onClicked: showRichText("开源协议", "qrc:/text/license.txt", false)
-                    }
-                }
-            }
-        }
-
-        // 版权信息
-        Text {
-            text: "版权所有 © 2024-2026 Asteri5m"
-            font.pixelSize: T.Theme.fontSizeSmall
-            font.family: T.Theme.fontPrimary
-            font.weight: T.Theme.fontWeightRegular
-            color: T.Theme.textTertiary
-            Layout.alignment: Qt.AlignHCenter
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            Layout.topMargin: T.Theme.marginLarge
-        }
-
-        Item { Layout.preferredHeight: T.Theme.marginLarge }
+    Timer {
+        id: suppressDetailsTimer
+        interval: 60
+        onTriggered: root.suppressDetailsAnimation = false
     }
 
-    // 富文本展示对话框（现代化圆角卡片，适配深浅色）
-    // 显示在菜单栏右边到窗口右边的区域，上下右贴边留 4px
-    Dialog {
-        id: richDialog
-        width: scroll.availableWidth - 4
-        height: scroll.height - 8
-        modal: true
-        title: ""
-        x: 0
-        y: 4
+    // 页面底色：主页面淡出、二级页面滑动过程中不露出空白
+    Rectangle {
+        anchors.fill: parent
+        color: T.Theme.bgSurface
+    }
 
-        // 入场 / 出场：从右侧滑入滑出
-        enter: Transition {
-            NumberAnimation {
-                property: "x"
-                from: richDialog.width
-                to: 0
-                duration: 260
-                easing.type: Easing.OutCubic
+    // ===== 主页面 =====
+    C.SpringScrollView {
+        id: scroll
+        anchors.fill: parent
+        clip: true
+        visible: opacity > 0
+        opacity: root.detailOpen ? 0.0 : 1.0
+        enabled: !root.detailOpen
+        ScrollBar.vertical.policy: ScrollBar.AsNeeded
+        background: Rectangle { color: T.Theme.bgSurface }
+
+        Behavior on opacity {
+            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        }
+
+        ColumnLayout {
+            width: scroll.availableWidth
+            spacing: T.Theme.marginMedium
+
+            // 应用图标 + 名称（居中）
+            Column {
+                Layout.fillWidth: true
+                topPadding: T.Theme.marginXLarge
+                spacing: 10
+
+                // 圆角图标（iOS 风格，带柔和阴影）
+                Rectangle {
+                    width: 72
+                    height: 72
+                    radius: T.Theme.radiusXLarge
+                    color: T.Theme.bgCard
+                    anchors.horizontalCenter: parent.horizontalCenter
+
+                    layer.enabled: true
+                    layer.effect: DropShadow {
+                        radius: 12
+                        samples: 17
+                        color: T.Theme.isDark ? "#1E000000" : "#12000000"
+                        verticalOffset: 2
+                    }
+
+                    Image {
+                        anchors.fill: parent
+                        anchors.margins: 4
+                        source: "qrc:/ico/favicon_64.ico"
+                        fillMode: Image.PreserveAspectFit
+                    }
+                }
+
+                Text {
+                    text: "LazyDogTools"
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    font.pixelSize: T.Theme.fontSizeXXLarge
+                    font.family: T.Theme.fontPrimary
+                    font.weight: T.Theme.fontWeightSemibold
+                    color: T.Theme.textPrimary
+                }
+
+                Text {
+                    text: "版本 " + Settings.currentVersion + " (" + Settings.buildDate + ")"
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    font.pixelSize: T.Theme.fontSizeMedium
+                    font.family: T.Theme.fontPrimary
+                    font.weight: T.Theme.fontWeightRegular
+                    color: T.Theme.textSecondary
+                }
+            }
+
+            // 信息卡片
+            C.GroupBox {
+                Layout.fillWidth: true
+                Layout.leftMargin: T.Theme.marginMedium
+                Layout.rightMargin: T.Theme.marginMedium
+
+                ColumnLayout {
+                    width: parent.width
+                    spacing: 0
+
+                    C.SettingsRow {
+                        iconSource: "qrc:/ico/information-line.svg"
+                        title: "关于"
+                        C.AppButton {
+                            primary: false
+                            text: "查看"
+                            onClicked: root.openDetail("关于", [
+                                {
+                                    label: "LazydogTools",
+                                    content: Settings.readTextFile("qrc:/text/about-lazydogtools.html")
+                                },
+                                {
+                                    label: "音频助手",
+                                    content: Settings.readTextFile("qrc:/text/about-audiohelper.html")
+                                },
+                                {
+                                    label: "电量助手",
+                                    content: Settings.readTextFile("qrc:/text/about-batteryhelper.html")
+                                }
+                            ], true)
+                        }
+                    }
+
+                    C.Separator { Layout.fillWidth: true }
+
+                    C.SettingsRow {
+                        iconSource: "qrc:/ico/history-line.svg"
+                        title: "更新历史"
+                        C.AppButton {
+                            primary: false
+                            text: "查看"
+                            onClicked: root.openDetail("更新历史",
+                                root.splitVersions(Settings.readTextFile("qrc:/text/update_log.html")),
+                                true)
+                        }
+                    }
+
+                    C.Separator { Layout.fillWidth: true }
+
+                    C.SettingsRow {
+                        iconSource: "qrc:/ico/scales-line.svg"
+                        title: "开源协议"
+                        C.AppButton {
+                            primary: false
+                            text: "查看"
+                            onClicked: root.openDetail("开源协议", [
+                                {
+                                    label: "LazydogTools",
+                                    licenseType: "MIT",
+                                    content: Settings.readTextFile("qrc:/text/license-mit.txt")
+                                },
+                                {
+                                    label: "Qt",
+                                    licenseType: "LGPL-3.0 / GPL-3.0",
+                                    content: Settings.readTextFile("qrc:/text/license-qt.txt")
+                                },
+                                {
+                                    label: "Remix Icon",
+                                    licenseType: "Remix Icon License",
+                                    content: Settings.readTextFile("qrc:/text/license-remix-icon.txt")
+                                },
+                                {
+                                    label: "SQLite",
+                                    licenseType: "Public Domain",
+                                    content: Settings.readTextFile("qrc:/text/license-sqlite.txt")
+                                },
+                                {
+                                    label: "FreeType",
+                                    licenseType: "FTL / GPL-2.0",
+                                    content: Settings.readTextFile("qrc:/text/license-freetype.txt")
+                                },
+                                {
+                                    label: "HarfBuzz",
+                                    licenseType: "MIT",
+                                    content: Settings.readTextFile("qrc:/text/license-harfbuzz.txt")
+                                },
+                                {
+                                    label: "libpng",
+                                    licenseType: "libpng-2.0",
+                                    content: Settings.readTextFile("qrc:/text/license-libpng.txt")
+                                },
+                                {
+                                    label: "PCRE2",
+                                    licenseType: "BSD-3-Clause",
+                                    content: Settings.readTextFile("qrc:/text/license-pcre2.txt")
+                                },
+                                {
+                                    label: "zlib",
+                                    licenseType: "Zlib",
+                                    content: Settings.readTextFile("qrc:/text/license-zlib.txt")
+                                },
+                                {
+                                    label: "double-conversion",
+                                    licenseType: "BSD-3-Clause",
+                                    content: Settings.readTextFile("qrc:/text/license-double-conversion.txt")
+                                }
+                            ], false)
+                        }
+                    }
+                }
+            }
+
+            // 版权信息
+            Text {
+                text: "版权所有 © 2024-2026 Asteri5m"
+                font.pixelSize: T.Theme.fontSizeSmall
+                font.family: T.Theme.fontPrimary
+                font.weight: T.Theme.fontWeightRegular
+                color: T.Theme.textTertiary
+                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                Layout.topMargin: T.Theme.marginLarge
+            }
+
+            Item { Layout.preferredHeight: T.Theme.marginLarge }
+        }
+    }
+
+    // ===== 二级页面（从右侧滑入 / 滑出，左上角返回按钮 + 标题） =====
+    Item {
+        id: detailPage
+        anchors.fill: parent
+        visible: opacity > 0
+        opacity: root.detailOpen ? 1.0 : 0.0
+        enabled: root.detailOpen
+
+        // 整页从右边缘平滑滑入，返回时向右滑出
+        transform: Translate {
+            x: root.detailOpen ? 0 : detailPage.width
+            Behavior on x {
+                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
             }
         }
-        exit: Transition {
-            NumberAnimation {
-                property: "x"
-                to: richDialog.width
-                duration: 220
-                easing.type: Easing.InCubic
-            }
+        Behavior on opacity {
+            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
         }
 
-        background: Rectangle {
-            radius: T.Theme.radiusXLarge
-            color: T.Theme.bgCard
+        Rectangle {
+            anchors.fill: parent
+            color: T.Theme.bgSurface
         }
 
-        // 标题栏：返回按钮 + 标题
-        header: RowLayout {
-            height: 44
+        ColumnLayout {
+            anchors.fill: parent
             spacing: 0
 
-            // 返回按钮（样式同标题栏最小化按钮，hover 放大微交互）
-            Button {
-                id: backButton
-                implicitWidth: 40
-                implicitHeight: 32
-                Layout.leftMargin: T.Theme.marginSmall
-
-                property real btnScale: 1.0
-
-                onHoveredChanged: {
-                    if (hovered) {
-                        scaleOutAnim.stop()
-                        scaleInAnim.restart()
-                    } else {
-                        scaleInAnim.stop()
-                        scaleOutAnim.restart()
-                    }
-                }
-
-                NumberAnimation {
-                    id: scaleInAnim
-                    target: backButton
-                    property: "btnScale"
-                    to: 1.1
-                    duration: 90
-                    easing.type: Easing.OutQuad
-                }
-
-                NumberAnimation {
-                    id: scaleOutAnim
-                    target: backButton
-                    property: "btnScale"
-                    to: 1.0
-                    duration: 90
-                    easing.type: Easing.OutQuad
-                }
-
-                background: Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    radius: 6
-                    color: backButton.down
-                           ? T.Theme.titlebarWashStrong
-                           : backButton.hovered
-                             ? T.Theme.titlebarWash
-                             : "transparent"
-                    Behavior on color { ColorAnimation { duration: 100 } }
-                }
-
-                contentItem: Item {
-                    // 原图（隐藏，作为 ColorOverlay 源）
-                    Image {
-                        id: backIconImage
-                        source: "qrc:/ico/back.svg"
-                        width: 16
-                        height: 16
-                        anchors.centerIn: parent
-                        sourceSize.width: 16
-                        sourceSize.height: 16
-                        fillMode: Image.PreserveAspectFit
-                        visible: false
-                    }
-
-                    ColorOverlay {
-                        anchors.fill: backIconImage
-                        source: backIconImage
-                        color: T.Theme.textPrimary
-                    }
-                }
-
-                scale: btnScale
-                transformOrigin: Item.Center
-
-                onClicked: richDialog.close()
-            }
-
-            Text {
-                text: richDialog.title
-                color: T.Theme.textPrimary
-                font.family: T.Theme.fontPrimary
-                font.weight: T.Theme.fontWeightSemibold
-                font.pixelSize: T.Theme.fontSizeLarge
-                leftPadding: T.Theme.marginSmall
-                rightPadding: T.Theme.marginLarge
+            RowLayout {
                 Layout.fillWidth: true
-                verticalAlignment: Text.AlignVCenter
+                Layout.leftMargin: T.Theme.marginMedium
+                Layout.rightMargin: T.Theme.marginMedium
+                Layout.topMargin: T.Theme.marginMedium
+                Layout.preferredHeight: 32
+                spacing: 6
+
+                C.IconButton {
+                    Layout.preferredWidth: 28
+                    Layout.preferredHeight: 28
+                    iconSource: "qrc:/ico/back.svg"
+                    iconSize: 15
+                    hoverScale: 1.1
+                    onClicked: root.closeDetail()
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    text: root.detailTitle
+                    color: T.Theme.textPrimary
+                    font.family: T.Theme.fontPrimary
+                    font.pixelSize: T.Theme.fontSizeLarge
+                    font.weight: T.Theme.fontWeightSemibold
+                    elide: Text.ElideRight
+                    renderType: Text.QtRendering
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+
+                ScrollView {
+                    id: sectionScroll
+                    anchors.fill: parent
+                    anchors.leftMargin: T.Theme.marginMedium
+                    anchors.rightMargin: T.Theme.marginMedium
+                    anchors.topMargin: 8
+                    anchors.bottomMargin: T.Theme.marginMedium
+                    clip: true
+                    contentWidth: availableWidth
+                    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                    ScrollBar.vertical.policy: ScrollBar.AsNeeded
+
+                    // 内容高度由 Column 精确求和，滚动时滚动条长度稳定不跳动
+                    Column {
+                        id: sectionColumn
+                        width: sectionScroll.availableWidth
+                        spacing: 8
+
+                        Repeater {
+                            model: root.detailSections
+
+                            // 列表模式：点击条目下拉展示内容；滚动仅用于浏览，不会自动收起
+                            delegate: Rectangle {
+                                id: sectionCard
+                                required property var modelData
+                                required property int index
+                                readonly property bool expanded: root.expandedSections[index] === true
+                                property real detailsProgress: expanded ? 1.0 : 0.0
+
+                                width: sectionColumn.width
+                                height: headerItem.height + detailsProgress * contentArea.height
+                                radius: T.Theme.radiusMedium
+                                color: headerMouse.containsMouse ? T.Theme.fillTertiary : T.Theme.bgCard
+                                border.width: 1
+                                border.color: T.Theme.separator
+                                clip: true
+
+                                Behavior on detailsProgress {
+                                    enabled: !root.suppressDetailsAnimation
+                                    NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+                                }
+                                Behavior on color { ColorAnimation { duration: 120 } }
+
+                                Item {
+                                    id: headerItem
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    height: 48
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 12
+                                        anchors.rightMargin: 10
+                                        spacing: 8
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            Layout.alignment: Qt.AlignVCenter
+                                            text: sectionCard.modelData.label
+                                            color: T.Theme.textPrimary
+                                            font.family: T.Theme.fontPrimary
+                                            font.pixelSize: T.Theme.fontSizeMedium
+                                            font.weight: T.Theme.fontWeightMedium
+                                            elide: Text.ElideRight
+                                            renderType: Text.QtRendering
+                                        }
+
+                                        Text {
+                                            visible: (sectionCard.modelData.licenseType
+                                                      || sectionCard.modelData.date || "") !== ""
+                                            Layout.alignment: Qt.AlignVCenter
+                                            text: sectionCard.modelData.licenseType
+                                                  || sectionCard.modelData.date || ""
+                                            color: T.Theme.textTertiary
+                                            font.family: T.Theme.fontPrimary
+                                            font.pixelSize: T.Theme.fontSizeSmall
+                                            renderType: Text.QtRendering
+                                        }
+
+                                        Item {
+                                            Layout.alignment: Qt.AlignVCenter
+                                            Layout.preferredWidth: 14
+                                            Layout.preferredHeight: 14
+                                            rotation: sectionCard.expanded ? 0 : -90
+                                            Behavior on rotation {
+                                                NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+                                            }
+
+                                            Image {
+                                                id: sectionChevron
+                                                anchors.fill: parent
+                                                source: "qrc:/ico/chevron-down.svg"
+                                                sourceSize: Qt.size(14, 14)
+                                                fillMode: Image.PreserveAspectFit
+                                                visible: false
+                                            }
+                                            ColorOverlay {
+                                                anchors.fill: sectionChevron
+                                                source: sectionChevron
+                                                color: T.Theme.textTertiary
+                                            }
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: headerMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: root.toggleSection(sectionCard.index)
+                                    }
+                                }
+
+                                Item {
+                                    id: contentArea
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.top: headerItem.bottom
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    height: contentText.implicitHeight + 18
+                                    opacity: sectionCard.detailsProgress
+                                    clip: true
+
+                                    Text {
+                                        id: contentText
+                                        width: parent.width
+                                        y: 2
+                                        // 仅在展开时渲染富文本，避免打开二级页面时一次性排版全部折叠内容造成卡顿
+                                        text: (sectionCard.expanded || sectionCard.detailsProgress > 0)
+                                              ? (sectionCard.modelData.content || "") : ""
+                                        textFormat: root.detailIsHtml ? Text.RichText : Text.PlainText
+                                        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                                        color: T.Theme.textPrimary
+                                        linkColor: T.Theme.accent
+                                        font.family: T.Theme.fontPrimary
+                                        font.weight: T.Theme.fontWeightRegular
+                                        font.pixelSize: T.Theme.fontSizeMedium
+                                        renderType: Text.QtRendering
+                                        onLinkActivated: (link) => Qt.openUrlExternally(link)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
-
-        contentItem: ScrollView {
-            id: richScroll
-            clip: true
-            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-
-            Text {
-                id: richText
-                width: richScroll.contentItem.width
-                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                leftPadding: T.Theme.marginLarge
-                rightPadding: T.Theme.marginLarge
-                text: richDialog.content
-                textFormat: richDialog.isHtml ? Text.RichText : Text.PlainText
-                color: T.Theme.textPrimary
-                linkColor: T.Theme.accent
-                font.family: T.Theme.fontPrimary
-                font.weight: T.Theme.fontWeightRegular
-                font.pixelSize: T.Theme.fontSizeMedium
-                onLinkActivated: (link) => Qt.openUrlExternally(link)
-            }
-        }
-
-        property string content: ""
-        property bool isHtml: false
     }
 
-    function showRichText(title, file, isHtml) {
-        richDialog.title = title
-        richDialog.isHtml = isHtml
-        richDialog.content = Settings.readTextFile(file)
-        richDialog.open()
+    function openDetail(title, sections, isHtml) {
+        // 清理末尾空白与空段落，避免内容底部多出一个空行
+        var cleaned = []
+        for (var i = 0; i < sections.length; ++i) {
+            var src = sections[i] || {}
+            var content = (src.content || "").replace(/\s+$/, "")
+            if (isHtml) {
+                var emptyTail = /<p>(?:\s|&nbsp;)*<\/p>\s*$/i
+                while (emptyTail.test(content))
+                    content = content.replace(emptyTail, "").replace(/\s+$/, "")
+            }
+            var item = {}
+            for (var k in src)
+                item[k] = src[k]
+            item.content = content
+            cleaned.push(item)
+        }
+        // 立即重置展开状态（不做收起动画），避免滑入瞬间看到旧展开项的收起动画
+        suppressDetailsAnimation = true
+        detailTitle = title
+        detailIsHtml = isHtml
+        detailSections = cleaned
+        expandedSections = {}
+        detailOpen = true
+        if (sectionScroll.contentItem)
+            sectionScroll.contentItem.contentY = 0
+        suppressDetailsTimer.restart()
+    }
+
+    function closeDetail() {
+        detailOpen = false
+    }
+
+    function toggleSection(index) {
+        var next = {}
+        for (var k in expandedSections)
+            next[k] = expandedSections[k]
+        if (next[index])
+            delete next[index]
+        else
+            next[index] = true
+        expandedSections = next
+    }
+
+    // 按 <h1> 标题拆分更新日志：每个版本一个条目，解析 data-date 作为发布日期
+    function splitVersions(html) {
+        var result = []
+        var re = /<h1([^>]*)>([\s\S]*?)<\/h1>/gi
+        var matches = []
+        var m
+        while ((m = re.exec(html)) !== null) {
+            var dateMatch = /data-date\s*=\s*"([^"]*)"/i.exec(m[1] || "")
+            matches.push({
+                start: m.index,
+                contentStart: re.lastIndex,
+                titleHtml: m[2],
+                date: dateMatch ? dateMatch[1] : ""
+            })
+        }
+        for (var i = 0; i < matches.length; ++i) {
+            var end = (i + 1 < matches.length) ? matches[i + 1].start : html.length
+            var content = html.substring(matches[i].contentStart, end)
+                    .replace(/\s*<hr\s*\/?>\s*$/i, "")
+                    .trim()
+            result.push({
+                label: stripTags(matches[i].titleHtml).trim(),
+                date: matches[i].date,
+                content: content
+            })
+        }
+        if (result.length === 0 && html.length > 0)
+            result.push({ label: "更新历史", date: "", content: html })
+        return result
+    }
+
+    function stripTags(html) {
+        return html.replace(/<[^>]*>/g, "")
     }
 }
