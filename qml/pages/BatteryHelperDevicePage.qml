@@ -175,7 +175,9 @@ Item {
             GridView {
                 id: cardView
                 anchors.fill: parent
-                visible: root.cardMode
+                visible: opacity > 0
+                opacity: root.cardMode ? 1.0 : 0.0
+                enabled: root.cardMode
                 clip: true
                 model: root.deviceList
                 readonly property int columns: Math.max(1, Math.floor(width / 230))
@@ -185,20 +187,75 @@ Item {
                 boundsBehavior: Flickable.OvershootBounds
                 flickDeceleration: 1500
                 maximumFlickVelocity: 4000
-                transform: Translate { y: root.pixelSnapOffset(cardView) }
+                transform: [
+                    Translate { y: root.pixelSnapOffset(cardView) },
+                    Translate {
+                        y: root.cardMode ? 0 : -6
+                        Behavior on y {
+                            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                        }
+                    }
+                ]
+                // 卡片/列表切换时淡入淡出并轻微位移
+                Behavior on opacity {
+                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                }
 
                 delegate: Item {
+                    id: cardDelegate
                     width: cardView.cellWidth
                     height: cardView.cellHeight
+                    opacity: root.deviceActive(modelData) ? 1.0 : 0.55
+                    readonly property bool hovered: cardMouse.containsMouse
+                    scale: hovered ? 1.01 : 1.0
+                    // hover 时轻微放大并上浮
+                    transform: Translate {
+                        y: hovered ? -2 : 0
+                        Behavior on y {
+                            NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                        }
+                    }
+
+                    Behavior on scale {
+                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                    }
 
                     Rectangle {
+                        id: cardRect
                         anchors.fill: parent
                         anchors.margins: 5
                         radius: T.Theme.radiusLarge
                         color: T.Theme.bgCard
                         border.width: 1
                         border.color: T.Theme.separator
-                        opacity: root.deviceActive(modelData) ? 1.0 : 0.55
+
+                        // 悬停时卡片背景的柔和顶部高光
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            radius: Math.max(0, cardRect.radius - 1)
+                            opacity: cardDelegate.hovered ? 1 : 0
+                            gradient: Gradient {
+                                GradientStop {
+                                    position: 0.0
+                                    color: Qt.rgba(T.Theme.accent.r, T.Theme.accent.g,
+                                                   T.Theme.accent.b, 0.14)
+                                }
+                                GradientStop {
+                                    position: 0.55
+                                    color: Qt.rgba(T.Theme.accent.r, T.Theme.accent.g,
+                                                   T.Theme.accent.b, 0.04)
+                                }
+                                GradientStop {
+                                    position: 1.0
+                                    color: Qt.rgba(T.Theme.accent.r, T.Theme.accent.g,
+                                                   T.Theme.accent.b, 0.0)
+                                }
+                            }
+                            Behavior on opacity {
+                                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                            }
+                        }
 
                         ColumnLayout {
                             anchors.fill: parent
@@ -315,6 +372,7 @@ Item {
                         }
 
                         MouseArea {
+                            id: cardMouse
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
@@ -327,117 +385,182 @@ Item {
             ListView {
                 id: deviceListView
                 anchors.fill: parent
-                visible: !root.cardMode
+                visible: opacity > 0
+                opacity: root.cardMode ? 0.0 : 1.0
+                enabled: !root.cardMode
                 clip: true
-                spacing: 6
+                // 行内顶部 5px 偏移由 delegate 提供，此处间距配合保持原有行间 6px 间隔
+                spacing: 1
                 cacheBuffer: 300
                 model: root.deviceList
                 boundsBehavior: Flickable.OvershootBounds
                 flickDeceleration: 1500
                 maximumFlickVelocity: 4000
-                transform: Translate { y: root.pixelSnapOffset(deviceListView) }
+                transform: [
+                    Translate { y: root.pixelSnapOffset(deviceListView) },
+                    Translate {
+                        y: root.cardMode ? 6 : 0
+                        Behavior on y {
+                            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                        }
+                    }
+                ]
+                // 卡片/列表切换时淡入淡出并轻微位移
+                Behavior on opacity {
+                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                }
 
-                delegate: Rectangle {
-                    id: listRow
+                delegate: Item {
+                    id: listDelegate
                     width: deviceListView.width
-                    height: 64
-                    radius: T.Theme.radiusLarge - T.Theme.paddingSmall
-                    color: rowMouse.containsMouse ? T.Theme.fillTertiary : T.Theme.bgCard
-                    border.width: 1
-                    border.color: T.Theme.separator
+                    height: 69
                     opacity: root.deviceActive(modelData) ? 1.0 : 0.55
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        spacing: 10
-
-                        Rectangle {
-                            width: 32
-                            height: 32
-                            radius: T.Theme.radiusMedium
-                            color: T.Theme.fillTertiary
-                            Layout.alignment: Qt.AlignVCenter
-
-                            Image {
-                                id: listTypeIcon
-                                anchors.centerIn: parent
-                                width: 18
-                                height: 18
-                                source: root.typeIcon(modelData.type)
-                                sourceSize: Qt.size(18, 18)
-                                fillMode: Image.PreserveAspectFit
-                                visible: false
-                            }
-                            ColorOverlay {
-                                anchors.fill: listTypeIcon
-                                source: listTypeIcon
-                                color: T.Theme.accent
-                            }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: 1
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: modelData.name
-                                color: T.Theme.textPrimary
-                                font.family: T.Theme.fontPrimary
-                                font.pixelSize: T.Theme.fontSizeMedium
-                                font.weight: T.Theme.fontWeightMedium
-                                elide: Text.ElideRight
-                                renderType: Text.QtRendering
-                            }
-                            Text {
-                                Layout.fillWidth: true
-                                text: root.typeName(modelData.type) + " · " + modelData.connection
-                                      + " · " + root.deviceStateText(modelData)
-                                color: T.Theme.textSecondary
-                                font.family: T.Theme.fontPrimary
-                                font.pixelSize: T.Theme.fontSizeSmall
-                                elide: Text.ElideRight
-                                renderType: Text.QtRendering
-                            }
-                        }
-
-                        Rectangle {
-                            Layout.preferredWidth: 120
-                            Layout.preferredHeight: 6
-                            Layout.alignment: Qt.AlignVCenter
-                            radius: 3
-                            color: T.Theme.fillSecondary
-
-                            Rectangle {
-                                height: parent.height
-                                radius: 3
-                                width: parent.width * root.batteryRatio(modelData.battery)
-                                color: root.batteryColor(modelData.battery)
-                            }
-                        }
-
-                        Text {
-                            Layout.preferredWidth: 46
-                            Layout.alignment: Qt.AlignVCenter
-                            horizontalAlignment: Text.AlignRight
-                            text: root.batteryText(modelData.battery)
-                            color: root.batteryColor(modelData.battery)
-                            font.family: T.Theme.fontPrimary
-                            font.pixelSize: T.Theme.fontSizeLarge
-                            font.weight: T.Theme.fontWeightSemibold
-                            renderType: Text.QtRendering
+                    readonly property bool hovered: rowMouse.containsMouse
+                    scale: hovered ? 1.01 : 1.0
+                    // hover 时与卡片一致的轻微放大上浮
+                    transform: Translate {
+                        y: hovered ? -2 : 0
+                        Behavior on y {
+                            NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
                         }
                     }
 
-                    MouseArea {
-                        id: rowMouse
+                    Behavior on scale {
+                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                    }
+
+                    Rectangle {
+                        id: listRow
                         anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.openDeviceDialog(modelData.id)
+                        // 与卡片模式的 5px 外边距对齐，切换视图时左右上角保持一致
+                        anchors.leftMargin: 5
+                        anchors.rightMargin: 5
+                        anchors.topMargin: 5
+                        radius: T.Theme.radiusLarge - T.Theme.paddingSmall
+                        color: T.Theme.bgCard
+                        border.width: 1
+                        border.color: T.Theme.separator
+
+                        // 悬停时行背景的柔和顶部高光
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            radius: Math.max(0, listRow.radius - 1)
+                            opacity: listDelegate.hovered ? 1 : 0
+                            gradient: Gradient {
+                                GradientStop {
+                                    position: 0.0
+                                    color: Qt.rgba(T.Theme.accent.r, T.Theme.accent.g,
+                                                   T.Theme.accent.b, 0.14)
+                                }
+                                GradientStop {
+                                    position: 0.55
+                                    color: Qt.rgba(T.Theme.accent.r, T.Theme.accent.g,
+                                                   T.Theme.accent.b, 0.04)
+                                }
+                                GradientStop {
+                                    position: 1.0
+                                    color: Qt.rgba(T.Theme.accent.r, T.Theme.accent.g,
+                                                   T.Theme.accent.b, 0.0)
+                                }
+                            }
+                            Behavior on opacity {
+                                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                            }
+                        }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            spacing: 10
+
+                            Rectangle {
+                                width: 32
+                                height: 32
+                                radius: T.Theme.radiusMedium
+                                color: T.Theme.fillTertiary
+                                Layout.alignment: Qt.AlignVCenter
+
+                                Image {
+                                    id: listTypeIcon
+                                    anchors.centerIn: parent
+                                    width: 18
+                                    height: 18
+                                    source: root.typeIcon(modelData.type)
+                                    sourceSize: Qt.size(18, 18)
+                                    fillMode: Image.PreserveAspectFit
+                                    visible: false
+                                }
+                                ColorOverlay {
+                                    anchors.fill: listTypeIcon
+                                    source: listTypeIcon
+                                    color: T.Theme.accent
+                                }
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignVCenter
+                                spacing: 1
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: modelData.name
+                                    color: T.Theme.textPrimary
+                                    font.family: T.Theme.fontPrimary
+                                    font.pixelSize: T.Theme.fontSizeMedium
+                                    font.weight: T.Theme.fontWeightMedium
+                                    elide: Text.ElideRight
+                                    renderType: Text.QtRendering
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: root.typeName(modelData.type) + " · " + modelData.connection
+                                          + " · " + root.deviceStateText(modelData)
+                                    color: T.Theme.textSecondary
+                                    font.family: T.Theme.fontPrimary
+                                    font.pixelSize: T.Theme.fontSizeSmall
+                                    elide: Text.ElideRight
+                                    renderType: Text.QtRendering
+                                }
+                            }
+
+                            Rectangle {
+                                Layout.preferredWidth: 120
+                                Layout.preferredHeight: 6
+                                Layout.alignment: Qt.AlignVCenter
+                                radius: 3
+                                color: T.Theme.fillSecondary
+
+                                Rectangle {
+                                    height: parent.height
+                                    radius: 3
+                                    width: parent.width * root.batteryRatio(modelData.battery)
+                                    color: root.batteryColor(modelData.battery)
+                                }
+                            }
+
+                            Text {
+                                Layout.preferredWidth: 46
+                                Layout.alignment: Qt.AlignVCenter
+                                horizontalAlignment: Text.AlignRight
+                                text: root.batteryText(modelData.battery)
+                                color: root.batteryColor(modelData.battery)
+                                font.family: T.Theme.fontPrimary
+                                font.pixelSize: T.Theme.fontSizeLarge
+                                font.weight: T.Theme.fontWeightSemibold
+                                renderType: Text.QtRendering
+                            }
+                        }
+
+                        MouseArea {
+                            id: rowMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.openDeviceDialog(modelData.id)
+                        }
                     }
                 }
             }
