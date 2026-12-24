@@ -576,6 +576,18 @@ Item {
         }
     }
 
+    // 离开页面（切换侧边栏菜单）后再次返回时显示一级品牌宫格
+    onVisibleChanged: {
+        if (!visible && loaded) {
+            activeBrandKey = ""
+            expandedModelKeys = {}
+            // 回到一级品牌宫格时恢复默认展开的搜索框
+            searchExpanded = true
+            root.clearSearchFocus()
+            rebuild()
+        }
+    }
+
     Component.onCompleted: {
         var data = BatteryHelper.supportedDevices()
         if (data && data.devices)

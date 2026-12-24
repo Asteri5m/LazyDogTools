@@ -10,7 +10,7 @@ import "../components" as C
 Item {
     id: root
 
-    // 二级页面状态（切换侧边栏菜单后返回仍保持）
+    // 二级页面状态（切换侧边栏菜单后返回时重置为一级页面）
     property bool detailOpen: false
     property string detailTitle: ""
     property var detailSections: []
@@ -18,6 +18,14 @@ Item {
     property bool detailIsHtml: false
     // 切换二级页面时跳过展开/收起动画，避免新页面滑入瞬间出现旧展开项的收起动画
     property bool suppressDetailsAnimation: false
+
+    // 离开页面（切换侧边栏菜单）后再次返回时显示一级页面
+    onVisibleChanged: {
+        if (!visible) {
+            detailOpen = false
+            expandedSections = {}
+        }
+    }
 
     Timer {
         id: suppressDetailsTimer
