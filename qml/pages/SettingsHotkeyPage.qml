@@ -12,12 +12,23 @@ C.SpringScrollView {
     ScrollBar.vertical.policy: ScrollBar.AsNeeded
     background: Rectangle { color: T.Theme.bgSurface }
 
+    // 仅保留配置了热键的工具，避免无热键的工具出现空分组标题
+    function hotkeyToolIds() {
+        var ids = []
+        var all = ToolManager.toolIds()
+        for (var i = 0; i < all.length; ++i) {
+            if (ToolManager.toolHotkeyNames(all[i]).length > 0)
+                ids.push(all[i])
+        }
+        return ids
+    }
+
     ColumnLayout {
         width: scroll.availableWidth
         spacing: T.Theme.marginMedium
 
         Repeater {
-            model: ToolManager.toolIds()
+            model: hotkeyToolIds()
 
             delegate: ColumnLayout {
                 id: toolGroup
