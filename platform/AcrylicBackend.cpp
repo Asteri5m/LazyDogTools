@@ -52,6 +52,22 @@ AcrylicBackend &AcrylicBackend::instance()
     return inst;
 }
 
+QRect AcrylicBackend::windowAvailableGeometry(QWindow *window) const
+{
+    QScreen *screen = window ? window->screen() : nullptr;
+    if (window && (!window->isVisible() || !screen)) {
+        // 隐藏或尚未显示的窗口 screen() 可能回退到主屏，按最近一次几何位置判断所在屏幕
+        const QRect frame = window->geometry();
+        if (frame.isValid()) {
+            if (QScreen *at = QGuiApplication::screenAt(frame.center()))
+                screen = at;
+        }
+    }
+    if (!screen)
+        screen = QGuiApplication::primaryScreen();
+    return screen ? screen->availableGeometry() : QRect();
+}
+
 static inline HWND acrylicHwnd(QWindow *window)
 {
     return (window && window->handle()) ? reinterpret_cast<HWND>(window->winId()) : nullptr;

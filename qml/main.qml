@@ -96,6 +96,7 @@ ApplicationWindow {
     // 电量助手悬浮窗
     BatteryFloatWindow {
         id: batteryFloatWindow
+        anchorWindow: batteryHelperWindow
     }
 
     Component.onCompleted: {

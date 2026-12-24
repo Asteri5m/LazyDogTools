@@ -17,6 +17,7 @@
 #include <QQuickWindow>
 #include <QColor>
 #include <QWindow>
+#include <QRect>
 #include <QList>
 #include <QPointer>
 
@@ -60,6 +61,9 @@ public:
 
     // 为无边框窗口启用原生边缘缩放与 Windows 拖拽贴靠行为
     Q_INVOKABLE void enableFramelessResize(QWindow *window);
+
+    // 获取窗口所在屏幕的可用工作区（全局逻辑坐标）
+    Q_INVOKABLE QRect windowAvailableGeometry(QWindow *window) const;
 
     // 启用状态
     bool enabled() const { return mEnabled; }

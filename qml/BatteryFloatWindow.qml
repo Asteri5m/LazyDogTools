@@ -33,6 +33,8 @@ Window {
     property real backgroundAlpha: 0.7
     property string floatFont: "默认"
     property int floatFontSize: 13
+    // 定位锚点窗口（电量助手主窗口），悬浮窗跟随其所在屏幕定位
+    property var anchorWindow: null
 
     height: Math.max(44, cardColumn.implicitHeight + 20)
 
@@ -81,8 +83,12 @@ Window {
     }
 
     function applyPosition() {
-        var sw = Screen.desktopAvailableWidth
-        var sh = Screen.desktopAvailableHeight
+        // 以电量助手窗口所在屏幕的可用工作区为基准定位，兼容多显示器场景
+        var geo = AcrylicBackend.windowAvailableGeometry(anchorWindow ? anchorWindow : root)
+        var left = geo.x
+        var top = geo.y
+        var right = geo.x + geo.width
+        var bottom = geo.y + geo.height
         if (positionMode === "自定义") {
             var customX = Number(BatteryHelper.queryConfig("悬浮窗X"))
             var customY = Number(BatteryHelper.queryConfig("悬浮窗Y"))
@@ -94,20 +100,20 @@ Window {
         }
         switch (positionMode) {
         case "左上":
-            x = 24
-            y = 72
+            x = left + 24
+            y = top + 72
             break
         case "左下":
-            x = 24
-            y = sh - height - 72
+            x = left + 24
+            y = bottom - height - 72
             break
         case "右下":
-            x = sw - width - 24
-            y = sh - height - 72
+            x = right - width - 24
+            y = bottom - height - 72
             break
         default:
-            x = sw - width - 24
-            y = 72
+            x = right - width - 24
+            y = top + 72
         }
     }
 
@@ -121,6 +127,19 @@ Window {
         function onDevicesChanged() { root.reload() }
         function onConfigChanged(key, value) { root.reload() }
         function onActiveChanged() { root.reload() }
+    }
+
+    // 电量助手窗口跨屏移动或重新显示时，按新屏幕重新定位悬浮窗
+    Connections {
+        target: root.anchorWindow
+        function onScreenChanged() {
+            if (root.visible && !dragArea.pressed)
+                Qt.callLater(root.applyPosition)
+        }
+        function onVisibleChanged(windowVisible) {
+            if (windowVisible && root.visible && !dragArea.pressed)
+                Qt.callLater(root.applyPosition)
+        }
     }
 
     Item {
