@@ -2,7 +2,7 @@
 #define ACRYLICBACKEND_H
 
 /**
- * @file AcrylicBackend.h
+ * @file platform/AcrylicBackend.h
  * @author Asteri5m
  * @date 2026-12-18
  * @brief 亚克力效果后端 - 将 DWM 毛玻璃封装为 QML 可用的单例辅助类

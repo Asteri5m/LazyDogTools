@@ -27,7 +27,7 @@ SOURCES += \
     models/ToolModel.cpp
 
 SOURCES += \
-    AcrylicBackend.cpp
+    platform/AcrylicBackend.cpp
 
 SOURCES += \
     AudioHelper/AudioDatabase.cpp \
@@ -63,7 +63,7 @@ HEADERS += \
     models/ToolModel.h
 
 HEADERS += \
-    AcrylicBackend.h
+    platform/AcrylicBackend.h
 
 HEADERS += \
     AudioHelper/AudioCustom.h \

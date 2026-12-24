@@ -7,7 +7,7 @@
 #include "managers/ThemeManager.h"
 #include "managers/ToolManager.h"
 #include "managers/TrayManager.h"
-#include "AcrylicBackend.h"
+#include "platform/AcrylicBackend.h"
 #include "AudioHelper/AudioHelper.h"
 #include "AudioHelper/TaskMonitor.h"
 #include "AudioHelper/IconProvider.h"

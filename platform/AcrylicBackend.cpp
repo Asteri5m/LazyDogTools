@@ -1,5 +1,5 @@
 /**
- * @file AcrylicBackend.cpp
+ * @file platform/AcrylicBackend.cpp
  * @author Asteri5m
  * @date 2026-12-18
  * @brief 亚克力效果后端实现
