@@ -526,7 +526,8 @@ Item {
                         width: listColumn.width - 8
                         height: Math.ceil(cardRow.implicitHeight + 20)
                         radius: T.Theme.radiusMedium
-                        color: cardMouse.containsMouse ? T.Theme.fillTertiary : T.Theme.bgCard
+                        color: (cardMouse.containsMouse || deleteButton.hovered)
+                               ? T.Theme.fillTertiary : T.Theme.bgCard
                         border.width: 1
                         border.color: T.Theme.separator
                         clip: true
@@ -623,6 +624,7 @@ Item {
                             }
 
                             IconButton {
+                                id: deleteButton
                                 Layout.preferredWidth: 28
                                 Layout.preferredHeight: 28
                                 iconSource: "qrc:/ico/delete-bin-line.svg"
@@ -1058,22 +1060,17 @@ Item {
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
             background: Item {}
 
-            Item {
-                width: detailScroll.availableWidth
-                height: detailColumn.implicitHeight + 28
+            ColumnLayout {
+                id: detailColumn
+                x: T.Theme.marginMedium
+                y: 8
+                width: detailScroll.availableWidth - T.Theme.marginMedium * 2
+                spacing: 10
 
-                ColumnLayout {
-                    id: detailColumn
-                    x: T.Theme.marginMedium
-                    y: 8
-                    width: parent.width - T.Theme.marginMedium * 2
-                    height: implicitHeight
-                    spacing: 10
-
-                    // 基本信息卡片
+                // 基本信息卡片
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: infoColumn.implicitHeight + 24
+                    Layout.preferredHeight: Math.ceil(infoColumn.implicitHeight + 24)
                     radius: T.Theme.radiusMedium
                     color: T.Theme.bgCard
                     border.width: 1
@@ -1155,7 +1152,7 @@ Item {
                 // 反馈内容
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: contentColumn.implicitHeight + 24
+                    Layout.preferredHeight: Math.ceil(contentColumn.implicitHeight + 24)
                     radius: T.Theme.radiusMedium
                     color: T.Theme.bgCard
                     border.width: 1
@@ -1234,7 +1231,7 @@ Item {
                 // 处理记录 / 回复
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: commentsColumn.implicitHeight + 24
+                    Layout.preferredHeight: Math.ceil(commentsColumn.implicitHeight + 24)
                     radius: T.Theme.radiusMedium
                     color: T.Theme.bgCard
                     border.width: 1
@@ -1375,12 +1372,11 @@ Item {
                 Rectangle {
                     id: appendCard
                     Layout.fillWidth: true
-                    Layout.preferredHeight: appendHeader.height + root.appendProgress * appendBody.height
+                    Layout.preferredHeight: Math.ceil(appendHeader.height + appendBody.height)
                     radius: T.Theme.radiusMedium
                     color: T.Theme.bgCard
                     border.width: 1
                     border.color: T.Theme.separator
-                    clip: true
 
                     Item {
                         id: appendHeader
@@ -1472,7 +1468,7 @@ Item {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: appendHeader.bottom
-                        height: appendBodyColumn.implicitHeight + 12
+                        height: root.appendProgress * (appendBodyColumn.implicitHeight + 12)
                         opacity: root.appendProgress
                         clip: true
 
@@ -1599,8 +1595,7 @@ Item {
                     }
                 }
 
-                    Item { Layout.preferredHeight: 8 }
-                }
+                Item { Layout.preferredHeight: 8 }
             }
         }
     }
