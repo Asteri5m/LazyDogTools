@@ -89,7 +89,7 @@ signals:
 
 private slots:
     void onDevicesScanned(const QVariantList &list);
-    void onDiagnosticFinished(const QString &deviceId, const QVariantMap &report);
+    void onDiagnosticFinished(const QString &deviceId, const QString &text);
 
 private:
     QSqlDatabase mdb;

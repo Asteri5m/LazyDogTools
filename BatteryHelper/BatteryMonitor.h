@@ -26,7 +26,7 @@ public slots:
 
 signals:
     void scanned(const QVariantList &devices);
-    void diagnosticFinished(const QString &deviceId, const QVariantMap &report);
+    void diagnosticFinished(const QString &deviceId, const QString &text);
 
 private:
     QTimer *mTimer = nullptr;

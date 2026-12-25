@@ -532,7 +532,7 @@ void BatteryHelper::cleanupDiagnostics()
         return;
     const QDateTime cutoff = QDateTime::currentDateTime().addDays(-kDiagnosticRetentionDays);
     const QFileInfoList files = dir.entryInfoList(
-                { QStringLiteral("LazyDogTools-Battery-diagnostic-*.json") },
+                { QStringLiteral("LazyDogTools-Battery-diagnostic-*") },
                 QDir::Files, QDir::Time);
     int kept = 0;
     int removed = 0;
@@ -559,54 +559,25 @@ void BatteryHelper::openDiagnosticsFolder()
     QDesktopServices::openUrl(QUrl::fromLocalFile(dir.absolutePath()));
 }
 
-void BatteryHelper::onDiagnosticFinished(const QString &deviceId, const QVariantMap &report)
+void BatteryHelper::onDiagnosticFinished(const QString &deviceId, const QString &text)
 {
+    Q_UNUSED(deviceId);
     mDiagnosticPending = false;
 
     const QDateTime now = QDateTime::currentDateTime();
-    QVariantMap full = report;
-    full.insert(QStringLiteral("schemaVersion"), 1);
-    full.insert(QStringLiteral("kind"), QStringLiteral("LazyDogTools-Battery-diagnostic"));
-    full.insert(QStringLiteral("exportedAt"), now.toString(Qt::ISODateWithMs));
-    full.insert(QStringLiteral("timezoneOffsetMinutes"), now.offsetFromUtc() / 60);
-
-    QVariantMap app;
-    app.insert(QStringLiteral("name"), QStringLiteral("LazyDogTools"));
-    app.insert(QStringLiteral("version"), QStringLiteral(CURRENT_VERSION));
-    app.insert(QStringLiteral("qtVersion"), QString::fromLatin1(qVersion()));
-    full.insert(QStringLiteral("app"), app);
-
-    QVariantMap system;
-    system.insert(QStringLiteral("os"), QSysInfo::prettyProductName());
-    system.insert(QStringLiteral("kernel"), QSysInfo::kernelVersion());
-    system.insert(QStringLiteral("architecture"), QSysInfo::currentCpuArchitecture());
-    full.insert(QStringLiteral("system"), system);
-
-    QVariantMap settings;
-    settings.insert(QStringLiteral("低电量阈值"), queryConfig(QStringLiteral("低电量阈值")));
-    settings.insert(QStringLiteral("托盘显示方式"), queryConfig(QStringLiteral("托盘显示方式")));
-    settings.insert(QStringLiteral("托盘显示风格"), queryConfig(QStringLiteral("托盘显示风格")));
-    full.insert(QStringLiteral("settings"), settings);
-
-    QVariantMap overrides;
-    const QString customName = deviceConfig(deviceId, QStringLiteral("name"), QString());
-    overrides.insert(QStringLiteral("hasCustomName"), !customName.trimmed().isEmpty());
-    overrides.insert(QStringLiteral("visible"),
-                     deviceConfig(deviceId, QStringLiteral("visible"), QStringLiteral("true")));
-    overrides.insert(QStringLiteral("floatVisible"),
-                     deviceConfig(deviceId, QStringLiteral("floatVisible"), QStringLiteral("true")));
-    overrides.insert(QStringLiteral("trayMultipleVisible"),
-                     deviceConfig(deviceId, QStringLiteral("trayMultipleVisible"), QStringLiteral("true")));
-    overrides.insert(QStringLiteral("lowThreshold"),
-                     deviceConfig(deviceId, QStringLiteral("lowThreshold"), QString()));
-    overrides.insert(QStringLiteral("typeOverride"),
-                     deviceConfig(deviceId, QStringLiteral("type"), QString()));
-    full.insert(QStringLiteral("deviceOverrides"), overrides);
+    QString body = text;
+    if (body.startsWith(QStringLiteral("v|2\n")))
+        body = body.mid(4);
+    const QString content = QStringLiteral("v|2\nat|%1\napp|%2\nos|%3\n")
+            .arg(now.toString(Qt::ISODate),
+                 QStringLiteral(CURRENT_VERSION),
+                 QSysInfo::prettyProductName())
+            + body;
 
     QDir dir(QDir(DIR_DB).filePath(QStringLiteral("diagnostics")));
     if (!dir.exists())
         dir.mkpath(QStringLiteral("."));
-    const QString fileName = QStringLiteral("LazyDogTools-Battery-diagnostic-%1.json")
+    const QString fileName = QStringLiteral("LazyDogTools-Battery-diagnostic-%1.txt")
             .arg(now.toString(QStringLiteral("yyyyMMdd-HHmmss")));
     const QString filePath = dir.filePath(fileName);
 
@@ -617,8 +588,7 @@ void BatteryHelper::onDiagnosticFinished(const QString &deviceId, const QVariant
         emit diagnosticExported(false, QDir::toNativeSeparators(filePath), error);
         return;
     }
-    const QJsonDocument document(QJsonObject::fromVariantMap(full));
-    file.write(document.toJson(QJsonDocument::Indented));
+    file.write(content.toUtf8());
     file.close();
 
     cleanupDiagnostics();

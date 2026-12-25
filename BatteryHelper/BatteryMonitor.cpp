@@ -139,7 +139,7 @@ QString hexPreview(const QByteArray &data)
 {
     if (data.isEmpty())
         return QString();
-    const int maxBytes = 600;
+    const int maxBytes = 48;
     const QByteArray shown = data.size() > maxBytes ? data.left(maxBytes) : data;
     QString hex = QString::fromLatin1(shown.toHex(' ')).toUpper();
     if (data.size() > maxBytes)
@@ -626,6 +626,17 @@ int interfaceNumber(const QString &path)
     bool ok = false;
     const int number = path.mid(index + 4, 2).toInt(&ok, 16);
     return ok ? number : 0;
+}
+
+// 解析接口路径中的集合号（&colXX），无该段时返回 -1
+int collectionNumber(const QString &path)
+{
+    const int index = path.indexOf(QStringLiteral("&col"), 0, Qt::CaseInsensitive);
+    if (index < 0)
+        return -1;
+    bool ok = false;
+    const int number = path.mid(index + 4, 2).toInt(&ok, 16);
+    return ok ? number : -1;
 }
 
 // 主接口优先级：标准鼠标/键盘/手柄 > 多媒体/电话 > 厂商自定义 > 其他
@@ -1468,46 +1479,261 @@ void BatteryMonitor::diagnose(const QString &deviceId)
     gDiag = nullptr;
     recorder.active = false;
 
-    QVariantMap capture;
-    capture.insert(QStringLiteral("mode"), QStringLiteral("on-demand-single-scan"));
-    capture.insert(QStringLiteral("durationMs"),
-                   static_cast<qint64>(GetTickCount64() - recorder.startTick));
-    capture.insert(QStringLiteral("interfaceCount"), recorder.interfaces.size());
-    capture.insert(QStringLiteral("candidateCount"), recorder.candidates.size());
-    capture.insert(QStringLiteral("deviceCount"), recorder.devices.size());
-    capture.insert(QStringLiteral("eventCount"), recorder.events.size());
-    capture.insert(QStringLiteral("droppedEvents"), recorder.droppedEvents);
-    capture.insert(QStringLiteral("bluetoothDeviceCount"), recorder.bluetoothDevices.size());
+    const qint64 durationMs = static_cast<qint64>(GetTickCount64() - recorder.startTick);
 
-    QVariantMap privacy;
-    privacy.insert(QStringLiteral("serial"), QStringLiteral("sha1-left12"));
-    privacy.insert(QStringLiteral("bluetoothMac"), QStringLiteral("masked"));
-    privacy.insert(QStringLiteral("pathInstance"), QStringLiteral("sha1-left12"));
-    privacy.insert(QStringLiteral("containerId"), QStringLiteral("sha1-left12"));
-    privacy.insert(QStringLiteral("deviceNames"), QStringLiteral("raw"));
+    // 输出便于人工/工具阅读的紧凑文本（| 分隔、每行一条记录），
+    // 保留协议适配所需的接口能力与事件流，去掉重复路径与冗长 JSON 结构
+    auto cleanField = [](QString value) {
+        value.replace(QLatin1Char('|'), QLatin1Char('/'));
+        value.replace(QLatin1Char('\n'), QLatin1Char(' '));
+        value.replace(QLatin1Char('\r'), QLatin1Char(' '));
+        return value;
+    };
+    auto joinLine = [](QStringList fields) {
+        while (!fields.isEmpty() && fields.last().isEmpty())
+            fields.removeLast();
+        return fields.join(QLatin1Char('|'));
+    };
+    auto flagsText = [](const QVariantMap &flags) {
+        QString out;
+        if (flags.value(QStringLiteral("mouse")).toBool())
+            out += QLatin1Char('m');
+        if (flags.value(QStringLiteral("keyboard")).toBool())
+            out += QLatin1Char('k');
+        if (flags.value(QStringLiteral("gamepad")).toBool())
+            out += QLatin1Char('g');
+        if (flags.value(QStringLiteral("consumer")).toBool())
+            out += QLatin1Char('c');
+        if (flags.value(QStringLiteral("telephony")).toBool())
+            out += QLatin1Char('t');
+        if (flags.value(QStringLiteral("digitizer")).toBool())
+            out += QLatin1Char('d');
+        return out.isEmpty() ? QStringLiteral("-") : out;
+    };
 
-    QVariantMap target;
-    bool targetFound = false;
-    for (const QVariant &value : recorder.devices) {
+    QVariantMap targetCandidate;
+    QVariantMap targetDevice;
+    for (const QVariant &value : recorder.candidates) {
         const QVariantMap map = value.toMap();
         if (map.value(QStringLiteral("deviceId")).toString() == deviceId) {
-            target = map;
-            targetFound = true;
+            targetCandidate = map;
             break;
         }
     }
+    for (const QVariant &value : recorder.devices) {
+        const QVariantMap map = value.toMap();
+        if (map.value(QStringLiteral("deviceId")).toString() == deviceId) {
+            targetDevice = map;
+            break;
+        }
+    }
+    const QString targetVidpid = targetCandidate.value(QStringLiteral("vidpid")).toString();
+    const QString targetBluetoothMac = targetCandidate.value(QStringLiteral("bluetoothMac")).toString();
+    QString targetName = targetDevice.value(QStringLiteral("name")).toString();
+    if (targetName.isEmpty())
+        targetName = targetCandidate.value(QStringLiteral("detectedName")).toString();
+    if (targetName.isEmpty())
+        targetName = targetCandidate.value(QStringLiteral("bluetoothName")).toString();
 
-    QVariantMap report;
-    report.insert(QStringLiteral("requestedDeviceId"), deviceId);
-    report.insert(QStringLiteral("targetFound"), targetFound);
-    report.insert(QStringLiteral("target"), target);
-    report.insert(QStringLiteral("capture"), capture);
-    report.insert(QStringLiteral("privacy"), privacy);
-    report.insert(QStringLiteral("interfaces"), recorder.interfaces);
-    report.insert(QStringLiteral("events"), recorder.events);
-    report.insert(QStringLiteral("bluetoothDevices"), recorder.bluetoothDevices);
-    report.insert(QStringLiteral("candidates"), recorder.candidates);
-    report.insert(QStringLiteral("devices"), recorder.devices);
+    int targetInterfaces = 0;
+    if (!targetVidpid.isEmpty()) {
+        for (const QVariant &value : recorder.interfaces) {
+            if (value.toMap().value(QStringLiteral("vidpid")).toString() == targetVidpid)
+                ++targetInterfaces;
+        }
+    }
 
-    emit diagnosticFinished(deviceId, report);
+    QStringList lines;
+    lines << QStringLiteral("v|2");
+    lines << QStringLiteral("target|") + cleanField(deviceId);
+    lines << QStringLiteral("# scope: target device only; stats counts are scan-wide");
+
+    // dev: id|vidpid|name|type|conn|battery|state|pm|po|ifc|pt|pn|pc|src|note
+    lines << QStringLiteral("# dev: id|vidpid|name|type|conn|battery|state|pm|po|ifc|pt|pn|pc|src|note");
+    if (!targetDevice.isEmpty() || !targetCandidate.isEmpty()) {
+        QString state = targetDevice.value(QStringLiteral("state")).toString();
+        if (state.isEmpty() && targetDevice.contains(QStringLiteral("online")))
+            state = targetDevice.value(QStringLiteral("online")).toBool()
+                    ? QStringLiteral("online") : QStringLiteral("offline");
+        if (state.isEmpty())
+            state = QStringLiteral("unlisted");
+        QString connection = targetDevice.value(QStringLiteral("connection")).toString();
+        if (connection.isEmpty()) {
+            const QVariantList connections = targetCandidate.value(QStringLiteral("connections")).toList();
+            if (!connections.isEmpty())
+                connection = connections.first().toString();
+        }
+        const QString vidpid = targetVidpid.isEmpty()
+                ? targetDevice.value(QStringLiteral("vidpid")).toString() : targetVidpid;
+        QString type = targetDevice.value(QStringLiteral("type")).toString();
+        if (type.isEmpty())
+            type = targetCandidate.value(QStringLiteral("detectedType")).toString();
+        const QString battery = targetDevice.contains(QStringLiteral("battery"))
+                ? QString::number(targetDevice.value(QStringLiteral("battery")).toInt())
+                : QString::number(targetCandidate.value(QStringLiteral("batteryFromInterfaces")).toInt());
+        QStringList f;
+        f << QStringLiteral("dev")
+          << cleanField(deviceId)
+          << cleanField(vidpid)
+          << cleanField(targetName)
+          << cleanField(type)
+          << cleanField(connection)
+          << battery
+          << state
+          << (targetCandidate.value(QStringLiteral("protocolMatched")).toBool()
+              ? QStringLiteral("1") : QStringLiteral("0"))
+          << (targetCandidate.value(QStringLiteral("protocolOffline")).toBool()
+              ? QStringLiteral("1") : QStringLiteral("0"))
+          << (targetInterfaces > 0 ? QString::number(targetInterfaces) : QString())
+          << cleanField(targetCandidate.value(QStringLiteral("protocolTypeHint")).toString())
+          << cleanField(targetCandidate.value(QStringLiteral("protocolNameHint")).toString())
+          << cleanField(targetCandidate.value(QStringLiteral("protocolConnectionHint")).toString())
+          << cleanField(targetCandidate.value(QStringLiteral("source")).toString())
+          << cleanField(targetDevice.value(QStringLiteral("note")).toString());
+        lines << joinLine(f);
+    }
+
+    // bt: name|battery|connected|kind（仅目标设备关联的蓝牙节点）
+    QStringList btLines;
+    const QString targetNameLower = targetName.trimmed().toLower();
+    for (const QVariant &value : recorder.bluetoothDevices) {
+        const QVariantMap map = value.toMap();
+        const int battery = map.value(QStringLiteral("battery")).toInt();
+        if (battery < 0)
+            continue;
+        const QString mac = map.value(QStringLiteral("mac")).toString();
+        const QString name = map.value(QStringLiteral("name")).toString();
+        const bool relevant = (!targetBluetoothMac.isEmpty()
+                               && mac.compare(targetBluetoothMac, Qt::CaseInsensitive) == 0)
+                || (!targetNameLower.isEmpty()
+                    && name.trimmed().toLower() == targetNameLower);
+        if (!relevant)
+            continue;
+        QStringList f;
+        f << QStringLiteral("bt")
+          << cleanField(name)
+          << QString::number(battery);
+        if (map.value(QStringLiteral("connectedKnown")).toBool())
+            f << (map.value(QStringLiteral("connected")).toBool()
+                  ? QStringLiteral("1") : QStringLiteral("0"));
+        else
+            f << QString();
+        f << cleanField(map.value(QStringLiteral("kind")).toString());
+        btLines << joinLine(f);
+    }
+    if (!btLines.isEmpty()) {
+        lines << QStringLiteral("# bt: name|battery|connected|kind");
+        lines << btLines;
+    }
+
+    // cand: id|vidpid|name|type|conn|battery|flags|usage|pm|po|pt|pn|pc|btMatched|btName|btBattery|btConnected
+    if (!targetCandidate.isEmpty()) {
+        lines << QStringLiteral("# cand: id|vidpid|name|type|conn|battery|flags|usage|pm|po|pt|pn|pc|btMatched|btName|btBattery|btConnected");
+        QStringList conns;
+        for (const QVariant &conn : targetCandidate.value(QStringLiteral("connections")).toList())
+            conns << conn.toString();
+        conns.sort();
+        QStringList f;
+        f << QStringLiteral("cand")
+          << cleanField(targetCandidate.value(QStringLiteral("deviceId")).toString())
+          << cleanField(targetCandidate.value(QStringLiteral("vidpid")).toString())
+          << cleanField(targetCandidate.value(QStringLiteral("detectedName")).toString())
+          << cleanField(targetCandidate.value(QStringLiteral("detectedType")).toString())
+          << cleanField(conns.join(QLatin1Char(',')))
+          << QString::number(targetCandidate.value(QStringLiteral("batteryFromInterfaces")).toInt())
+          << flagsText(targetCandidate.value(QStringLiteral("flags")).toMap())
+          << (targetCandidate.value(QStringLiteral("primaryUsagePage")).toString()
+              + QLatin1Char(':') + targetCandidate.value(QStringLiteral("primaryUsage")).toString())
+          << (targetCandidate.value(QStringLiteral("protocolMatched")).toBool() ? QStringLiteral("1") : QStringLiteral("0"))
+          << (targetCandidate.value(QStringLiteral("protocolOffline")).toBool() ? QStringLiteral("1") : QStringLiteral("0"))
+          << cleanField(targetCandidate.value(QStringLiteral("protocolTypeHint")).toString())
+          << cleanField(targetCandidate.value(QStringLiteral("protocolNameHint")).toString())
+          << cleanField(targetCandidate.value(QStringLiteral("protocolConnectionHint")).toString());
+        if (targetCandidate.value(QStringLiteral("bluetoothInfoMatched")).toBool()) {
+            f << QStringLiteral("1")
+              << cleanField(targetCandidate.value(QStringLiteral("bluetoothName")).toString())
+              << QString::number(targetCandidate.value(QStringLiteral("bluetoothBattery")).toInt())
+              << (targetCandidate.value(QStringLiteral("bluetoothConnected")).toBool()
+                  ? QStringLiteral("1") : QStringLiteral("0"));
+        }
+        lines << joinLine(f);
+    }
+
+    // iface: vidpid|mi|col|usagePage|usage|feat|in|out|conn|battery|flags|pm|po（仅目标设备接口）
+    QStringList ifaceLines;
+    for (const QVariant &value : recorder.interfaces) {
+        const QVariantMap map = value.toMap();
+        const QString vidpid = map.value(QStringLiteral("vidpid")).toString();
+        const QString mac = map.value(QStringLiteral("bluetoothMac")).toString();
+        const bool relevant = (!targetVidpid.isEmpty() && vidpid == targetVidpid)
+                || (!targetBluetoothMac.isEmpty() && mac == targetBluetoothMac);
+        if (!relevant)
+            continue;
+        const QString path = map.value(QStringLiteral("path")).toString();
+        QStringList f;
+        f << QStringLiteral("iface")
+          << cleanField(vidpid)
+          << QString::number(map.value(QStringLiteral("interfaceNumber")).toInt())
+          << QString::number(collectionNumber(path))
+          << map.value(QStringLiteral("usagePage")).toString()
+          << map.value(QStringLiteral("usage")).toString()
+          << QString::number(map.value(QStringLiteral("featureReportLength")).toInt())
+          << QString::number(map.value(QStringLiteral("inputReportLength")).toInt())
+          << QString::number(map.value(QStringLiteral("outputReportLength")).toInt())
+          << cleanField(map.value(QStringLiteral("connection")).toString())
+          << QString::number(map.value(QStringLiteral("battery")).toInt())
+          << flagsText(map.value(QStringLiteral("flags")).toMap())
+          << (map.value(QStringLiteral("protocolMatched")).toBool() ? QStringLiteral("1") : QStringLiteral("0"))
+          << (map.value(QStringLiteral("protocolOffline")).toBool() ? QStringLiteral("1") : QStringLiteral("0"));
+        ifaceLines << joinLine(f);
+    }
+    if (!ifaceLines.isEmpty()) {
+        lines << QStringLiteral("# iface: vidpid|mi|col|usagePage|usage|feat|in|out|conn|battery|flags|pm|po");
+        lines << ifaceLines;
+    }
+
+    // evt: ms|vidpid|protocol|stage|ok|result|detail|requestHex|responseHex（仅目标设备事件）
+    QStringList evtLines;
+    for (const QVariant &value : recorder.events) {
+        if (evtLines.size() >= 200)
+            break;
+        const QVariantMap map = value.toMap();
+        const QString vidpid = map.value(QStringLiteral("vidpid")).toString();
+        const QString path = map.value(QStringLiteral("path")).toString();
+        const bool relevant = (!targetVidpid.isEmpty() && vidpid == targetVidpid)
+                || (!targetBluetoothMac.isEmpty()
+                    && path.contains(targetBluetoothMac, Qt::CaseInsensitive));
+        if (!relevant)
+            continue;
+        QStringList f;
+        f << QStringLiteral("evt")
+          << QString::number(map.value(QStringLiteral("tMs")).toLongLong())
+          << cleanField(vidpid)
+          << cleanField(map.value(QStringLiteral("protocol")).toString())
+          << cleanField(map.value(QStringLiteral("stage")).toString())
+          << (map.value(QStringLiteral("ok")).toBool() ? QStringLiteral("1") : QStringLiteral("0"))
+          << QString::number(map.value(QStringLiteral("result")).toInt())
+          << cleanField(map.value(QStringLiteral("detail")).toString())
+          << map.value(QStringLiteral("requestHex")).toString()
+          << map.value(QStringLiteral("responseHex")).toString();
+        evtLines << joinLine(f);
+    }
+    if (!evtLines.isEmpty()) {
+        lines << QStringLiteral("# evt: ms|vidpid|protocol|stage|ok|result|detail|requestHex|responseHex");
+        lines << evtLines;
+    }
+
+    QStringList stats;
+    stats << QStringLiteral("stats")
+          << QString::number(durationMs)
+          << QString::number(recorder.interfaces.size())
+          << QString::number(recorder.candidates.size())
+          << QString::number(recorder.devices.size())
+          << QString::number(recorder.events.size())
+          << QString::number(recorder.droppedEvents)
+          << QString::number(recorder.bluetoothDevices.size());
+    lines << QStringLiteral("# stats: ms|iface|cand|dev|ev|drop|bt");
+    lines << joinLine(stats);
+
+    emit diagnosticFinished(deviceId, lines.join(QLatin1Char('\n')) + QLatin1Char('\n'));
 }
