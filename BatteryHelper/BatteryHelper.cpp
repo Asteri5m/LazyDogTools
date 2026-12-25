@@ -350,8 +350,6 @@ QVariantMap BatteryHelper::deviceToMap(const BatteryDeviceInfo &device) const
                : device.online ? QStringLiteral("online") : QStringLiteral("offline"));
     map.insert(QStringLiteral("vidpid"), device.vidpid);
     map.insert(QStringLiteral("path"), device.path);
-    map.insert(QStringLiteral("visible"),
-               deviceConfig(device.id, QStringLiteral("visible"), QStringLiteral("true")) == QLatin1String("true"));
     map.insert(QStringLiteral("floatVisible"),
                deviceConfig(device.id, QStringLiteral("floatVisible"), QStringLiteral("true")) == QLatin1String("true"));
     return map;
@@ -378,8 +376,6 @@ QVariantList BatteryHelper::floatingDevices() const
     QVariantList list;
     for (const BatteryDeviceInfo &device : sorted) {
         if (!device.online)
-            continue;
-        if (deviceConfig(device.id, QStringLiteral("visible"), QStringLiteral("true")) != QLatin1String("true"))
             continue;
         if (listVisibleOnly
                 && deviceConfig(device.id, QStringLiteral("floatVisible"), QStringLiteral("true")) != QLatin1String("true"))

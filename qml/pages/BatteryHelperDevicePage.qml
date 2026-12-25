@@ -360,14 +360,6 @@ Item {
                                     font.pixelSize: T.Theme.fontSizeSmall
                                     renderType: Text.QtRendering
                                 }
-                                Text {
-                                    visible: !modelData.visible
-                                    text: "列表中隐藏"
-                                    color: T.Theme.textTertiary
-                                    font.family: T.Theme.fontPrimary
-                                    font.pixelSize: T.Theme.fontSizeSmall
-                                    renderType: Text.QtRendering
-                                }
                             }
                         }
 
@@ -593,7 +585,6 @@ Item {
 
         property var deviceInfo: ({})
         property string editName: ""
-        property bool editVisible: true
         property bool editFloat: true
         property bool editTrayMultiple: true
         property int editThresholdIndex: 0
@@ -655,7 +646,6 @@ Item {
             diagnosticMessage = ""
             diagnosticOk = false
             editName = BatteryHelper.deviceConfig(root.currentDeviceId, "name", "")
-            editVisible = BatteryHelper.deviceConfig(root.currentDeviceId, "visible", "true") === "true"
             editFloat = BatteryHelper.deviceConfig(root.currentDeviceId, "floatVisible", "true") === "true"
             editTrayMultiple = BatteryHelper.deviceConfig(root.currentDeviceId, "trayMultipleVisible", "true") === "true"
 
@@ -672,7 +662,6 @@ Item {
 
         function save() {
             BatteryHelper.setDeviceConfig(root.currentDeviceId, "name", editName)
-            BatteryHelper.setDeviceConfig(root.currentDeviceId, "visible", editVisible ? "true" : "false")
             BatteryHelper.setDeviceConfig(root.currentDeviceId, "floatVisible", editFloat ? "true" : "false")
             BatteryHelper.setDeviceConfig(root.currentDeviceId, "trayMultipleVisible",
                                           editTrayMultiple ? "true" : "false")
@@ -864,27 +853,6 @@ Item {
                 }
 
                 // 显示开关
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 8
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: "在设备列表中显示"
-                        color: T.Theme.textPrimary
-                        font.family: T.Theme.fontPrimary
-                        font.pixelSize: T.Theme.fontSizeMedium
-                        renderType: Text.QtRendering
-                    }
-                    C.AppSwitch {
-                        checked: deviceDialog.editVisible
-                        onToggled: {
-                            root.clearNameFocus()
-                            deviceDialog.editVisible = checked
-                        }
-                    }
-                }
-
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
