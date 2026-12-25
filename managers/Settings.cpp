@@ -17,12 +17,16 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
+#include <QJsonParseError>
+#include <QCryptographicHash>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QUrl>
 #include <QProcess>
 #include <QTimer>
 #include <QDirIterator>
 #include <QFileInfo>
+#include <QDateTime>
 
 namespace {
 
@@ -34,6 +38,80 @@ QString appDirPath()
 QString updateDirPath()
 {
     return QDir(appDirPath()).absoluteFilePath(UPDATE_DIR);
+}
+
+// GitHub 国内加速镜像前缀（可在 Constants.h 增删）
+QStringList updateAcceleratorPrefixes()
+{
+    return QStringLiteral(UPDATE_ACCELERATOR_PREFIXES).split(QLatin1Char('|'), Qt::SkipEmptyParts);
+}
+
+// 是否为 GitHub 域名链接（仅这些链接需要展开加速源）
+bool isGitHubUrl(const QString &url)
+{
+    const QString host = QUrl(url).host().toLower();
+    return host == QLatin1String("github.com")
+            || host == QLatin1String("codeload.github.com")
+            || host == QLatin1String("githubusercontent.com")
+            || host.endsWith(QLatin1String(".githubusercontent.com"));
+}
+
+// 将原始链接列表展开为「各加速源 + 原始地址」的候选列表，保留原顺序并去重；
+// 非 GitHub 地址（后续自建 MinIO 等）保持原样
+QStringList expandMirrorUrls(const QStringList &urls)
+{
+    const QStringList prefixes = updateAcceleratorPrefixes();
+    QStringList expanded;
+    for (const QString &url : urls) {
+        if (isGitHubUrl(url)) {
+            for (const QString &prefix : prefixes) {
+                const QString accelerated = prefix + url;
+                if (!expanded.contains(accelerated))
+                    expanded.append(accelerated);
+            }
+        }
+        if (!expanded.contains(url))
+            expanded.append(url);
+    }
+    return expanded;
+}
+
+QStringList updateManifestCandidateUrls()
+{
+    return expandMirrorUrls(QStringList{
+        QStringLiteral(UPDATE_MANIFEST_URL)
+    });
+}
+
+// 下载源显示名称：GitHub、加速源主机名、自建源主机名
+QString sourceDisplayName(const QString &url)
+{
+    const QString host = QUrl(url).host().toLower();
+    if (host.contains(QLatin1String("github")))
+        return QStringLiteral("GitHub");
+    const QStringList prefixes = updateAcceleratorPrefixes();
+    for (const QString &prefix : prefixes) {
+        if (url.startsWith(prefix, Qt::CaseInsensitive))
+            return QStringLiteral("加速源 %1").arg(host);
+    }
+    return host.isEmpty() ? url : host;
+}
+
+// 解析 206 响应的 Content-Range 起始字节，用于校验断点续传偏移
+bool contentRangeStart(QNetworkReply *reply, qint64 &start)
+{
+    const QByteArray header = reply->rawHeader("Content-Range").trimmed();
+    if (!header.startsWith("bytes "))
+        return false;
+    const QByteArray range = header.mid(6).trimmed();
+    const int dash = range.indexOf('-');
+    if (dash <= 0)
+        return false;
+    bool ok = false;
+    const qint64 value = range.left(dash).toLongLong(&ok);
+    if (ok)
+        start = value;
+    return ok;
 }
 
 QString dataDirPath()
@@ -476,59 +554,192 @@ void Settings::checkForUpdates()
     sendCheckRequest(false);
 }
 
-// 发起更新检查请求
+// 发起更新检查：并发探测静态更新清单（官方地址 + 国内加速源），全部失败后回退 GitHub API
 void Settings::sendCheckRequest(bool isAuto)
 {
     qInfo() << (isAuto ? "自动" : "手动") << "检查更新...";
-    QNetworkRequest request(QString(GITHUB_API_URL));
+    mCheckIsAuto = isAuto;
+    sendManifestRequest(isAuto);
+}
 
-    // 设置 User-Agent & Accept 头，并允许重定向
+void Settings::cancelManifestRequests()
+{
+    const QList<QNetworkReply*> pending = mManifestReplies;
+    mManifestReplies.clear();
+    for (QNetworkReply *reply : pending) {
+        if (!reply)
+            continue;
+        reply->disconnect(this);
+        reply->abort();
+        reply->deleteLater();
+    }
+}
+
+void Settings::sendManifestRequest(bool isAuto)
+{
+    cancelManifestRequests();
+    mManifestResolved = false;
+    mManifestHasFallback = false;
+    mManifestFallbackVersion.clear();
+    mManifestFallbackChangelog.clear();
+    mManifestFallbackMirrors.clear();
+    mManifestFallbackSha256.clear();
+    mManifestFallbackSize = 0;
+
+    const QStringList urls = updateManifestCandidateUrls();
+    if (urls.isEmpty()) {
+        sendGitHubApiRequest(isAuto);
+        return;
+    }
+
+    qInfo() << "探测更新清单，候选源:" << urls.size() << "个";
+    for (const QString &url : urls) {
+        QNetworkRequest request{QUrl(url)};
+        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                             QNetworkRequest::NoLessSafeRedirectPolicy);
+        request.setHeader(QNetworkRequest::UserAgentHeader, "LazyDogTools");
+        request.setRawHeader("Accept", "application/json");
+        request.setTransferTimeout(6000);
+
+        QNetworkReply *reply = mNetworkManager->get(request);
+        mManifestReplies.append(reply);
+        connect(reply, &QNetworkReply::finished, this, &Settings::onManifestReplyed);
+    }
+}
+
+void Settings::onManifestReplyed()
+{
+    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
+    if (!reply)
+        return;
+    const QString replyUrl = reply->url().toString();
+    const bool ok = (reply->error() == QNetworkReply::NoError);
+    const QString replyError = reply->errorString();
+    const QByteArray data = ok ? reply->readAll() : QByteArray();
+    reply->deleteLater();
+
+    if (!mManifestReplies.removeOne(reply))
+        return;  // 已被提前取消/忽略
+
+    if (mManifestResolved)
+        return;
+
+    bool parsed = false;
+    QString version;
+    QStringList mirrors;
+    QString changelog;
+    qint64 expectedSize = 0;
+    QString sha256;
+
+    if (ok) {
+        QJsonParseError parseError;
+        const QJsonDocument doc = QJsonDocument::fromJson(data, &parseError);
+        if (parseError.error == QJsonParseError::NoError && doc.isObject()) {
+            const QJsonObject obj = doc.object();
+            version = obj.value("version").toString().trimmed();
+            if (version.startsWith(QLatin1Char('v'), Qt::CaseInsensitive))
+                version.remove(0, 1);
+
+            const QJsonArray mirrorArray = obj.value("mirrors").toArray();
+            for (int i = 0; i < mirrorArray.size(); ++i) {
+                const QString mirror = mirrorArray.at(i).toString().trimmed();
+                // 清单镜像仅接受 HTTPS，防止下载链路被降级篡改
+                if (mirror.startsWith(QLatin1String("https://"), Qt::CaseInsensitive))
+                    mirrors.append(mirror);
+            }
+
+            changelog = obj.value("changelog").toString();
+            expectedSize = obj.value("size").toVariant().toLongLong();
+            sha256 = obj.value("sha256").toString().trimmed().toLower();
+            parsed = (!version.isEmpty() && !mirrors.isEmpty());
+        }
+    }
+
+    if (parsed) {
+        qInfo() << "更新清单响应:" << replyUrl << "版本:" << version
+                << "镜像数:" << mirrors.size();
+        // 任一源给出高于当前版本的清单就立即采用，避免等待慢源
+        if (checkVersion(version)) {
+            mManifestResolved = true;
+            cancelManifestRequests();
+            processUpdateInfo(mCheckIsAuto, version, mirrors, changelog,
+                              expectedSize, sha256);
+            return;
+        }
+        // 暂无更新版本的清单先保留，继续等待其他源，避免被缓存旧清单提前判定
+        if (!mManifestHasFallback) {
+            mManifestHasFallback = true;
+            mManifestFallbackVersion = version;
+            mManifestFallbackChangelog = changelog;
+            mManifestFallbackMirrors = mirrors;
+            mManifestFallbackSize = expectedSize;
+            mManifestFallbackSha256 = sha256;
+        }
+    } else {
+        qWarning() << "更新清单源不可用:" << replyUrl
+                   << (ok ? QStringLiteral("内容格式无效") : replyError);
+    }
+
+    if (!mManifestReplies.isEmpty())
+        return;
+
+    // 所有源均响应完成
+    mManifestResolved = true;
+    if (mManifestHasFallback) {
+        processUpdateInfo(mCheckIsAuto, mManifestFallbackVersion,
+                          mManifestFallbackMirrors, mManifestFallbackChangelog,
+                          mManifestFallbackSize, mManifestFallbackSha256);
+    } else {
+        // 清单源全部失败：回退旧的 GitHub API 检查
+        sendGitHubApiRequest(mCheckIsAuto);
+    }
+}
+
+void Settings::sendGitHubApiRequest(bool isAuto)
+{
+    qInfo() << "改用 GitHub API 检查更新...";
+    QNetworkRequest request(QString(GITHUB_API_URL));
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
     request.setHeader(QNetworkRequest::UserAgentHeader, "LazyDogTools");
     request.setRawHeader("Accept", "application/vnd.github+json");
+    request.setTransferTimeout(8000);
 
     QNetworkReply *reply = mNetworkManager->get(request);
-    reply->setProperty("isAuto", isAuto);  // 标记请求类型，响应时据此区分通知逻辑
+    reply->setProperty("isAuto", isAuto);
     connect(reply, SIGNAL(finished()), this, SLOT(onUpdateReplyed()));
 }
 
 void Settings::onUpdateReplyed()
 {
     QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
-    if (!reply) return;
+    if (!reply)
+        return;
 
-    // 读取请求类型标记（自动/主动），据此区分通知逻辑
     const bool isAuto = reply->property("isAuto").toBool();
     reply->deleteLater();
 
-    if (reply->error() != QNetworkReply::NoError)
-    {
+    if (reply->error() != QNetworkReply::NoError) {
         qWarning() << "更新检查失败:" << reply->errorString();
-        if (!isAuto)  // 仅主动检测通知失败
+        if (!isAuto)
             TrayManager::instance().showMessage("检查更新", "检查更新失败, 请检查网络然后稍后重试。");
         return;
     }
 
-    // 读取响应数据
-    QByteArray data = reply->readAll();
-    QJsonDocument doc = QJsonDocument::fromJson(data);
-    if (doc.isNull())
-    {
+    const QByteArray data = reply->readAll();
+    const QJsonDocument doc = QJsonDocument::fromJson(data);
+    if (doc.isNull()) {
         qWarning() << "更新检查失败: 无效的更新信息格式";
         if (!isAuto)
-            TrayManager::instance().showMessage("检查更新", "更新检查失败: 无有效的更新信息");
+            TrayManager::instance().showMessage("检查更新", "检查更新失败: 无有效的更新信息");
         return;
     }
 
-    QJsonObject obj = doc.object();
-    QString latestVersion;
+    const QJsonObject obj = doc.object();
+    QString latestVersion = obj["tag_name"].toString();
+    if (latestVersion.startsWith(QLatin1Char('v'), Qt::CaseInsensitive))
+        latestVersion.remove(0, 1);
     QString updateFileUrl;
-    QString changelog;
-
-    // 解析 GitHub API 响应
-    latestVersion = obj["tag_name"].toString().replace("v", "");
-    // 优先获取 assets 中的 zip 文件下载链接，并尝试从文件名提取更准确的版本号
     const QJsonValue assetsValue = obj.value("assets");
     if (assetsValue.isArray()) {
         const QJsonArray assets = assetsValue.toArray();
@@ -538,7 +749,6 @@ void Settings::onUpdateReplyed()
             if (name.endsWith(".zip")) {
                 updateFileUrl = asset.value("browser_download_url").toString();
                 // 从文件名提取版本：LazyDogTools_v0.0.5.Beta.zip -> 0.0.5.Beta
-                // 文件名版本比 tag_name 更准确（tag 可能与实际发布版本不一致）
                 int vIndex = name.indexOf("_v");
                 if (vIndex >= 0) {
                     QString fileVersion = name.mid(vIndex + 2);
@@ -549,11 +759,7 @@ void Settings::onUpdateReplyed()
             }
         }
     }
-    changelog = obj.value("body").toString();
-
-    qDebug() << "更新信息:";
-    qDebug() << "版本:" << latestVersion;
-    qDebug() << "下载链接:" << updateFileUrl;
+    const QString changelog = obj.value("body").toString();
 
     if (latestVersion.isEmpty() || updateFileUrl.isEmpty()) {
         qWarning() << "更新检查失败: 未找到有效的版本或更新包信息";
@@ -562,16 +768,32 @@ void Settings::onUpdateReplyed()
         return;
     }
 
-    // 比较版本号
-    if (!checkVersion(latestVersion))
-    {
+    processUpdateInfo(isAuto, latestVersion, QStringList{updateFileUrl},
+                      changelog, 0, QString());
+}
+
+void Settings::processUpdateInfo(bool isAuto, const QString &version, const QStringList &mirrors,
+                                 const QString &changelog, qint64 expectedSize,
+                                 const QString &sha256)
+{
+    qDebug() << "更新信息:" << "版本:" << version << "镜像数:" << mirrors.size()
+             << "大小:" << expectedSize << "SHA256:" << sha256;
+
+    if (version.isEmpty() || mirrors.isEmpty()) {
+        qWarning() << "更新检查失败: 未找到有效的版本或更新包信息";
+        if (!isAuto)
+            TrayManager::instance().showMessage("检查更新", "更新检查失败: 未找到有效的更新包。");
+        return;
+    }
+
+    if (!checkVersion(version)) {
         qInfo() << "当前已是最新版本。";
-        if (!isAuto)  // 仅主动检测通知"已是最新版本"
+        if (!isAuto)
             TrayManager::instance().showMessage("检查更新", "当前已是最新版本。");
         return;
     }
 
-    qInfo() << "发现新版本:" << latestVersion;
+    qInfo() << "发现新版本:" << version;
 
     // 已有更新正在下载或已就绪，忽略本次检查结果，避免重置状态重复下载
     if (mUpdateState == UpdateDownloading || mUpdateState == UpdateReady) {
@@ -579,27 +801,47 @@ void Settings::onUpdateReplyed()
         return;
     }
 
-    // 记录更新状态
-    mUpdateVersion = latestVersion;
-    mUpdateUrl = updateFileUrl;
+    // 版本变化时清理旧版本残留的安装包；断点文件仅在同一版本且校验信息一致时保留
+    if (mUpdateVersion != version)
+        QFile::remove(QDir(appDirPath()).absoluteFilePath("update.zip"));
+    if (!downloadPartMatches(version, expectedSize, sha256)) {
+        removeDownloadPartFiles();
+    } else {
+        const QFileInfo partInfo(downloadPartPath());
+        if (!partInfo.exists() || partInfo.size() <= 0
+                || (expectedSize > 0 && partInfo.size() >= expectedSize)) {
+            removeDownloadPartFiles();
+        }
+    }
+
+    mUpdateVersion = version;
+    // 把 GitHub 链接展开为各加速源 + 官方地址；MinIO 等非 GitHub 源保持原顺序
+    mUpdateMirrors = expandMirrorUrls(mirrors);
     mUpdateChangelog = changelog;
+    mUpdateExpectedSize = expectedSize > 0 ? expectedSize : 0;
+    mUpdateSha256 = sha256;
+
+    // 记忆上次成功的下载源，下次优先尝试
+    const QString preferred = loadConfigFromDB("优选更新源", "");
+    if (!preferred.isEmpty()) {
+        const int idx = mUpdateMirrors.indexOf(preferred);
+        if (idx > 0)
+            mUpdateMirrors.move(idx, 0);
+    }
+
     mUpdateState = UpdateAvailable;
     emit updateStateChanged();
 
-    if (isAuto)
-    {
+    if (isAuto) {
         // 自动检测：开启自动下载则静默下载，否则托盘通知
         if (mConfig->value("自动下载", "false") == "true") {
-            downloadUpPack(updateFileUrl, true);
+            downloadUpPack(true);
         } else {
-            // 自动检测到新版本但未开自动下载：标记待弹窗（打开首选项时提示下载）
             mPendingUpdateDialog = true;
             TrayManager::instance().showMessage("发现新版本",
-                QString("发现新版本 v%1，请到“首选项”中更新").arg(latestVersion));
+                QString("发现新版本 v%1，请到“首选项”中更新").arg(version));
         }
-    }
-    else
-    {
+    } else {
         // 主动检测：立即弹更新内容弹窗，由 QML 侧按钮触发下载
         showUpdateDialog("发现新版本", "立即下载", true);
     }
@@ -607,12 +849,69 @@ void Settings::onUpdateReplyed()
 
 void Settings::downloadLatestUpdate()
 {
-    downloadUpPack(mUpdateUrl, false);
+    downloadUpPack(false);
 }
 
-void Settings::downloadUpPack(const QString &downloadUrl, bool silent)
+QString Settings::downloadPartPath()
 {
-    if (downloadUrl.isEmpty() || mUpdateUrl.isEmpty()) {
+    return QDir(appDirPath()).absoluteFilePath("update.zip.part");
+}
+
+QString Settings::downloadPartMetaPath()
+{
+    return downloadPartPath() + QStringLiteral(".json");
+}
+
+void Settings::saveDownloadMeta() const
+{
+    if (mUpdateSha256.isEmpty())
+        return;
+    QJsonObject obj;
+    obj.insert("version", mUpdateVersion);
+    obj.insert("size", mUpdateExpectedSize);
+    obj.insert("sha256", mUpdateSha256);
+    obj.insert("updatedAt", QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
+    QFile file(downloadPartMetaPath());
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        qWarning() << "无法写入断点续传信息:" << file.fileName();
+        return;
+    }
+    file.write(QJsonDocument(obj).toJson(QJsonDocument::Compact));
+    file.close();
+}
+
+bool Settings::downloadPartMatches(const QString &version, qint64 expectedSize,
+                                   const QString &sha256) const
+{
+    // 没有 SHA-256 的兜底路径不跨会话续传，避免同名文件内容变化导致拼接损坏
+    if (sha256.isEmpty())
+        return false;
+    QFile file(downloadPartMetaPath());
+    if (!file.open(QIODevice::ReadOnly))
+        return false;
+    const QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
+    file.close();
+    if (!doc.isObject())
+        return false;
+    const QJsonObject obj = doc.object();
+    if (obj.value("version").toString() != version)
+        return false;
+    if (obj.value("sha256").toString().compare(sha256, Qt::CaseInsensitive) != 0)
+        return false;
+    if (expectedSize > 0 && obj.value("size").toVariant().toLongLong() != expectedSize)
+        return false;
+    return true;
+}
+
+void Settings::removeDownloadPartFiles()
+{
+    QFile::remove(downloadPartPath());
+    QFile::remove(downloadPartMetaPath());
+}
+
+void Settings::downloadUpPack(bool silent)
+{
+    if (mUpdateMirrors.isEmpty()) {
         qWarning() << "下载链接为空，无法下载更新包";
         mUpdateState = UpdateAvailable;
         emit updateStateChanged();
@@ -620,65 +919,373 @@ void Settings::downloadUpPack(const QString &downloadUrl, bool silent)
         return;
     }
 
-    qInfo() << "开始下载更新包:" << downloadUrl;
+    mDownloadSilent = silent;
+    mDownloadMirrorIndex = 0;
+    mDownloadRound = 0;
     mUpdateState = UpdateDownloading;
+    mDownloadedBytes = 0;
+    mUpdateTotalSize = mUpdateExpectedSize;
+    mUpdateProgress = 0.0;
+    mUpdateSourceName.clear();
     emit updateStateChanged();
+    emit updateProgressChanged();
 
     if (!silent)
         TrayManager::instance().showMessage("检查更新", "开始下载更新包,在更新就绪后会通知您。");
 
-    QNetworkRequest request(downloadUrl);
+    startDownloadAttempt();
+}
+
+void Settings::startDownloadAttempt()
+{
+    if (mDownloadReply) {
+        mDownloadReply->disconnect(this);
+        mDownloadReply->deleteLater();
+        mDownloadReply = nullptr;
+    }
+    if (mDownloadFile.isOpen())
+        mDownloadFile.close();
+    if (mUpdateMirrors.isEmpty())
+        return;
+    if (mDownloadMirrorIndex < 0 || mDownloadMirrorIndex >= mUpdateMirrors.size())
+        mDownloadMirrorIndex = 0;
+
+    const QString url = mUpdateMirrors.at(mDownloadMirrorIndex);
+    const QString partPath = downloadPartPath();
+
+    // 持久化断点信息，支持应用重启后继续续传（校验信息不一致时由 processUpdateInfo 清理）
+    saveDownloadMeta();
+
+    qint64 resumeOffset = 0;
+    const QFileInfo partInfo(partPath);
+    if (partInfo.exists() && partInfo.size() > 0) {
+        if (mUpdateExpectedSize > 0 && partInfo.size() >= mUpdateExpectedSize)
+            QFile::remove(partPath);
+        else
+            resumeOffset = partInfo.size();
+    }
+
+    mDownloadResumeOffset = resumeOffset;
+    mDownloadedBytes = resumeOffset;
+    if (mUpdateTotalSize <= 0 && mUpdateExpectedSize > 0)
+        mUpdateTotalSize = mUpdateExpectedSize;
+    mUpdateProgress = (mUpdateTotalSize > 0)
+            ? qBound(0.0, double(mDownloadedBytes) / double(mUpdateTotalSize), 1.0)
+            : 0.0;
+    mUpdateSourceName = sourceDisplayName(url);
+    mProgressTimer.restart();
+    emit updateProgressChanged();
+
+    qInfo() << "开始下载更新包:" << url << "续传偏移:" << resumeOffset
+            << "轮次:" << (mDownloadRound + 1)
+            << "镜像:" << (mDownloadMirrorIndex + 1) << "/" << mUpdateMirrors.size();
+
+    QNetworkRequest request{QUrl(url)};
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
     request.setHeader(QNetworkRequest::UserAgentHeader, "LazyDogTools");
+    // 无数据超时：连接或传输中途长时间无数据时中止并自动切换源
+    request.setTransferTimeout(15000);
+    if (resumeOffset > 0) {
+        request.setRawHeader("Range",
+            QByteArray("bytes=") + QByteArray::number(resumeOffset) + "-");
+    }
+
     QNetworkReply *reply = mNetworkManager->get(request);
-    reply->setProperty("silent", silent);
-    connect(reply, SIGNAL(finished()), this, SLOT(onDownloadFinished()));
+    mDownloadReply = reply;
+    connect(reply, &QNetworkReply::metaDataChanged, this, &Settings::onDownloadMetaDataChanged);
+    connect(reply, &QNetworkReply::readyRead, this, &Settings::onDownloadReadyRead);
+    connect(reply, &QNetworkReply::finished, this, &Settings::onDownloadFinished);
+}
+
+bool Settings::ensureDownloadFileOpen(QNetworkReply *reply)
+{
+    if (!reply)
+        return false;
+    if (mDownloadFile.isOpen())
+        return true;
+
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    bool append = false;
+    if (mDownloadResumeOffset > 0) {
+        if (status == 206) {
+            append = true;
+        } else {
+            // 服务端未按 Range 返回 206（通常返回 200）：不支持断点续传，从头写入
+            mDownloadResumeOffset = 0;
+            mDownloadedBytes = 0;
+            mUpdateProgress = 0.0;
+        }
+    }
+
+    const QIODevice::OpenMode mode = append
+            ? (QIODevice::WriteOnly | QIODevice::Append)
+            : (QIODevice::WriteOnly | QIODevice::Truncate);
+    mDownloadFile.setFileName(downloadPartPath());
+    if (!mDownloadFile.open(mode)) {
+        qWarning() << "无法写入更新包文件:" << mDownloadFile.fileName()
+                   << mDownloadFile.errorString();
+        return false;
+    }
+    return true;
+}
+
+void Settings::onDownloadMetaDataChanged()
+{
+    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
+    if (!reply || reply != mDownloadReply)
+        return;
+
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (status == 416) {
+        // Range 超出范围：清理残缺文件，由 finished 统一重试当前镜像
+        return;
+    }
+    if (status < 200 || status >= 300)
+        return;
+
+    // 校验服务端返回的分段起始位置，避免错误拼接导致文件损坏
+    if (status == 206 && mDownloadResumeOffset > 0) {
+        qint64 rangeStart = -1;
+        if (contentRangeStart(reply, rangeStart) && rangeStart != mDownloadResumeOffset) {
+            qWarning() << "断点续传范围不匹配，期望:" << mDownloadResumeOffset
+                       << "实际:" << rangeStart;
+            reply->setProperty("rangeMismatch", true);
+            reply->abort();
+            return;
+        }
+    }
+
+    ensureDownloadFileOpen(reply);
+
+    // 清单未提供 size（旧的 GitHub API 兜底路径）：用响应头估算总大小
+    if (mUpdateExpectedSize <= 0) {
+        const QVariant lengthVar = reply->header(QNetworkRequest::ContentLengthHeader);
+        bool ok = false;
+        const qint64 length = lengthVar.toLongLong(&ok);
+        if (ok && length > 0)
+            mUpdateTotalSize = (status == 206 ? mDownloadResumeOffset : 0) + length;
+        if (mUpdateTotalSize > 0)
+            mUpdateProgress = qBound(0.0, double(mDownloadedBytes) / double(mUpdateTotalSize), 1.0);
+        emit updateProgressChanged();
+    }
+}
+
+void Settings::onDownloadReadyRead()
+{
+    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
+    if (!reply || reply != mDownloadReply)
+        return;
+
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (status >= 400) {
+        reply->readAll();  // 丢弃错误响应体，由 finished 统一处理
+        return;
+    }
+    if (!ensureDownloadFileOpen(reply)) {
+        reply->setProperty("failReason", QStringLiteral("无法写入更新包文件"));
+        reply->abort();
+        return;
+    }
+
+    const QByteArray chunk = reply->readAll();
+    if (chunk.isEmpty())
+        return;
+    if (mDownloadFile.write(chunk) != chunk.size()) {
+        qWarning() << "写入更新包失败:" << mDownloadFile.errorString();
+        mDownloadFile.close();
+        QFile::remove(downloadPartPath());
+        mDownloadResumeOffset = 0;
+        mDownloadedBytes = 0;
+        mUpdateProgress = 0.0;
+        reply->setProperty("failReason", QStringLiteral("无法写入更新包文件"));
+        reply->abort();
+        return;
+    }
+
+    mDownloadedBytes += chunk.size();
+    if (mUpdateTotalSize > 0) {
+        mUpdateProgress = qBound(0.0, double(mDownloadedBytes) / double(mUpdateTotalSize), 1.0);
+    }
+    if (mProgressTimer.elapsed() >= 80) {
+        mProgressTimer.restart();
+        emit updateProgressChanged();
+    }
+}
+
+bool Settings::verifyDownloadedFile(QString &error)
+{
+    const QString partPath = downloadPartPath();
+    const QFileInfo info(partPath);
+    if (!info.exists() || info.size() <= 0) {
+        error = QStringLiteral("下载的更新包为空");
+        return false;
+    }
+    if (mUpdateExpectedSize > 0 && info.size() != mUpdateExpectedSize) {
+        error = QStringLiteral("更新包大小不匹配 (%1/%2)")
+                .arg(info.size()).arg(mUpdateExpectedSize);
+        return false;
+    }
+    if (!mUpdateSha256.isEmpty()) {
+        QFile file(partPath);
+        if (!file.open(QIODevice::ReadOnly)) {
+            error = QStringLiteral("无法读取下载的更新包");
+            return false;
+        }
+        QCryptographicHash hash(QCryptographicHash::Sha256);
+        if (!hash.addData(&file)) {
+            error = QStringLiteral("无法计算更新包校验值");
+            return false;
+        }
+        const QString actual = QString::fromLatin1(hash.result().toHex());
+        if (actual.compare(mUpdateSha256, Qt::CaseInsensitive) != 0) {
+            error = QStringLiteral("更新包校验失败 (SHA-256 不匹配)");
+            return false;
+        }
+    }
+    return true;
+}
+
+void Settings::failoverDownload(const QString &error)
+{
+    if (mUpdateState != UpdateDownloading)
+        return;
+
+    qWarning() << "下载更新包失败:" << error;
+    if (mDownloadReply) {
+        mDownloadReply->disconnect(this);
+        mDownloadReply->deleteLater();
+        mDownloadReply = nullptr;
+    }
+    if (mDownloadFile.isOpen())
+        mDownloadFile.close();
+
+    ++mDownloadMirrorIndex;
+    if (mDownloadMirrorIndex >= mUpdateMirrors.size()) {
+        ++mDownloadRound;
+        mDownloadMirrorIndex = 0;
+    }
+
+    const int maxRounds = 2;
+    if (mDownloadRound >= maxRounds || mUpdateMirrors.isEmpty()) {
+        mUpdateState = UpdateAvailable;
+        emit updateStateChanged();
+        emit updateProgressChanged();
+        TrayManager::instance().showMessage("检查更新",
+            QString("下载更新包失败: %1").arg(error));
+        return;
+    }
+
+    qInfo() << "切换下载源重试:" << (mDownloadMirrorIndex + 1) << "/" << mUpdateMirrors.size()
+            << "轮次:" << (mDownloadRound + 1);
+    QTimer::singleShot(150, this, [this]() {
+        if (mUpdateState == UpdateDownloading)
+            startDownloadAttempt();
+    });
 }
 
 void Settings::onDownloadFinished()
 {
     QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
-    if (!reply) return;
+    if (!reply || reply != mDownloadReply)
+        return;
+    mDownloadReply = nullptr;
 
-    const bool silent = reply->property("silent").toBool();
+    const bool silent = mDownloadSilent;
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    const QNetworkReply::NetworkError netError = reply->error();
+    const QString errorString = reply->errorString();
+    const QString failReason = reply->property("failReason").toString();
+    const bool rangeMismatch = reply->property("rangeMismatch").toBool();
+
+    if (status == 416 || rangeMismatch) {
+        reply->deleteLater();
+        if (mDownloadFile.isOpen())
+            mDownloadFile.close();
+        QFile::remove(downloadPartPath());
+        mDownloadResumeOffset = 0;
+        mDownloadedBytes = 0;
+        mUpdateProgress = 0.0;
+        QTimer::singleShot(100, this, [this]() {
+            if (mUpdateState == UpdateDownloading)
+                startDownloadAttempt();
+        });
+        return;
+    }
+
+    if (netError == QNetworkReply::NoError && status >= 200 && status < 300) {
+        if (!ensureDownloadFileOpen(reply)) {
+            const QString reason = QStringLiteral("无法写入更新包文件");
+            reply->deleteLater();
+            if (mDownloadFile.isOpen())
+                mDownloadFile.close();
+            failoverDownload(reason);
+            return;
+        }
+        const QByteArray tail = reply->readAll();
+        if (!tail.isEmpty()) {
+            if (mDownloadFile.write(tail) != tail.size()) {
+                reply->deleteLater();
+                mDownloadFile.close();
+                QFile::remove(downloadPartPath());
+                mDownloadResumeOffset = 0;
+                mDownloadedBytes = 0;
+                mUpdateProgress = 0.0;
+                failoverDownload(QStringLiteral("无法写入更新包文件"));
+                return;
+            }
+            mDownloadedBytes += tail.size();
+            if (mUpdateTotalSize > 0)
+                mUpdateProgress = qBound(0.0, double(mDownloadedBytes) / double(mUpdateTotalSize), 1.0);
+        }
+    }
+
+    if (mDownloadFile.isOpen())
+        mDownloadFile.close();
     reply->deleteLater();
 
-    if (reply->error() != QNetworkReply::NoError)
-    {
-        qWarning() << "下载更新包失败:" << reply->errorString();
-        mUpdateState = UpdateAvailable;  // 恢复为可下载状态
-        emit updateStateChanged();
-        TrayManager::instance().showMessage("检查更新",
-            QString("下载更新包失败: %1").arg(reply->errorString()));
+    if (netError != QNetworkReply::NoError) {
+        failoverDownload(!failReason.isEmpty() ? failReason : errorString);
         return;
     }
 
-    const QByteArray payload = reply->readAll();
-    if (payload.isEmpty()) {
-        qWarning() << "下载更新包失败: 响应内容为空";
-        mUpdateState = UpdateAvailable;
-        emit updateStateChanged();
-        TrayManager::instance().showMessage("检查更新", "下载更新包失败: 响应内容为空");
+    if (netError == QNetworkReply::NoError && status != 0
+            && (status < 200 || status >= 300)) {
+        failoverDownload(QStringLiteral("服务器响应异常 (HTTP %1)").arg(status));
         return;
     }
 
+    QString verifyError;
+    if (!verifyDownloadedFile(verifyError)) {
+        qWarning() << "更新包校验失败:" << verifyError;
+        removeDownloadPartFiles();
+        mDownloadResumeOffset = 0;
+        mDownloadedBytes = 0;
+        mUpdateProgress = 0.0;
+        failoverDownload(verifyError);
+        return;
+    }
+
+    const QString partPath = downloadPartPath();
     const QString filePath = QDir(appDirPath()).absoluteFilePath("update.zip");
-    QFile file(filePath);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)
-            || file.write(payload) != payload.size() || !file.flush())
-    {
-        qWarning() << "无法写入更新包文件:" << filePath;
-        file.close();
-        QFile::remove(filePath);
-        mUpdateState = UpdateAvailable;
-        emit updateStateChanged();
-        TrayManager::instance().showMessage("检查更新", "无法写入更新包文件");
+    QFile::remove(filePath);
+    if (!QFile::rename(partPath, filePath)) {
+        qWarning() << "无法保存更新包文件:" << filePath;
+        failoverDownload(QStringLiteral("无法保存更新包文件"));
         return;
     }
-    file.close();
+    QFile::remove(downloadPartMetaPath());
 
-    qInfo() << "更新包下载完成:" << filePath << "大小:" << payload.size();
+    if (mUpdateTotalSize <= 0)
+        mUpdateTotalSize = mDownloadedBytes;
+    mUpdateProgress = 1.0;
+    emit updateProgressChanged();
+
+    // 记忆本次成功的下载源，后续优先尝试
+    if (mDownloadMirrorIndex >= 0 && mDownloadMirrorIndex < mUpdateMirrors.size())
+        saveConfigToDB("优选更新源", mUpdateMirrors.at(mDownloadMirrorIndex));
+
+    qInfo() << "更新包下载完成:" << filePath << "大小:" << mDownloadedBytes;
 
     // 解压更新包到 update/ 目录
     if (!prepareUpdate(filePath)) {
@@ -869,8 +1476,9 @@ void Settings::clearUpdate()
             qWarning() << "清理更新目录失败，部分文件可能仍被占用:" << tempDirObj.absolutePath();
     }
 
-    // 清理可能残留的更新包
+    // 清理可能残留的更新包与断点文件
     QFile::remove(QDir(appDirPath()).absoluteFilePath("update.zip"));
+    removeDownloadPartFiles();
 
     qInfo() << "更新完成,当前版本:" << CURRENT_VERSION;
 }

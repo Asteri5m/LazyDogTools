@@ -165,6 +165,10 @@
 #define BUILD_DATE          "2026.12.23"  // 构建日期
 #define CURRENT_VERSION     "0.1.0.Beta"  // 当前版本号
 #define GITHUB_API_URL      "https://api.github.com/repos/Asteri5m/LazyDogTools/releases/latest"
+// 更新清单
+#define UPDATE_MANIFEST_URL "https://github.com/Asteri5m/LazyDogTools/releases/latest/download/latest.json"
+// GitHub 国内加速镜像前缀（多个用 | 分隔，仅对 GitHub 域名链接生效；下载校验仍以清单 SHA-256 为准）
+#define UPDATE_ACCELERATOR_PREFIXES  "https://ghproxy.net/|https://ghfast.top/|https://gh-proxy.com/|https://github.moeyy.xyz/"
 #define UPDATE_DIR          "update"
 #define APPLICATION_NAME    "LazyDogTools.exe"
 

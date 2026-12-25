@@ -143,20 +143,45 @@ C.SpringScrollView {
             Layout.leftMargin: T.Theme.marginMedium
             Layout.rightMargin: T.Theme.marginMedium
 
-            C.SettingsRow {
-                iconSource: "qrc:/ico/install-line.svg"
-                title: updateTitle()
-                subtitle: updateHint()
-                C.AppButton {
-                    primary: true
-                    text: updateButtonText()
-                    enabled: Settings.updateState !== 2
-                    onClicked: {
-                        switch (Settings.updateState) {
-                        case 0: Settings.checkForUpdates(); break
-                        case 1: Settings.downloadLatestUpdate(); break
-                        case 3: Settings.installReadyUpdate(); break
+            ColumnLayout {
+                width: parent.width
+                spacing: 0
+
+                C.SettingsRow {
+                    iconSource: "qrc:/ico/install-line.svg"
+                    title: updateTitle()
+                    subtitle: updateHint()
+                    C.AppButton {
+                        primary: true
+                        text: updateButtonText()
+                        enabled: Settings.updateState !== 2
+                        onClicked: {
+                            switch (Settings.updateState) {
+                            case 0: Settings.checkForUpdates(); break
+                            case 1: Settings.downloadLatestUpdate(); break
+                            case 3: Settings.installReadyUpdate(); break
+                            }
                         }
+                    }
+                }
+
+                // 下载进度条（仅下载中显示，不提供取消）
+                Rectangle {
+                    visible: Settings.updateState === 2
+                    Layout.fillWidth: true
+                    Layout.leftMargin: T.Theme.marginLarge
+                    Layout.rightMargin: T.Theme.marginLarge
+                    Layout.bottomMargin: T.Theme.marginMedium
+                    Layout.preferredHeight: 4
+                    radius: 2
+                    color: T.Theme.fillTertiary
+
+                    Rectangle {
+                        height: parent.height
+                        width: Math.max(0, Math.min(1, Settings.updateProgress)) * parent.width
+                        radius: 2
+                        color: T.Theme.accent
+                        Behavior on width { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
                     }
                 }
             }
@@ -273,7 +298,7 @@ C.SpringScrollView {
         switch (Settings.updateState) {
         case 0: return "检查更新"
         case 1: return "下载更新"
-        case 2: return "下载更新"
+        case 2: return "正在下载更新"
         case 3: return "安装更新"
         default: return "检查更新"
         }
@@ -282,10 +307,29 @@ C.SpringScrollView {
         switch (Settings.updateState) {
         case 0: return "当前版本 " + Settings.currentVersion
         case 1: return "检测到 v" + Settings.updateVersion + " 版本可用"
-        case 2: return "正在下载更新..."
+        case 2: {
+            var pct = Math.round(Math.max(0, Math.min(1, Settings.updateProgress)) * 100)
+            var text = pct + "%"
+            if (Settings.updateTotalSize > 0) {
+                text += " · " + formatSize(Settings.updateDownloaded)
+                        + " / " + formatSize(Settings.updateTotalSize)
+            }
+            if (Settings.updateSourceName !== "")
+                text += " · 来源：" + Settings.updateSourceName
+            return text
+        }
         case 3: return "v" + Settings.updateVersion + " 已下载就绪"
         default: return "当前版本 " + Settings.currentVersion
         }
+    }
+    function formatSize(bytes) {
+        if (!bytes || bytes <= 0)
+            return "0 B"
+        if (bytes < 1024)
+            return bytes + " B"
+        if (bytes < 1024 * 1024)
+            return (bytes / 1024).toFixed(1) + " KB"
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB"
     }
     function updateButtonText() {
         switch (Settings.updateState) {

@@ -218,6 +218,16 @@ ApplicationWindow {
             open()
         }
 
+        function formatSize(bytes) {
+            if (!bytes || bytes <= 0)
+                return "0 B"
+            if (bytes < 1024)
+                return bytes + " B"
+            if (bytes < 1024 * 1024)
+                return (bytes / 1024).toFixed(1) + " KB"
+            return (bytes / (1024 * 1024)).toFixed(1) + " MB"
+        }
+
         x: parent ? Math.round((parent.width - width) / 2) : 0
         y: parent ? Math.round((parent.height - height) / 2) : 0
 
@@ -297,6 +307,46 @@ ApplicationWindow {
                     }
                 }
 
+                // 下载进度（下载中显示，不提供取消）
+                ColumnLayout {
+                    visible: Settings.updateState === 2
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "正在下载 " + Math.round(Settings.updateProgress * 100) + "%"
+                              + (Settings.updateTotalSize > 0
+                                 ? " · " + updateDialog.formatSize(Settings.updateDownloaded)
+                                   + " / " + updateDialog.formatSize(Settings.updateTotalSize)
+                                 : "")
+                              + (Settings.updateSourceName !== ""
+                                 ? " · 来源：" + Settings.updateSourceName : "")
+                        color: T.Theme.textSecondary
+                        font.family: T.Theme.fontPrimary
+                        font.pixelSize: T.Theme.fontSizeSmall
+                        elide: Text.ElideRight
+                        renderType: Text.QtRendering
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 4
+                        radius: 2
+                        color: T.Theme.fillTertiary
+
+                        Rectangle {
+                            height: parent.height
+                            width: Math.max(0, Math.min(1, Settings.updateProgress)) * parent.width
+                            radius: 2
+                            color: T.Theme.accent
+                            Behavior on width {
+                                NumberAnimation { duration: 100; easing.type: Easing.OutQuad }
+                            }
+                        }
+                    }
+                }
+
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
@@ -311,16 +361,22 @@ ApplicationWindow {
 
                     C.AppButton {
                         primary: true
-                        text: updateDialog.actionText !== "" ? updateDialog.actionText : "确定"
+                        text: Settings.updateState === 2
+                              ? "下载中"
+                              : (updateDialog.actionText !== "" ? updateDialog.actionText : "确定")
+                        enabled: Settings.updateState !== 2
                         onClicked: {
                             const action = updateDialog.actionText
                             const isComplete = updateDialog.completeMode
+                            // 点击下载后保持弹窗打开并显示下载进度，就绪后原地切换为“立即安装”
+                            if (action === "立即下载") {
+                                Settings.downloadLatestUpdate()
+                                return
+                            }
                             updateDialog.close()
                             if (isComplete)
                                 return
-                            if (action === "立即下载")
-                                Settings.downloadLatestUpdate()
-                            else if (action === "立即安装" || action === "立即重启")
+                            if (action === "立即安装" || action === "立即重启")
                                 Settings.doInstallUpdate()
                         }
                     }
