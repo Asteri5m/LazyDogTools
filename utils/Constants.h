@@ -162,8 +162,8 @@
 // =====================================================
 // 更新相关
 // =====================================================
-#define BUILD_DATE          "2026.12.23"  // 构建日期
-#define CURRENT_VERSION     "0.1.0.Beta"  // 当前版本号
+#define BUILD_DATE          "2026.12.25"  // 构建日期
+#define CURRENT_VERSION     "0.2.0"  // 当前版本号
 #define GITHUB_API_URL      "https://api.github.com/repos/Asteri5m/LazyDogTools/releases/latest"
 // 更新清单
 #define UPDATE_MANIFEST_URL "https://github.com/Asteri5m/LazyDogTools/releases/latest/download/latest.json"
