@@ -4,6 +4,7 @@
 #include "managers/LogHandler.h"
 #include "managers/SingleApplication.h"
 #include "managers/Settings.h"
+#include "managers/FeedbackManager.h"
 #include "managers/ThemeManager.h"
 #include "managers/ToolManager.h"
 #include "managers/TrayManager.h"
@@ -199,6 +200,10 @@ int main(int argc, char *argv[])
         {
             qWarning() << "BatteryHelper 创建失败，无法注册 QML 单例";
         }
+
+        // FeedbackManager：用户反馈的签名请求与本地记录
+        static FeedbackManager feedbackManager;
+        qmlRegisterSingletonInstance("LazyDogTools", 1, 0, "Feedback", &feedbackManager);
 
         // TaskMonitor：暴露进程/窗口枚举给 QML（添加关联项时使用）
         static TaskMonitor taskMonitor;

@@ -172,4 +172,13 @@
 #define UPDATE_DIR          "update"
 #define APPLICATION_NAME    "LazyDogTools.exe"
 
+// =====================================================
+// 反馈服务
+// =====================================================
+// 反馈服务正式地址
+#define FEEDBACK_SERVER_URL     "https://lazydog.asteri5m.icu"
+#define FEEDBACK_CLIENT_ID      "LazyDogTools"
+// 与服务端 CLIENT_SECRET 保持一致（客户端内置，仅作为程序请求标识）
+#define FEEDBACK_CLIENT_SECRET  "LazyDogTools-Feedback-2026-a8f3c1d94e7b6f20b5e2c8a1d4f9e6b3"
+
 #endif // CONSTANTS_H

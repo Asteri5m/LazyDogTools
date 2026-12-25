@@ -290,26 +290,13 @@ Row {
                     border.color: T.Theme.separator
                 }
 
-                contentItem: RowLayout {
-                    spacing: 6
-
-                    Rectangle {
-                        Layout.preferredWidth: 6
-                        Layout.preferredHeight: 6
-                        Layout.alignment: Qt.AlignVCenter
-                        radius: 3
-                        color: T.Theme.accent
-                    }
-
-                    Text {
-                        Layout.alignment: Qt.AlignVCenter
-                        text: styleTooltip.text
-                        color: T.Theme.textPrimary
-                        font.family: T.Theme.fontPrimary
-                        font.pixelSize: T.Theme.fontSizeSmall
-                        font.weight: T.Theme.fontWeightMedium
-                        renderType: Text.QtRendering
-                    }
+                contentItem: Text {
+                    text: styleTooltip.text
+                    color: T.Theme.textPrimary
+                    font.family: T.Theme.fontPrimary
+                    font.pixelSize: T.Theme.fontSizeSmall
+                    font.weight: T.Theme.fontWeightMedium
+                    renderType: Text.QtRendering
                 }
             }
         }

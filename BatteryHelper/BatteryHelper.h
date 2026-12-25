@@ -73,7 +73,10 @@ public slots:
     Q_INVOKABLE QStringList availableFonts() const;
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void exportDiagnostic(const QString &deviceId);
-    Q_INVOKABLE void openDiagnosticsFolder();
+    // 为反馈功能批量收集诊断数据（异步，完成后发出 feedbackDiagnosticsReady）
+    Q_INVOKABLE void collectDiagnostics(const QStringList &deviceIds);
+    // 为反馈功能收集全部设备（含被过滤设备）的诊断数据
+    Q_INVOKABLE void collectAllDiagnostics();
 
     bool isActive() const { return mActive; }
 
@@ -86,6 +89,8 @@ signals:
     void activeChanged();
     // 诊断导出完成（成功时 filePath 为文件路径）
     void diagnosticExported(bool ok, const QString &filePath, const QString &message);
+    // 反馈诊断数据收集完成：items 为 [{id, name, content}]
+    void feedbackDiagnosticsReady(bool ok, const QVariantList &items, const QString &message);
 
 private slots:
     void onDevicesScanned(const QVariantList &list);
@@ -101,6 +106,9 @@ private:
     BatteryMonitor *mMonitor = nullptr;
     bool mActive = false;
     bool mDiagnosticPending = false;
+    bool mFeedbackDiagActive = false;
+    QStringList mFeedbackDiagQueue;
+    QVariantList mFeedbackDiagItems;
 
     void initDefaults();
     bool initializeDatabase();
@@ -112,7 +120,7 @@ private:
     void updateTray();
     void restoreTray();
     void checkLowBattery();
-    void cleanupDiagnostics();
+    void startNextFeedbackDiagnostic();
     QIcon renderTrayIcon(const QString &style, int battery, const QString &type,
                          int lowThreshold);
 };

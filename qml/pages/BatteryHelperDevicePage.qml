@@ -1072,17 +1072,9 @@ Item {
                     C.AppButton {
                         Layout.alignment: Qt.AlignVCenter
                         Layout.preferredWidth: 112
-                        text: deviceDialog.diagnosticBusy
-                              ? "采集中…"
-                              : deviceDialog.diagnosticOk
-                                ? "打开文件目录"
-                                : "导出诊断数据"
+                        text: deviceDialog.diagnosticBusy ? "采集中…" : "复制诊断数据"
                         enabled: !deviceDialog.diagnosticBusy
                         onClicked: {
-                            if (deviceDialog.diagnosticOk) {
-                                BatteryHelper.openDiagnosticsFolder()
-                                return
-                            }
                             root.clearNameFocus()
                             deviceDialog.diagnosticBusy = true
                             deviceDialog.diagnosticOk = false
@@ -1097,10 +1089,18 @@ Item {
                     function onDiagnosticExported(ok, filePath, message) {
                         deviceDialog.diagnosticBusy = false
                         deviceDialog.diagnosticOk = ok
-                        deviceDialog.diagnosticMessage = ok ? filePath : message
+                        deviceDialog.diagnosticMessage = message
+                        if (ok)
+                            diagToast.showToast("数据已复制至粘贴板，可到关于页面中反馈问题")
+                        else
+                            diagToast.showToast(message !== "" ? message : "复制诊断数据失败", true)
                     }
                 }
             }
         }
+    }
+
+    C.AppToast {
+        id: diagToast
     }
 }

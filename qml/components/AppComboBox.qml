@@ -8,6 +8,7 @@ ComboBox {
     id: control
 
     property string configKey: ""   // 关联的配置 key（可选）
+    property bool outlined: false   // 描边卡片样式（在页面背景上更清晰）
     // 弹出菜单宽度（0 表示自适应内容；默认自适应）
     property int popupWidth: 0
 
@@ -41,9 +42,16 @@ ComboBox {
     background: Rectangle {
         radius: T.Theme.radiusMedium
         color: !control.enabled ? T.Theme.controlDisabled
-             : control.down ? T.Theme.fillSecondary
-             : control.hovered ? T.Theme.controlHover
-             : T.Theme.fillTertiary
+             : control.outlined
+               ? (control.down ? T.Theme.fillSecondary
+                  : control.hovered ? T.Theme.fillTertiary : T.Theme.bgCard)
+               : (control.down ? T.Theme.fillSecondary
+                  : control.hovered ? T.Theme.controlHover
+                  : T.Theme.fillTertiary)
+        border.width: control.outlined ? 1 : 0
+        border.color: control.outlined
+                      ? (control.popup.visible ? T.Theme.accent : T.Theme.separator)
+                      : "transparent"
         Behavior on color { ColorAnimation { duration: 120 } }
     }
 

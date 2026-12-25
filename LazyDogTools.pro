@@ -17,6 +17,7 @@ SOURCES += \
 SOURCES += \
     managers/SingleApplication.cpp \
     managers/HotkeyManager.cpp \
+    managers/FeedbackManager.cpp \
     managers/LogHandler.cpp \
     managers/Settings.cpp \
     managers/ThemeManager.cpp \
@@ -53,6 +54,7 @@ HEADERS += \
 HEADERS += \
     managers/SingleApplication.h \
     managers/HotkeyManager.h \
+    managers/FeedbackManager.h \
     managers/LogHandler.h \
     managers/Settings.h \
     managers/ThemeManager.h \

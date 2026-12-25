@@ -17,3 +17,5 @@ SegmentedControl 1.0 SegmentedControl.qml
 ColorDotGroup 1.0 ColorDotGroup.qml
 IconButton 1.0 IconButton.qml
 TrayStylePicker 1.0 TrayStylePicker.qml
+FeedbackPanel 1.0 FeedbackPanel.qml
+AppToast 1.0 AppToast.qml

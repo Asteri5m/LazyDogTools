@@ -82,6 +82,13 @@
         <file alias="information-line.svg">images/ico/information-line.svg</file>
         <file alias="history-line.svg">images/ico/history-line.svg</file>
         <file alias="scales-line.svg">images/ico/scales-line.svg</file>
+        <file alias="chat-3-line.svg">images/ico/chat-3-line.svg</file>
+        <file alias="delete-bin-line.svg">images/ico/delete-bin-line.svg</file>
+        <file alias="send-plane-line.svg">images/ico/send-plane-line.svg</file>
+        <file alias="image-add-line.svg">images/ico/image-add-line.svg</file>
+        <file alias="add-line.svg">images/ico/add-line.svg</file>
+        <file alias="github-line.svg">images/ico/github-line.svg</file>
+        <file alias="edit-line.svg">images/ico/edit-line.svg</file>
     </qresource>
     <qresource prefix="/shields"/>
 </RCC>

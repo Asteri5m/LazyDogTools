@@ -81,3 +81,6 @@ build/
 release/
 debug/
 update/
+
+# 反馈服务端代码（独立部署）
+/feedback-service/

@@ -24,6 +24,8 @@
         <file>qml/components/ColorDotGroup.qml</file>
         <file>qml/components/IconButton.qml</file>
         <file>qml/components/TrayStylePicker.qml</file>
+        <file>qml/components/FeedbackPanel.qml</file>
+        <file>qml/components/AppToast.qml</file>
         <file>qml/pages/SettingsBasePage.qml</file>
         <file>qml/pages/SettingsAppPage.qml</file>
         <file>qml/pages/SettingsThemePage.qml</file>

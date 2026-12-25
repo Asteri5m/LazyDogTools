@@ -13,6 +13,7 @@ Item {
     // 二级页面状态（切换侧边栏菜单后返回时重置为一级页面）
     property bool detailOpen: false
     property string detailTitle: ""
+    property string detailKind: ""   // sections | feedback
     property var detailSections: []
     property var expandedSections: ({})
     property bool detailIsHtml: false
@@ -24,6 +25,8 @@ Item {
         if (!visible) {
             detailOpen = false
             expandedSections = {}
+            detailKind = ""
+            feedbackPanel.reset()
         }
     }
 
@@ -218,6 +221,18 @@ Item {
                             ], false)
                         }
                     }
+
+                    C.Separator { Layout.fillWidth: true }
+
+                    C.SettingsRow {
+                        iconSource: "qrc:/ico/chat-3-line.svg"
+                        title: "反馈与建议"
+                        C.AppButton {
+                            primary: false
+                            text: "查看"
+                            onClicked: root.openFeedback()
+                        }
+                    }
                 }
             }
 
@@ -271,7 +286,7 @@ Item {
                 Layout.leftMargin: T.Theme.marginMedium
                 Layout.rightMargin: T.Theme.marginMedium
                 Layout.topMargin: T.Theme.marginMedium
-                Layout.preferredHeight: 32
+                Layout.preferredHeight: 40
                 spacing: 6
 
                 C.IconButton {
@@ -280,19 +295,118 @@ Item {
                     iconSource: "qrc:/ico/back.svg"
                     iconSize: 15
                     hoverScale: 1.1
-                    onClicked: root.closeDetail()
+                    onClicked: {
+                        if (root.detailKind === "feedback" && feedbackPanel.goBack())
+                            return
+                        root.closeDetail()
+                    }
                 }
 
-                Text {
+                RowLayout {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
-                    text: root.detailTitle
-                    color: T.Theme.textPrimary
-                    font.family: T.Theme.fontPrimary
-                    font.pixelSize: T.Theme.fontSizeLarge
-                    font.weight: T.Theme.fontWeightSemibold
-                    elide: Text.ElideRight
-                    renderType: Text.QtRendering
+                    spacing: 8
+
+                    Text {
+                        Layout.alignment: Qt.AlignVCenter
+                        text: root.detailKind === "feedback" ? feedbackPanel.pageTitle : root.detailTitle
+                        color: T.Theme.textPrimary
+                        font.family: T.Theme.fontPrimary
+                        font.pixelSize: T.Theme.fontSizeLarge
+                        font.weight: T.Theme.fontWeightSemibold
+                        elide: Text.ElideRight
+                        renderType: Text.QtRendering
+                    }
+
+                    Text {
+                        Layout.alignment: Qt.AlignVCenter
+                        visible: root.detailKind === "feedback" && feedbackPanel.headerSubtitle !== ""
+                        text: root.detailKind === "feedback" ? feedbackPanel.headerSubtitle : ""
+                        color: T.Theme.textTertiary
+                        font.family: T.Theme.fontPrimary
+                        font.pixelSize: T.Theme.fontSizeSmall
+                        elide: Text.ElideRight
+                        renderType: Text.QtRendering
+                    }
+
+                    Item { Layout.fillWidth: true }
+                }
+
+                // 反馈页面的标题行操作按钮
+                RowLayout {
+                    visible: root.detailKind === "feedback"
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 0
+
+                    C.IconButton {
+                        visible: feedbackPanel.view === "list"
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        iconSource: "qrc:/ico/refresh.svg"
+                        iconSize: 15
+                        tooltipText: "刷新进度"
+                        hoverRotation: -30
+                        clickRotation: -360
+                        enabled: Feedback.records.length > 0 && !Feedback.refreshingAll
+                        onClicked: feedbackPanel.refreshAllFromHeader()
+                    }
+
+                    C.IconButton {
+                        visible: feedbackPanel.view === "list"
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        iconSource: "qrc:/ico/delete-bin-line.svg"
+                        iconSize: 15
+                        tooltipText: "清空记录"
+                        enabled: Feedback.records.length > 0
+                        onClicked: feedbackPanel.askClear()
+                    }
+
+                    C.IconButton {
+                        visible: feedbackPanel.view === "list"
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        iconSource: "qrc:/ico/edit-line.svg"
+                        iconSize: 15
+                        tooltipText: "写反馈"
+                        onClicked: feedbackPanel.openCompose()
+                    }
+
+                    C.IconButton {
+                        visible: feedbackPanel.view === "compose"
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        iconSource: "qrc:/ico/send-plane-line.svg"
+                        iconSize: 15
+                        tooltipText: "提交"
+                        iconColor: T.Theme.accent
+                        hoverIconColor: T.Theme.accentHover
+                        onClicked: feedbackPanel.submitCompose()
+                    }
+
+                    C.IconButton {
+                        visible: feedbackPanel.view === "detail"
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        iconSource: "qrc:/ico/refresh.svg"
+                        iconSize: 15
+                        tooltipText: "刷新进度"
+                        hoverRotation: -30
+                        clickRotation: -360
+                        enabled: !feedbackPanel.refreshingCurrent
+                        onClicked: feedbackPanel.doRefreshCurrent()
+                    }
+
+                    C.IconButton {
+                        visible: feedbackPanel.view === "detail"
+                                 && ((feedbackPanel.recordData && feedbackPanel.recordData.url) || "") !== ""
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        iconSource: "qrc:/ico/github-line.svg"
+                        iconSize: 15
+                        tooltipText: "在 GitHub 查看"
+                        onClicked: feedbackPanel.openRecordUrl()
+                    }
                 }
             }
 
@@ -307,6 +421,7 @@ Item {
                     anchors.rightMargin: T.Theme.marginMedium
                     anchors.topMargin: 8
                     anchors.bottomMargin: T.Theme.marginMedium
+                    visible: root.detailKind !== "feedback"
                     clip: true
                     contentWidth: availableWidth
                     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
@@ -447,6 +562,14 @@ Item {
                         }
                     }
                 }
+
+                C.FeedbackPanel {
+                    id: feedbackPanel
+                    anchors.fill: parent
+                    visible: root.detailKind === "feedback"
+                    enabled: root.detailKind === "feedback"
+                    onRequestClose: root.closeDetail()
+                }
             }
         }
     }
@@ -470,6 +593,7 @@ Item {
         }
         // 立即重置展开状态（不做收起动画），避免滑入瞬间看到旧展开项的收起动画
         suppressDetailsAnimation = true
+        detailKind = "sections"
         detailTitle = title
         detailIsHtml = isHtml
         detailSections = cleaned
@@ -477,6 +601,18 @@ Item {
         detailOpen = true
         if (sectionScroll.contentItem)
             sectionScroll.contentItem.contentY = 0
+        suppressDetailsTimer.restart()
+    }
+
+    function openFeedback() {
+        suppressDetailsAnimation = true
+        feedbackPanel.reset()
+        detailKind = "feedback"
+        detailTitle = "反馈与建议"
+        detailIsHtml = false
+        detailSections = []
+        expandedSections = {}
+        detailOpen = true
         suppressDetailsTimer.restart()
     }
 

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import LazyDogTools.Theme 1.0 as T
 
@@ -20,6 +21,11 @@ Button {
     property bool washBackground: true
     property int cornerRadius: 6
     property int backgroundInset: 3
+    // 悬浮提示文本（可选）
+    property string tooltipText: ""
+    // hover 时图标/背景色（默认保持不变）
+    property color hoverIconColor: iconColor
+    property color hoverWashColor: T.Theme.titlebarWash
 
     implicitWidth: 32
     implicitHeight: 32
@@ -33,7 +39,7 @@ Button {
         visible: control.washBackground
         color: control.down
                ? T.Theme.titlebarWashStrong
-               : control.hovered ? T.Theme.titlebarWash : "transparent"
+               : control.hovered ? control.hoverWashColor : "transparent"
         Behavior on color { ColorAnimation { duration: 100 } }
     }
 
@@ -59,7 +65,7 @@ Button {
             ColorOverlay {
                 anchors.fill: parent
                 source: iconImage
-                color: control.iconColor
+                color: control.hovered ? control.hoverIconColor : control.iconColor
             }
         }
     }
@@ -158,6 +164,38 @@ Button {
                     hoverRotateIn.restart()
                 else
                     hoverRotateOut.restart()
+            }
+        }
+    }
+
+    // 统一风格的悬浮提示窗
+    ToolTip {
+        id: controlTooltip
+        visible: control.hovered && control.tooltipText !== ""
+        delay: 450
+        padding: 0
+        text: control.tooltipText
+
+        background: Rectangle {
+            radius: T.Theme.radiusMedium
+            color: T.Theme.bgOverlay
+            border.width: 1
+            border.color: T.Theme.separator
+        }
+
+        contentItem: Item {
+            implicitWidth: tipText.implicitWidth + 20
+            implicitHeight: tipText.implicitHeight + 12
+
+            Text {
+                id: tipText
+                anchors.centerIn: parent
+                text: control.tooltipText
+                color: T.Theme.textPrimary
+                font.family: T.Theme.fontPrimary
+                font.pixelSize: T.Theme.fontSizeSmall
+                font.weight: T.Theme.fontWeightMedium
+                renderType: Text.QtRendering
             }
         }
     }

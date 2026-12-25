@@ -8,14 +8,15 @@
 #include "managers/TrayManager.h"
 #include "utils/Constants.h"
 
+#include <QClipboard>
 #include <QDateTime>
 #include <QDebug>
-#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QFontDatabase>
 #include <QFontMetricsF>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPainter>
@@ -26,14 +27,9 @@
 #include <QSvgRenderer>
 #include <QSysInfo>
 #include <QThread>
-#include <QUrl>
 #include <algorithm>
 
 namespace {
-
-// 诊断文件自动回收策略：最多保留最近 10 份，且超过 7 天的自动删除
-constexpr int kDiagnosticRetentionCount = 10;
-constexpr int kDiagnosticRetentionDays = 7;
 
 QString typeDisplayName(const QString &type)
 {
@@ -133,7 +129,6 @@ BatteryHelper::BatteryHelper(QObject *parent)
 {
     initDefaults();
     initializeDatabase();
-    cleanupDiagnostics();
 
     qRegisterMetaType<QVariantList>("QVariantList");
 
@@ -518,50 +513,67 @@ void BatteryHelper::refresh()
 
 void BatteryHelper::exportDiagnostic(const QString &deviceId)
 {
-    if (mDiagnosticPending || deviceId.isEmpty())
+    if (mDiagnosticPending || mFeedbackDiagActive || deviceId.isEmpty())
         return;
     mDiagnosticPending = true;
     QMetaObject::invokeMethod(mMonitor, "diagnose", Qt::QueuedConnection,
                               Q_ARG(QString, deviceId));
 }
 
-void BatteryHelper::cleanupDiagnostics()
+void BatteryHelper::collectDiagnostics(const QStringList &deviceIds)
 {
-    QDir dir(QDir(DIR_DB).filePath(QStringLiteral("diagnostics")));
-    if (!dir.exists())
+    if (mFeedbackDiagActive || mDiagnosticPending) {
+        emit feedbackDiagnosticsReady(false, QVariantList(),
+                                      QStringLiteral("正在采集诊断数据，请稍候"));
         return;
-    const QDateTime cutoff = QDateTime::currentDateTime().addDays(-kDiagnosticRetentionDays);
-    const QFileInfoList files = dir.entryInfoList(
-                { QStringLiteral("LazyDogTools-Battery-diagnostic-*") },
-                QDir::Files, QDir::Time);
-    int kept = 0;
-    int removed = 0;
-    for (const QFileInfo &info : files) {
-        const bool tooOld = info.lastModified() < cutoff;
-        const bool tooMany = kept >= kDiagnosticRetentionCount;
-        if (!tooOld && !tooMany) {
-            ++kept;
-            continue;
-        }
-        if (QFile::remove(info.absoluteFilePath()))
-            ++removed;
     }
-    if (removed > 0)
-        qInfo() << "已自动回收过期诊断文件:" << removed;
+    QStringList ids;
+    for (const QString &id : deviceIds) {
+        if (!id.isEmpty() && !ids.contains(id))
+            ids.append(id);
+    }
+    if (ids.isEmpty()) {
+        emit feedbackDiagnosticsReady(true, QVariantList(), QString());
+        return;
+    }
+    mFeedbackDiagActive = true;
+    mFeedbackDiagQueue = ids;
+    mFeedbackDiagItems.clear();
+    startNextFeedbackDiagnostic();
 }
 
-void BatteryHelper::openDiagnosticsFolder()
+void BatteryHelper::collectAllDiagnostics()
 {
-    cleanupDiagnostics();
-    QDir dir(QDir(DIR_DB).filePath(QStringLiteral("diagnostics")));
-    if (!dir.exists())
-        dir.mkpath(QStringLiteral("."));
-    QDesktopServices::openUrl(QUrl::fromLocalFile(dir.absolutePath()));
+    if (mFeedbackDiagActive || mDiagnosticPending) {
+        emit feedbackDiagnosticsReady(false, QVariantList(),
+                                      QStringLiteral("正在采集诊断数据，请稍候"));
+        return;
+    }
+    mFeedbackDiagActive = true;
+    mFeedbackDiagQueue.clear();
+    mFeedbackDiagItems.clear();
+    mDiagnosticPending = true;
+    QMetaObject::invokeMethod(mMonitor, "diagnose", Qt::QueuedConnection,
+                              Q_ARG(QString, QStringLiteral("__all__")));
+}
+
+void BatteryHelper::startNextFeedbackDiagnostic()
+{
+    if (mFeedbackDiagQueue.isEmpty()) {
+        mFeedbackDiagActive = false;
+        const QVariantList items = mFeedbackDiagItems;
+        mFeedbackDiagItems.clear();
+        emit feedbackDiagnosticsReady(true, items, QString());
+        return;
+    }
+    const QString id = mFeedbackDiagQueue.takeFirst();
+    mDiagnosticPending = true;
+    QMetaObject::invokeMethod(mMonitor, "diagnose", Qt::QueuedConnection,
+                              Q_ARG(QString, id));
 }
 
 void BatteryHelper::onDiagnosticFinished(const QString &deviceId, const QString &text)
 {
-    Q_UNUSED(deviceId);
     mDiagnosticPending = false;
 
     const QDateTime now = QDateTime::currentDateTime();
@@ -574,27 +586,42 @@ void BatteryHelper::onDiagnosticFinished(const QString &deviceId, const QString 
                  QSysInfo::prettyProductName())
             + body;
 
-    QDir dir(QDir(DIR_DB).filePath(QStringLiteral("diagnostics")));
-    if (!dir.exists())
-        dir.mkpath(QStringLiteral("."));
-    const QString fileName = QStringLiteral("LazyDogTools-Battery-diagnostic-%1.txt")
-            .arg(now.toString(QStringLiteral("yyyyMMdd-HHmmss")));
-    const QString filePath = dir.filePath(fileName);
-
-    QFile file(filePath);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        const QString error = QStringLiteral("无法写入诊断文件: %1").arg(file.errorString());
-        qWarning() << error << filePath;
-        emit diagnosticExported(false, QDir::toNativeSeparators(filePath), error);
+    if (mFeedbackDiagActive) {
+        if (deviceId == QLatin1String("__all__")) {
+            QVariantMap item;
+            item.insert(QStringLiteral("id"), deviceId);
+            item.insert(QStringLiteral("name"), QStringLiteral("全部设备"));
+            item.insert(QStringLiteral("content"), content);
+            mFeedbackDiagItems.append(item);
+            mFeedbackDiagActive = false;
+            mFeedbackDiagQueue.clear();
+            const QVariantList items = mFeedbackDiagItems;
+            mFeedbackDiagItems.clear();
+            emit feedbackDiagnosticsReady(true, items, QString());
+            return;
+        }
+        const QVariantMap device = deviceData(deviceId);
+        QString name = device.value(QStringLiteral("name")).toString();
+        if (name.isEmpty())
+            name = deviceId;
+        QVariantMap item;
+        item.insert(QStringLiteral("id"), deviceId);
+        item.insert(QStringLiteral("name"), name);
+        item.insert(QStringLiteral("content"), content);
+        mFeedbackDiagItems.append(item);
+        startNextFeedbackDiagnostic();
         return;
     }
-    file.write(content.toUtf8());
-    file.close();
 
-    cleanupDiagnostics();
-    qInfo() << "诊断数据已导出:" << filePath;
-    emit diagnosticExported(true, QDir::toNativeSeparators(filePath),
-                            QStringLiteral("诊断数据已导出"));
+    // 直接复制到粘贴板，不再写入文件
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    if (!clipboard) {
+        emit diagnosticExported(false, QString(), QStringLiteral("无法访问粘贴板"));
+        return;
+    }
+    clipboard->setText(content);
+    emit diagnosticExported(true, QString(),
+                            QStringLiteral("数据已复制至粘贴板，可到关于页面中反馈问题"));
 }
 
 // ============ 扫描结果处理 ============
