@@ -1611,15 +1611,17 @@ Item {
         padding: 0
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
+        // 动画偏移量与居中绑定分离，避免高度首次计算延迟导致弹窗位置偏下
+        property real slideOffset: 0
+
         x: parent ? Math.round((parent.width - width) / 2) : 0
-        y: parent ? Math.round((parent.height - height) / 2) : 0
+        y: (parent ? Math.round((parent.height - height) / 2) : 0) + slideOffset
 
         enter: Transition {
             NumberAnimation {
-                property: "y"
+                property: "slideOffset"
                 from: diagPopup.parent ? diagPopup.parent.height : 0
-                to: diagPopup.parent
-                    ? Math.round((diagPopup.parent.height - diagPopup.height) / 2) : 0
+                to: 0
                 duration: 220
                 easing.type: Easing.OutCubic
             }
@@ -1627,7 +1629,7 @@ Item {
         }
         exit: Transition {
             NumberAnimation {
-                property: "y"
+                property: "slideOffset"
                 to: diagPopup.parent ? diagPopup.parent.height : 0
                 duration: 200
                 easing.type: Easing.InCubic
