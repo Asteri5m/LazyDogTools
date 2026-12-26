@@ -753,6 +753,7 @@ Item {
                     iconSource: "qrc:/ico/back.svg"
                     iconSize: 16
                     hoverScale: 1.1
+                    pressScale: 0.96
                     Layout.preferredWidth: 40
                     Layout.preferredHeight: 32
                     onClicked: addDialog.reject()
@@ -1174,6 +1175,7 @@ Item {
                     iconSource: "qrc:/ico/back.svg"
                     iconSize: 16
                     hoverScale: 1.1
+                    pressScale: 0.96
                     Layout.preferredWidth: 40
                     Layout.preferredHeight: 32
                     onClicked: deviceDialog.reject()
@@ -1351,6 +1353,7 @@ Item {
                     iconSource: "qrc:/ico/back.svg"
                     iconSize: 16
                     hoverScale: 1.1
+                    pressScale: 0.96
                     Layout.preferredWidth: 40
                     Layout.preferredHeight: 32
                     onClicked: tagDialog.reject()

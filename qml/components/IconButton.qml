@@ -13,6 +13,8 @@ Button {
     property color iconColor: T.Theme.textPrimary
     // hover 时放大到的倍数（1.0 表示不缩放）
     property real hoverScale: 1.0
+    // 按下时缩小到的倍数（1.0 表示不缩放）
+    property real pressScale: 1.0
     // hover 时旋转到的角度（负值为逆时针）
     property real hoverRotation: 0
     // 点击时追加旋转角度（负值为逆时针）
@@ -104,6 +106,36 @@ Button {
             clickSpinAnim.to = iconWrapper.rotation + control.clickRotation
             clickSpinAnim.restart()
         }
+    }
+
+    onPressedChanged: {
+        if (pressScale === 1.0)
+            return
+        hoverScaleIn.stop()
+        hoverScaleOut.stop()
+        if (pressed) {
+            pressScaleDown.restart()
+        } else {
+            pressScaleUp.to = hovered ? hoverScale : 1.0
+            pressScaleUp.restart()
+        }
+    }
+
+    NumberAnimation {
+        id: pressScaleDown
+        target: control
+        property: "scale"
+        to: control.pressScale
+        duration: 90
+        easing.type: Easing.OutQuad
+    }
+
+    NumberAnimation {
+        id: pressScaleUp
+        target: control
+        property: "scale"
+        duration: 110
+        easing.type: Easing.OutQuad
     }
 
     NumberAnimation {

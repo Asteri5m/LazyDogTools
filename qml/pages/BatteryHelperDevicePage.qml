@@ -702,6 +702,7 @@ Item {
                     iconSource: "qrc:/ico/back.svg"
                     iconSize: 16
                     hoverScale: 1.1
+                    pressScale: 0.96
                     onClicked: deviceDialog.reject()
                 }
 

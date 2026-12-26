@@ -1666,6 +1666,7 @@ Item {
                         Layout.preferredHeight: 26
                         iconSource: "qrc:/ico/back.svg"
                         iconSize: 14
+                        pressScale: 0.96
                         onClicked: diagPopup.close()
                     }
 
@@ -1680,6 +1681,12 @@ Item {
                     }
 
                     Item { Layout.fillWidth: true }
+
+                    AppButton {
+                        primary: true
+                        text: "完成"
+                        onClicked: diagPopup.close()
+                    }
                 }
 
                 ScrollView {
@@ -1845,18 +1852,6 @@ Item {
                     font.pixelSize: T.Theme.fontSizeSmall
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                     renderType: Text.QtRendering
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-
-                    Item { Layout.fillWidth: true }
-
-                    AppButton {
-                        primary: true
-                        text: "完成"
-                        onClicked: diagPopup.close()
-                    }
                 }
             }
         }

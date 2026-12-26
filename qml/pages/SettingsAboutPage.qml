@@ -102,7 +102,7 @@ Item {
                 }
 
                 Text {
-                    text: "版本 " + Settings.currentVersion + " (" + Settings.buildDate + ")"
+                    text: "版本 v" + Settings.currentVersion + " (" + Settings.buildDate + ")"
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: T.Theme.fontSizeMedium
@@ -295,6 +295,7 @@ Item {
                     iconSource: "qrc:/ico/back.svg"
                     iconSize: 15
                     hoverScale: 1.1
+                    pressScale: 0.96
                     onClicked: {
                         if (root.detailKind === "feedback" && feedbackPanel.goBack())
                             return
@@ -369,18 +370,78 @@ Item {
                         iconSource: "qrc:/ico/edit-line.svg"
                         iconSize: 15
                         tooltipText: "写反馈"
+                        hoverScale: 1.05
+                        pressScale: 0.96
                         onClicked: feedbackPanel.openCompose()
                     }
 
-                    C.IconButton {
+                    Button {
+                        id: submitComposeButton
                         visible: feedbackPanel.view === "compose"
-                        Layout.preferredWidth: 28
+                        implicitWidth: submitRow.implicitWidth + 20
+                        implicitHeight: 28
                         Layout.preferredHeight: 28
-                        iconSource: "qrc:/ico/send-plane-line.svg"
-                        iconSize: 15
-                        tooltipText: "提交"
-                        iconColor: T.Theme.accent
-                        hoverIconColor: T.Theme.accentHover
+                        padding: 0
+
+                        background: Rectangle {
+                            radius: height / 2
+                            color: submitComposeButton.down
+                                   ? T.Theme.titlebarWashStrong
+                                   : submitComposeButton.hovered ? T.Theme.titlebarWash : "transparent"
+                            Behavior on color { ColorAnimation { duration: 100 } }
+                        }
+
+                        contentItem: Item {
+                            implicitWidth: submitRow.implicitWidth
+                            implicitHeight: submitRow.implicitHeight
+
+                            Row {
+                                id: submitRow
+                                anchors.centerIn: parent
+                                spacing: 4
+
+                                Item {
+                                    id: submitIconWrapper
+                                    width: 15
+                                    height: 15
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    scale: submitComposeButton.down
+                                           ? 0.96
+                                           : (submitComposeButton.hovered ? 1.05 : 1.0)
+                                    Behavior on scale {
+                                        NumberAnimation { duration: 140; easing.type: Easing.OutQuad }
+                                    }
+
+                                    Image {
+                                        id: submitIcon
+                                        anchors.fill: parent
+                                        source: "qrc:/ico/send-plane-line.svg"
+                                        sourceSize: Qt.size(15, 15)
+                                        fillMode: Image.PreserveAspectFit
+                                        visible: false
+                                    }
+                                    ColorOverlay {
+                                        anchors.fill: submitIcon
+                                        source: submitIcon
+                                        color: submitComposeButton.hovered
+                                               ? T.Theme.accentHover : T.Theme.accent
+                                        Behavior on color { ColorAnimation { duration: 100 } }
+                                    }
+                                }
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "提交"
+                                    color: submitComposeButton.hovered
+                                           ? T.Theme.accentHover : T.Theme.accent
+                                    font.family: T.Theme.fontPrimary
+                                    font.pixelSize: T.Theme.fontSizeMedium
+                                    font.weight: T.Theme.fontWeightMedium
+                                    renderType: Text.QtRendering
+                                }
+                            }
+                        }
+
                         onClicked: feedbackPanel.submitCompose()
                     }
 
