@@ -11,7 +11,8 @@ Button {
     property string label: ""
 
     implicitHeight: T.Theme.navItemHeight
-    checkable: true
+    // 选中状态由外部 checked 绑定控制，禁止按钮点击时自行切换（否则点击当前项会取消选中）
+    checkable: false
 
     // 当前文字/图标颜色（选中时白色，否则主文字色）
     property color contentColor: control.checked ? T.Theme.textOnAccent : T.Theme.textPrimary
