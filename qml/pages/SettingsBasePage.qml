@@ -152,9 +152,10 @@ C.SpringScrollView {
                     title: updateTitle()
                     subtitle: updateHint()
                     C.AppButton {
+                        visible: Settings.updateState !== 2
+                        Layout.preferredWidth: 88
                         primary: true
                         text: updateButtonText()
-                        enabled: Settings.updateState !== 2
                         onClicked: {
                             switch (Settings.updateState) {
                             case 0: Settings.checkForUpdates(); break
@@ -163,25 +164,27 @@ C.SpringScrollView {
                             }
                         }
                     }
-                }
 
-                // 下载进度条（仅下载中显示，不提供取消）
-                Rectangle {
-                    visible: Settings.updateState === 2
-                    Layout.fillWidth: true
-                    Layout.leftMargin: T.Theme.marginLarge
-                    Layout.rightMargin: T.Theme.marginLarge
-                    Layout.bottomMargin: T.Theme.marginMedium
-                    Layout.preferredHeight: 4
-                    radius: 2
-                    color: T.Theme.fillTertiary
-
+                    // 下载中：按钮仅显示百分比进度
                     Rectangle {
-                        height: parent.height
-                        width: Math.max(0, Math.min(1, Settings.updateProgress)) * parent.width
-                        radius: 2
+                        visible: Settings.updateState === 2
+                        Layout.preferredWidth: 88
+                        Layout.preferredHeight: 28
+                        radius: height / 2
                         color: T.Theme.accent
-                        Behavior on width { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: {
+                                var p = Math.max(0, Math.min(1, Settings.updateProgress)) * 100
+                                return p >= 100 ? "" : p.toFixed(2) + "%"
+                            }
+                            color: T.Theme.textOnAccent
+                            font.family: T.Theme.fontPrimary
+                            font.pixelSize: T.Theme.fontSizeMedium
+                            font.weight: T.Theme.fontWeightMedium
+                            renderType: Text.QtRendering
+                        }
                     }
                 }
             }
@@ -308,15 +311,8 @@ C.SpringScrollView {
         case 0: return "当前版本 " + Settings.currentVersion
         case 1: return "检测到 v" + Settings.updateVersion + " 版本可用"
         case 2: {
-            var pct = Math.round(Math.max(0, Math.min(1, Settings.updateProgress)) * 100)
-            var text = pct + "%"
-            if (Settings.updateTotalSize > 0) {
-                text += " · " + formatSize(Settings.updateDownloaded)
-                        + " / " + formatSize(Settings.updateTotalSize)
-            }
-            if (Settings.updateSourceName !== "")
-                text += " · 来源：" + Settings.updateSourceName
-            return text
+            return "下载源：" + (Settings.updateSourceName !== ""
+                                 ? Settings.updateSourceName : "未知")
         }
         case 3: return "v" + Settings.updateVersion + " 已下载就绪"
         default: return "当前版本 " + Settings.currentVersion

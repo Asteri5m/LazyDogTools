@@ -247,13 +247,12 @@ ApplicationWindow {
 
             RowLayout {
                 anchors.left: parent.left
-                anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: 20
-                anchors.rightMargin: 20
-                spacing: 8
+                spacing: 6
 
                 Text {
+                    Layout.alignment: Qt.AlignVCenter
                     text: updateDialog.dialogTitle
                     color: T.Theme.textPrimary
                     font.family: T.Theme.fontPrimary
@@ -264,13 +263,13 @@ ApplicationWindow {
 
                 Text {
                     visible: updateDialog.version !== ""
+                    Layout.alignment: Qt.AlignVCenter
                     text: "v" + updateDialog.version
-                    color: T.Theme.accent
+                    color: T.Theme.textSecondary
                     font.family: T.Theme.fontPrimary
                     font.pixelSize: T.Theme.fontSizeMedium
                     font.weight: T.Theme.fontWeightMedium
                     renderType: Text.QtRendering
-                    Layout.alignment: Qt.AlignBaseline
                 }
             }
         }
@@ -307,46 +306,6 @@ ApplicationWindow {
                     }
                 }
 
-                // 下载进度（下载中显示，不提供取消）
-                ColumnLayout {
-                    visible: Settings.updateState === 2
-                    Layout.fillWidth: true
-                    spacing: 6
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: "正在下载 " + Math.round(Settings.updateProgress * 100) + "%"
-                              + (Settings.updateTotalSize > 0
-                                 ? " · " + updateDialog.formatSize(Settings.updateDownloaded)
-                                   + " / " + updateDialog.formatSize(Settings.updateTotalSize)
-                                 : "")
-                              + (Settings.updateSourceName !== ""
-                                 ? " · 来源：" + Settings.updateSourceName : "")
-                        color: T.Theme.textSecondary
-                        font.family: T.Theme.fontPrimary
-                        font.pixelSize: T.Theme.fontSizeSmall
-                        elide: Text.ElideRight
-                        renderType: Text.QtRendering
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 4
-                        radius: 2
-                        color: T.Theme.fillTertiary
-
-                        Rectangle {
-                            height: parent.height
-                            width: Math.max(0, Math.min(1, Settings.updateProgress)) * parent.width
-                            radius: 2
-                            color: T.Theme.accent
-                            Behavior on width {
-                                NumberAnimation { duration: 100; easing.type: Easing.OutQuad }
-                            }
-                        }
-                    }
-                }
-
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
@@ -355,16 +314,37 @@ ApplicationWindow {
 
                     C.AppButton {
                         visible: updateDialog.allowLater && !updateDialog.completeMode
-                        text: "稍后"
+                        text: Settings.updateState === 2 ? "后台下载" : "稍后"
                         onClicked: updateDialog.close()
                     }
 
+                    // 下载中：按钮仅显示百分比进度
+                    Rectangle {
+                        visible: Settings.updateState === 2
+                        Layout.preferredWidth: 88
+                        Layout.preferredHeight: 28
+                        radius: height / 2
+                        color: T.Theme.accent
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: {
+                                var p = Math.max(0, Math.min(1, Settings.updateProgress)) * 100
+                                return p >= 100 ? "" : p.toFixed(2) + "%"
+                            }
+                            color: T.Theme.textOnAccent
+                            font.family: T.Theme.fontPrimary
+                            font.pixelSize: T.Theme.fontSizeMedium
+                            font.weight: T.Theme.fontWeightMedium
+                            renderType: Text.QtRendering
+                        }
+                    }
+
                     C.AppButton {
+                        visible: Settings.updateState !== 2
+                        Layout.preferredWidth: 88
                         primary: true
-                        text: Settings.updateState === 2
-                              ? "下载中"
-                              : (updateDialog.actionText !== "" ? updateDialog.actionText : "确定")
-                        enabled: Settings.updateState !== 2
+                        text: updateDialog.actionText !== "" ? updateDialog.actionText : "确定"
                         onClicked: {
                             const action = updateDialog.actionText
                             const isComplete = updateDialog.completeMode

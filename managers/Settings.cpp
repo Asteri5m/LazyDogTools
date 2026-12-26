@@ -12,6 +12,8 @@
 #include "TrayManager.h"
 #include <QApplication>
 #include <QCoreApplication>
+#include <QGuiApplication>
+#include <QWindow>
 #include <QSqlQuery>
 #include <QSqlError>
 #include <QJsonDocument>
@@ -470,7 +472,8 @@ bool Settings::saveConfigToDB(const QString &key, const QString &value) const
         return false;
     }
 
-    qDebug() << "Insert Data, Key:" << key << ", value:" << value;
+    qDebug() << "Insert Data, Key:" << key << ", value:"
+             << (key == QStringLiteral("优选更新源") ? sourceDisplayName(value) : value);
 
     QSqlQuery query(mdb);
     query.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (:key, :value)");
@@ -602,6 +605,7 @@ void Settings::sendManifestRequest(bool isAuto)
         request.setTransferTimeout(6000);
 
         QNetworkReply *reply = mNetworkManager->get(request);
+        reply->setProperty("sourceUrl", url);
         mManifestReplies.append(reply);
         connect(reply, &QNetworkReply::finished, this, &Settings::onManifestReplyed);
     }
@@ -612,7 +616,7 @@ void Settings::onManifestReplyed()
     QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
     if (!reply)
         return;
-    const QString replyUrl = reply->url().toString();
+    const QString replyUrl = sourceDisplayName(reply->property("sourceUrl").toString());
     const bool ok = (reply->error() == QNetworkReply::NoError);
     const QString replyError = reply->errorString();
     const QByteArray data = ok ? reply->readAll() : QByteArray();
@@ -656,7 +660,7 @@ void Settings::onManifestReplyed()
     }
 
     if (parsed) {
-        qInfo() << "更新清单响应:" << replyUrl << "版本:" << version
+        qInfo() << "更新清单响应: 源" << replyUrl << "版本:" << version
                 << "镜像数:" << mirrors.size();
         // 任一源给出高于当前版本的清单就立即采用，避免等待慢源
         if (checkVersion(version)) {
@@ -676,7 +680,7 @@ void Settings::onManifestReplyed()
             mManifestFallbackSha256 = sha256;
         }
     } else {
-        qWarning() << "更新清单源不可用:" << replyUrl
+        qWarning() << "更新清单源不可用: 源" << replyUrl
                    << (ok ? QStringLiteral("内容格式无效") : replyError);
     }
 
@@ -777,7 +781,8 @@ void Settings::processUpdateInfo(bool isAuto, const QString &version, const QStr
                                  const QString &sha256)
 {
     qDebug() << "更新信息:" << "版本:" << version << "镜像数:" << mirrors.size()
-             << "大小:" << expectedSize << "SHA256:" << sha256;
+             << "大小:" << expectedSize
+             << "SHA256:" << (sha256.isEmpty() ? QStringLiteral("无") : sha256);
 
     if (version.isEmpty() || mirrors.isEmpty()) {
         qWarning() << "更新检查失败: 未找到有效的版本或更新包信息";
@@ -976,9 +981,10 @@ void Settings::startDownloadAttempt()
     mProgressTimer.restart();
     emit updateProgressChanged();
 
-    qInfo() << "开始下载更新包:" << url << "续传偏移:" << resumeOffset
+    qInfo() << "开始下载更新包: 源" << mUpdateSourceName
+            << "续传偏移:" << resumeOffset
             << "轮次:" << (mDownloadRound + 1)
-            << "镜像:" << (mDownloadMirrorIndex + 1) << "/" << mUpdateMirrors.size();
+            << "源序号:" << (mDownloadMirrorIndex + 1) << "/" << mUpdateMirrors.size();
 
     QNetworkRequest request{QUrl(url)};
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
@@ -1139,9 +1145,15 @@ bool Settings::verifyDownloadedFile(QString &error)
         }
         const QString actual = QString::fromLatin1(hash.result().toHex());
         if (actual.compare(mUpdateSha256, Qt::CaseInsensitive) != 0) {
+            qWarning() << "更新包 SHA-256 不匹配: 期望" << mUpdateSha256
+                       << "实际" << actual;
             error = QStringLiteral("更新包校验失败 (SHA-256 不匹配)");
             return false;
         }
+        qInfo() << "更新包校验通过: 大小" << info.size()
+                << "SHA-256" << actual;
+    } else {
+        qWarning() << "更新清单未提供 SHA-256，仅校验文件大小";
     }
     return true;
 }
@@ -1324,7 +1336,10 @@ void Settings::onDownloadFinished()
     } else {
         TrayManager::instance().showMessage("更新就绪",
             QString("新版本 v%1 已下载完成").arg(mUpdateVersion));
-        showUpdateDialog("更新就绪", "立即安装", true);
+        // 仅当程序处于前台时主动弹窗，否则只通过系统托盘提示
+        const QWindow *focus = QGuiApplication::focusWindow();
+        if (focus && focus->isVisible() && focus->isActive())
+            showUpdateDialog("更新就绪", "立即安装", true);
     }
 }
 
