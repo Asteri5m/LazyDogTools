@@ -5,6 +5,7 @@ import LazyDogTools.Theme 1.0 as T
 // 单行输入框：浅灰填充，聚焦时显示强调色边框
 TextField {
     id: control
+    ContextMenu.menu: TextContextMenu { editor: control }
 
     implicitHeight: 32
     implicitWidth: 220

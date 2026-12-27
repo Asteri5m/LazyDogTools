@@ -1036,6 +1036,7 @@ Item {
 
                         TextField {
                             id: searchField
+                            ContextMenu.menu: C.TextContextMenu { editor: searchField }
                             anchors.left: parent.left
                             anchors.right: closeSearchButton.left
                             anchors.rightMargin: 2

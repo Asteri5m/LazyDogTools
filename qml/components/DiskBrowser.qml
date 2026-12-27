@@ -220,6 +220,7 @@ Item {
 
                     TextField {
                         id: pathInput
+                        ContextMenu.menu: TextContextMenu { editor: pathInput }
                         anchors.left: parent.left
                         anchors.leftMargin: 10
                         anchors.right: submitPathButton.left

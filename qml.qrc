@@ -31,6 +31,7 @@
         <file>qml/components/WordCard.qml</file>
         <file>qml/components/FeedbackPanel.qml</file>
         <file>qml/components/AppToast.qml</file>
+        <file>qml/components/TextContextMenu.qml</file>
         <file>qml/pages/SettingsBasePage.qml</file>
         <file>qml/pages/SettingsAppPage.qml</file>
         <file>qml/pages/SettingsThemePage.qml</file>
