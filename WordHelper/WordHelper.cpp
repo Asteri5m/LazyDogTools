@@ -744,6 +744,7 @@ void WordHelper::onSelected(const QPoint &pos)
 
 void WordHelper::quickClose()
 {
+    mWatcher->cancelFetch();
     WordLlmClient::cancel(mQuickReply);
     if (mQuick.value(QStringLiteral("state")) == QStringLiteral("hidden"))
         return;

@@ -5,6 +5,7 @@
 
 #include "WordStore.h"
 #include <QDebug>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QRandomGenerator>
 #include <QSqlError>
@@ -43,6 +44,27 @@ WordEntry readEntry(const QSqlQuery &query)
     entry.reviews = query.value(8).toInt();
     entry.mastered = query.value(9).toInt() != 0;
     return entry;
+}
+
+// 只搜索讲解内容，不匹配字段名和词性
+bool containsText(const QJsonValue &value, const QString &search)
+{
+    if (value.isString())
+        return value.toString().contains(search, Qt::CaseInsensitive);
+    if (value.isArray()) {
+        const QJsonArray items = value.toArray();
+        for (const QJsonValue &item : items) {
+            if (containsText(item, search))
+                return true;
+        }
+    } else if (value.isObject()) {
+        const QJsonObject object = value.toObject();
+        for (auto it = object.begin(); it != object.end(); ++it) {
+            if (it.key() != QLatin1String("pos") && containsText(it.value(), search))
+                return true;
+        }
+    }
+    return false;
 }
 
 bool run(QSqlQuery &query, const char *action)
@@ -179,15 +201,17 @@ QList<WordEntry> WordStore::list(const QString &search, Filter filter) const
 
     QSqlQuery query(mdb);
     query.prepare(QStringLiteral("SELECT %1 FROM words WHERE %2 "
-                                 "AND (instr(lower(text), lower(?)) > 0 OR instr(data, ?) > 0) "
                                  "ORDER BY created_at DESC, id DESC")
                   .arg(QLatin1String(kColumns), where));
-    query.addBindValue(search.trimmed());
-    query.addBindValue(search.trimmed());
     if (!run(query, "列出单词"))
         return result;
-    while (query.next())
-        result.append(readEntry(query));
+    const QString keyword = search.trimmed();
+    while (query.next()) {
+        const WordEntry entry = readEntry(query);
+        if (keyword.isEmpty() || entry.text.contains(keyword, Qt::CaseInsensitive)
+                || containsText(entry.data, keyword))
+            result.append(entry);
+    }
     return result;
 }
 
@@ -286,10 +310,12 @@ bool WordStore::review(qint64 id, Grade grade, qint64 now)
     }
 
     QSqlQuery query(mdb);
-    query.prepare(QStringLiteral("UPDATE words SET stage = ?, due_at = ?, reviews = reviews + 1 "
-                                 "WHERE id = ?"));
+    query.prepare(QStringLiteral("UPDATE words SET stage = ?, due_at = ?, reviews = reviews + 1, "
+                                 "mastered = ? WHERE id = ?"));
     query.addBindValue(stage);
     query.addBindValue(due);
+    // 已掌握的内容没有答对时，重新加入复习
+    query.addBindValue(entry.mastered && grade == Know ? 1 : 0);
     query.addBindValue(id);
     return run(query, "保存复习结果");
 }

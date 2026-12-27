@@ -181,10 +181,12 @@ void SelectionWatcher::setEnabled(bool enabled)
         return;
     mDown = false;
     mPressOwn = true;   // 忽略启用瞬间已经按下的鼠标
-    if (enabled)
+    if (enabled) {
         mPollTimer.start();
-    else
+    } else {
         mPollTimer.stop();
+        cancelFetch();
+    }
 }
 
 void SelectionWatcher::poll()
@@ -260,6 +262,14 @@ void SelectionWatcher::fetchText()
     mCopyTimer.start();
 }
 
+void SelectionWatcher::cancelFetch()
+{
+    if (!mCopyTimer.isActive() || mCopySent)
+        return;
+    mCopyTimer.stop();
+    mFetching = false;
+}
+
 void SelectionWatcher::onCopyTick()
 {
     ++mCopyTicks;
@@ -271,14 +281,11 @@ void SelectionWatcher::onCopyTick()
         }
         if (modifierHeld())
             return;
-        // 先备份剪贴板，读取后恢复原内容
-        mBackup = new QMimeData;
-        if (const QMimeData *current = QGuiApplication::clipboard()->mimeData()) {
-            const QStringList formats = current->formats();
-            for (const QString &format : formats)
-                mBackup->setData(format, current->data(format));
-            if (current->hasImage())
-                mBackup->setImageData(current->imageData());
+        // 先备份剪贴板，读取后恢复原内容；无法备份时不使用复制，避免丢失用户的内容
+        if (!backupClipboard()) {
+            mCopyTimer.stop();
+            readByAutomation();
+            return;
         }
         mSequence = GetClipboardSequenceNumber();
         sendCopy();
@@ -301,6 +308,32 @@ void SelectionWatcher::onCopyTick()
         mBackup = nullptr;
         readByAutomation();
     }
+}
+
+bool SelectionWatcher::backupClipboard()
+{
+    QMimeData *backup = new QMimeData;
+    bool hasContent = false;
+    if (const QMimeData *current = QGuiApplication::clipboard()->mimeData()) {
+        const QStringList formats = current->formats();
+        for (const QString &format : formats) {
+            const QByteArray data = current->data(format);
+            hasContent = hasContent || !data.isEmpty();
+            backup->setData(format, data);
+        }
+        if (current->hasImage()) {
+            const QVariant image = current->imageData();
+            hasContent = hasContent || image.isValid();
+            backup->setImageData(image);
+        }
+    }
+    // 剪贴板不为空却读不到内容：被其他程序占用，或是无法识别的格式
+    if (!hasContent && CountClipboardFormats() > 0) {
+        delete backup;
+        return false;
+    }
+    mBackup = backup;
+    return true;
 }
 
 void SelectionWatcher::restoreClipboard()
