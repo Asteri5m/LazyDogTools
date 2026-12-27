@@ -702,8 +702,14 @@ void WordHelper::submitReview(qint64 id, const QString &grade)
 {
     const WordStore::Grade value = grade == QLatin1String("know") ? WordStore::Know
             : grade == QLatin1String("fuzzy") ? WordStore::Fuzzy : WordStore::Forget;
-    if (mStore.review(id, value, now()))
-        emit wordsChanged();
+    if (!mStore.review(id, value, now()))
+        return;
+    // 学习页正显示同一条内容时，同步其掌握状态
+    if (mCard.value(QStringLiteral("id")).toLongLong() == id) {
+        mCard = entryToMap(mStore.get(id));
+        emit lookupChanged();
+    }
+    emit wordsChanged();
 }
 
 void WordHelper::studyFromPopup(qint64 id)
