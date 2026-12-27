@@ -828,6 +828,7 @@ Item {
 
                     TextField {
                         id: nameField
+                        ContextMenu.menu: C.TextContextMenu { editor: nameField }
                         Layout.fillWidth: true
                         implicitHeight: 36
                         leftPadding: 12

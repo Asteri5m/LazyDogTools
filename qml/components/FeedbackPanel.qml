@@ -804,6 +804,7 @@ Item {
 
                     TextField {
                         id: titleField
+                        ContextMenu.menu: TextContextMenu { editor: titleField }
                         Layout.fillWidth: true
                         implicitHeight: 34
                         leftPadding: 12
@@ -877,6 +878,7 @@ Item {
 
                         TextArea {
                             id: composeContentArea
+                            ContextMenu.menu: TextContextMenu { editor: composeContentArea }
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.top: parent.top
@@ -996,6 +998,7 @@ Item {
 
                     TextField {
                         id: contactField
+                        ContextMenu.menu: TextContextMenu { editor: contactField }
                         Layout.fillWidth: true
                         implicitHeight: 34
                         leftPadding: 12
@@ -1489,6 +1492,7 @@ Item {
 
                                 TextArea {
                                     id: appendArea
+                                    ContextMenu.menu: TextContextMenu { editor: appendArea }
                                     anchors.left: parent.left
                                     anchors.right: parent.right
                                     anchors.top: parent.top

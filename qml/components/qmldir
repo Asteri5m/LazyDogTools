@@ -21,3 +21,4 @@ AppTextField 1.0 AppTextField.qml
 WordCard 1.0 WordCard.qml
 FeedbackPanel 1.0 FeedbackPanel.qml
 AppToast 1.0 AppToast.qml
+TextContextMenu 1.0 TextContextMenu.qml

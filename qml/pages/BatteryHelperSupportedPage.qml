@@ -722,6 +722,7 @@ Item {
 
                     TextField {
                         id: searchField
+                        ContextMenu.menu: C.TextContextMenu { editor: searchField }
                         anchors.left: parent.left
                         anchors.leftMargin: 28
                         anchors.right: parent.right
