@@ -61,6 +61,10 @@ public slots:
     void start();
     void stop();
 
+signals:
+    // 自动切换到目标音频设备成功
+    void deviceSwitched();
+
 private slots:
     void server();
 

@@ -18,9 +18,12 @@
 class AudioHelper : public ToolModel
 {
     Q_OBJECT
+    Q_PROPERTY(int autoSwitchCount READ autoSwitchCount NOTIFY autoSwitchCountChanged)
 public:
     AudioHelper(QObject *parent=nullptr);
     ~AudioHelper();
+
+    int autoSwitchCount() const { return mAutoSwitchCount; }
 
     RelatedList *mRelatedList;
     IgnoreMap *mIgnoreMap;
@@ -60,6 +63,9 @@ public slots:
     // 检查是否已存在相同路径
     Q_INVOKABLE bool isDuplicate(const QString &taskPath);
 
+    // 后台预加载任务列表图标，完成后发出 taskListPrepared
+    Q_INVOKABLE void prepareTaskListAsync(int iconPx);
+
     // 设备列表（QML 侧获取可选设备）
     Q_INVOKABLE QStringList deviceNames();
     Q_INVOKABLE QString deviceIdByName(const QString &name);
@@ -79,10 +85,17 @@ public slots:
 signals:
     // 关联列表变化（QML 刷新列表）
     void relatedListChanged();
+    // 任务列表图标等详细数据预加载完成（QML 从骨架屏切换到正式列表）
+    void taskListPrepared();
     // 配置变化
     void configChanged(const QString &key, const QString &value);
     // 检测到设备离线，请求用户选择替换设备（QML 弹窗）
     void offlineDeviceDetected(int index, const QString &offlineName, const QString &offlineId);
+    // 自动切换计数变化
+    void autoSwitchCountChanged();
+
+private slots:
+    void onDeviceSwitched();
 
 private:
     AudioHelperServer *mServer;
@@ -91,6 +104,7 @@ private:
     QMap<QString, AudioHelperServer::Mode> *mModeMap;
     QMap<QString, AudioHelperServer::Scene> *mSceneMap;
     bool mActive = false;
+    int mAutoSwitchCount = 0;
 
     void nextMode();
     void nextScene();

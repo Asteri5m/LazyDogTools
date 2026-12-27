@@ -51,8 +51,11 @@ Window {
 
     // 重新显示时恢复圆角（窗口隐藏后 DWM 圆角可能丢失）
     onVisibleChanged: {
-        if (visible && !framelessMaximized)
-            AcrylicBackend.setRoundedCorners(root, true)
+        if (visible) {
+            if (!framelessMaximized)
+                AcrylicBackend.setRoundedCorners(root, true)
+            homePage.ensureTaskListLoaded()
+        }
     }
 
     // 系统贴靠等外部操作已退出自定义最大化时，同步按钮/状态
@@ -115,7 +118,9 @@ Window {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                P.AudioHelperHomePage {}
+                P.AudioHelperHomePage {
+                    id: homePage
+                }
                 P.AudioHelperPrefsPage {}
             }
         }

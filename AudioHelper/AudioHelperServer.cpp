@@ -180,6 +180,7 @@ void AudioHelperServer::server()
 
     if (mAudioManager->setAudioOutDevice(target->audioDeviceInfo.id))
     {
+        emit deviceSwitched();
         if (mNotify)
         {
             QFileIconProvider iconProvider;

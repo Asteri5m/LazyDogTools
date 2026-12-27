@@ -89,6 +89,8 @@
         <file alias="add-line.svg">images/ico/add-line.svg</file>
         <file alias="github-line.svg">images/ico/github-line.svg</file>
         <file alias="edit-line.svg">images/ico/edit-line.svg</file>
+        <file alias="unpin-line.svg">images/ico/unpin-line.svg</file>
+        <file alias="exchange-line.svg">images/ico/exchange-line.svg</file>
     </qresource>
     <qresource prefix="/shields"/>
 </RCC>

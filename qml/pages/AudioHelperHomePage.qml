@@ -14,7 +14,20 @@ Item {
     property int selectedIndex: -1
     // 每次刷新递增，用于驱动非列表区域（如按钮文案）的绑定更新
     property int listRevision: 0
+    // 每次自动切换折算节省的手动操作时间（秒）
+    readonly property int savedSecondsPerSwitch: 3
+    readonly property bool selectedTagged: {
+        root.listRevision
+        if (root.selectedIndex < 0)
+            return false
+        var tag = AudioHelper.relatedTag(root.selectedIndex)
+        return tag === "游戏" || tag === "影音"
+    }
     readonly property real pixelSnapDpr: Screen.devicePixelRatio
+    // 首次打开先显示骨架屏，后台预加载任务图标后再切换为正式列表
+    property bool loadingTasks: true
+    property bool tasksLoaded: false
+    property bool loadPending: false
 
     // 待添加的临时数据
     property string pendingTaskName: ""
@@ -42,6 +55,26 @@ Item {
     // 列表数据模型（原地增量更新，避免刷新时列表跳回顶部）
     ListModel {
         id: taskModel
+    }
+
+    function formatSavedTime(seconds) {
+        if (seconds < 60)
+            return seconds + "秒"
+        var minutes = Math.floor(seconds / 60)
+        if (minutes < 60) {
+            var remSeconds = seconds % 60
+            return remSeconds > 0 ? minutes + "分" + remSeconds + "秒"
+                                  : minutes + "分钟"
+        }
+        var hours = Math.floor(minutes / 60)
+        var remMinutes = minutes % 60
+        if (hours < 24)
+            return remMinutes > 0 ? hours + "小时" + remMinutes + "分钟"
+                                  : hours + "小时"
+        var days = Math.floor(hours / 24)
+        var remHours = hours % 24
+        return remHours > 0 ? days + "天" + remHours + "小时"
+                            : days + "天"
     }
 
     // 把滚动列表内容的顶边对齐到物理像素网格：高 DPI（如 125%）下滚动时，
@@ -82,12 +115,40 @@ Item {
             selectedIndex = -1
     }
 
-    Component.onCompleted: refreshTaskList()
+    function ensureTaskListLoaded() {
+        if (root.tasksLoaded || root.loadPending)
+            return
+        root.loadPending = true
+        root.loadingTasks = true
+        loadDelayTimer.restart()
+    }
+
+    Timer {
+        id: loadDelayTimer
+        interval: 50
+        repeat: false
+        onTriggered: {
+            // 先让骨架屏完成首帧渲染，再在后台预加载任务图标
+            AudioHelper.prepareTaskListAsync(Math.max(20, Math.round(20 * root.pixelSnapDpr)))
+        }
+    }
+
+    Component.onCompleted: {
+        if (root.Window.window && root.Window.window.visible)
+            root.ensureTaskListLoaded()
+    }
 
     Connections {
         target: AudioHelper
         function onRelatedListChanged() {
+            if (root.tasksLoaded)
+                root.refreshTaskList()
+        }
+        function onTaskListPrepared() {
+            root.loadPending = false
             root.refreshTaskList()
+            root.loadingTasks = false
+            root.tasksLoaded = true
         }
         function onConfigChanged(key, value) {
             if (key === "过滤系统项" || key === "过滤重复项")
@@ -252,13 +313,206 @@ Item {
         anchors.margins: T.Theme.marginMedium
         spacing: T.Theme.marginMedium
 
+        // 顶部标题 + 操作按钮
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+
+            RowLayout {
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 10
+
+                Text {
+                    Layout.alignment: Qt.AlignVCenter
+                    text: root.loadingTasks
+                          ? "数据加载中"
+                          : (taskModel.count === 0 ? "暂无任务" : taskModel.count + "条任务")
+                    color: T.Theme.textPrimary
+                    font.family: T.Theme.fontPrimary
+                    font.pixelSize: T.Theme.fontSizeLarge
+                    font.weight: T.Theme.fontWeightSemibold
+                    renderType: Text.QtRendering
+                }
+
+                Text {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: !root.loadingTasks && AudioHelper.autoSwitchCount > 0
+                    text: "已自动切换" + AudioHelper.autoSwitchCount + "次，节约"
+                          + root.formatSavedTime(AudioHelper.autoSwitchCount
+                                                 * root.savedSecondsPerSwitch)
+                    color: T.Theme.textSecondary
+                    font.family: T.Theme.fontPrimary
+                    font.pixelSize: T.Theme.fontSizeSmall
+                    elide: Text.ElideRight
+                    renderType: Text.QtRendering
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+
+            C.IconButton {
+                iconSource: "qrc:/ico/add-line.svg"
+                iconSize: 17
+                tooltipText: "添加任务"
+                hoverScale: 1.08
+                pressScale: 0.96
+                enabled: !root.loadingTasks
+                Layout.preferredWidth: 30
+                Layout.preferredHeight: 30
+                onClicked: openAddDialog()
+            }
+            C.IconButton {
+                iconSource: "qrc:/ico/delete-bin-line.svg"
+                iconSize: 17
+                hoverIconColor: T.Theme.danger
+                tooltipText: "删除任务"
+                hoverScale: 1.08
+                pressScale: 0.96
+                enabled: !root.loadingTasks && root.selectedIndex >= 0
+                Layout.preferredWidth: 30
+                Layout.preferredHeight: 30
+                onClicked: deleteSelected()
+            }
+            C.IconButton {
+                iconSource: "qrc:/ico/exchange-line.svg"
+                iconSize: 17
+                tooltipText: "修改设备"
+                hoverScale: 1.08
+                pressScale: 0.96
+                enabled: !root.loadingTasks && root.selectedIndex >= 0
+                Layout.preferredWidth: 30
+                Layout.preferredHeight: 30
+                onClicked: changeSelected()
+            }
+            C.IconButton {
+                visible: !root.selectedTagged
+                iconSource: "qrc:/ico/pushpin-line.svg"
+                iconSize: 17
+                tooltipText: "标记场景"
+                hoverScale: 1.08
+                pressScale: 0.96
+                enabled: !root.loadingTasks && root.selectedIndex >= 0
+                Layout.preferredWidth: 30
+                Layout.preferredHeight: 30
+                onClicked: tagSelected()
+            }
+            C.IconButton {
+                visible: root.selectedTagged
+                iconSource: "qrc:/ico/unpin-line.svg"
+                iconSize: 17
+                tooltipText: "取消标记"
+                hoverScale: 1.08
+                pressScale: 0.96
+                enabled: !root.loadingTasks && root.selectedIndex >= 0
+                Layout.preferredWidth: 30
+                Layout.preferredHeight: 30
+                onClicked: tagSelected()
+            }
+        }
+
         // 任务列表卡片
         C.GroupBox {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
+            // 骨架屏：首帧先展示，任务数据和图标在后台加载完成后再替换
+            Item {
+                visible: root.loadingTasks
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.margins: T.Theme.paddingSmall
+                clip: true
+
+                Column {
+                    id: skeletonColumn
+                    anchors.fill: parent
+                    spacing: 6
+
+                    Repeater {
+                        model: 8
+
+                        // 与真实任务项保持相同尺寸、内边距和间距
+                        delegate: Rectangle {
+                            width: skeletonColumn.width
+                            height: 52
+                            radius: T.Theme.radiusLarge - T.Theme.paddingSmall
+                            color: "transparent"
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                spacing: 10
+
+                                Rectangle {
+                                    Layout.preferredWidth: 24
+                                    Layout.preferredHeight: 24
+                                    Layout.alignment: Qt.AlignVCenter
+                                    radius: T.Theme.radiusSmall
+                                    color: T.Theme.fillSecondary
+                                }
+
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignVCenter
+                                    spacing: 1
+
+                                    Rectangle {
+                                        Layout.alignment: Qt.AlignLeft
+                                        Layout.preferredWidth: Math.max(60, Math.min(skeletonColumn.width - 220, 220))
+                                        Layout.preferredHeight: 14
+                                        radius: 5
+                                        color: T.Theme.fillSecondary
+                                    }
+                                    Rectangle {
+                                        Layout.alignment: Qt.AlignLeft
+                                        Layout.preferredWidth: Math.max(48, Math.min(skeletonColumn.width - 280, 150))
+                                        Layout.preferredHeight: 11
+                                        radius: 5
+                                        color: T.Theme.fillSecondary
+                                    }
+                                }
+
+                                // 右侧胶囊标签占位：与真实来源标签位置保持一致
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    Layout.rightMargin: 4
+                                    Layout.preferredWidth: 48
+                                    Layout.preferredHeight: 22
+                                    radius: 11
+                                    color: T.Theme.fillSecondary
+                                }
+                            }
+                        }
+                    }
+                }
+
+                SequentialAnimation {
+                    running: root.loadingTasks && root.Window.window
+                             && root.Window.window.visible
+                    loops: Animation.Infinite
+                    NumberAnimation {
+                        target: skeletonColumn
+                        property: "opacity"
+                        from: 1.0
+                        to: 0.45
+                        duration: 650
+                        easing.type: Easing.InOutQuad
+                    }
+                    NumberAnimation {
+                        target: skeletonColumn
+                        property: "opacity"
+                        from: 0.45
+                        to: 1.0
+                        duration: 650
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+            }
+
             ListView {
                 id: taskList
+                visible: !root.loadingTasks
+                enabled: !root.loadingTasks
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.margins: T.Theme.paddingSmall
@@ -272,7 +526,7 @@ Item {
                 Text {
                     visible: taskList.count === 0
                     anchors.centerIn: parent
-                    text: "暂无关联任务\n点击下方「添加」创建第一条关联规则"
+                    text: "暂无关联任务\n点击右上角「添加」创建第一条关联规则"
                     horizontalAlignment: Text.AlignHCenter
                     color: T.Theme.textTertiary
                     font.pixelSize: T.Theme.fontSizeMedium
@@ -380,37 +634,6 @@ Item {
                         onClicked: root.selectedIndex = index
                     }
                 }
-            }
-        }
-
-        // 底部操作栏
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: T.Theme.paddingMedium
-
-            C.AppButton {
-                primary: true
-                text: "添加"
-                onClicked: openAddDialog()
-            }
-            C.AppButton {
-                text: "删除"
-                enabled: root.selectedIndex >= 0
-                onClicked: deleteSelected()
-            }
-            C.AppButton {
-                text: "修改设备"
-                enabled: root.selectedIndex >= 0
-                onClicked: changeSelected()
-            }
-            Item { Layout.fillWidth: true }
-            C.AppButton {
-                text: {
-                    root.listRevision
-                    return tagButtonText()
-                }
-                enabled: root.selectedIndex >= 0
-                onClicked: tagSelected()
             }
         }
     }

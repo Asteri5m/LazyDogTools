@@ -8,10 +8,41 @@
 #include <QMetaEnum>
 #include <QDir>
 #include <QFileInfo>
+#include <QPointer>
+#include <QSet>
+#include <QThreadPool>
+#include <functional>
 #include "AudioHelper.h"
 #include "AudioDatabase.h"
+#include "IconProvider.h"
 #include "managers/TrayManager.h"
 #include "AudioManager.h"
+
+namespace {
+
+class TaskIconPreloadRunnable : public QRunnable
+{
+public:
+    TaskIconPreloadRunnable(const QStringList &paths, const QSize &target,
+                            std::function<void()> finished)
+        : m_paths(paths), m_target(target), m_finished(std::move(finished))
+    {
+    }
+
+    void run() override
+    {
+        IconCache::preload(m_paths, m_target);
+        if (m_finished)
+            m_finished();
+    }
+
+private:
+    QStringList m_paths;
+    QSize m_target;
+    std::function<void()> m_finished;
+};
+
+} // namespace
 
 AudioHelper::AudioHelper(QObject *parent)
     : ToolModel{ parent }
@@ -54,6 +85,17 @@ AudioHelper::AudioHelper(QObject *parent)
     mServer->setNotify(mConfig->value("切换时通知") == "true");
     mServer->setMode(mModeMap->value(mConfig->value("任务模式")));
     mServer->setScene(mSceneMap->value(mConfig->value("场景识别")));
+
+    mAutoSwitchCount = mDatabase->queryConfig("自动切换次数", "0").toInt();
+    connect(mServer, &AudioHelperServer::deviceSwitched,
+            this, &AudioHelper::onDeviceSwitched, Qt::QueuedConnection);
+}
+
+void AudioHelper::onDeviceSwitched()
+{
+    ++mAutoSwitchCount;
+    mDatabase->saveConfig("自动切换次数", QString::number(mAutoSwitchCount));
+    emit autoSwitchCountChanged();
 }
 
 AudioHelper::~AudioHelper()
@@ -186,6 +228,32 @@ bool AudioHelper::isDuplicate(const QString &taskPath)
     RelatedList queryList;
     mDatabase->queryItems("taskPath", taskPath, &queryList);
     return !queryList.isEmpty();
+}
+
+void AudioHelper::prepareTaskListAsync(int iconPx)
+{
+    QStringList paths;
+    QSet<QString> seen;
+    for (const RelatedItem &item : *mRelatedList) {
+        const QString &path = item.taskInfo.path;
+        if (path.isEmpty() || seen.contains(path))
+            continue;
+        seen.insert(path);
+        paths.append(path);
+    }
+
+    const int px = qMax(1, iconPx);
+    const QSize target(px, px);
+    QPointer<AudioHelper> self(this);
+    auto *runnable = new TaskIconPreloadRunnable(paths, target, [self]() {
+        if (!self)
+            return;
+        QMetaObject::invokeMethod(self.data(), [self]() {
+            if (self)
+                emit self->taskListPrepared();
+        }, Qt::QueuedConnection);
+    });
+    QThreadPool::globalInstance()->start(runnable);
 }
 
 QString AudioHelper::addRelated(const QString &taskName, const QString &taskPath,
