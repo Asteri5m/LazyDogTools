@@ -108,7 +108,13 @@ Rectangle {
                 width: listView.width
                 height: 60
                 radius: T.Theme.radiusLarge
-                color: rowArea.containsMouse ? T.Theme.controlHover : T.Theme.bgCard
+                // 悬停用淡染加描边：固定的灰色会与半透明材质透出的背景混在一起；
+                // 深色模式下主色可能也很暗，改用文字色
+                readonly property color hoverTint: T.Theme.isDark ? T.Theme.textPrimary : T.Theme.accent
+                color: rowArea.containsMouse ? Qt.tint(T.Theme.bgCard, Qt.alpha(hoverTint, 0.10))
+                                             : T.Theme.bgCard
+                border.width: 1
+                border.color: rowArea.containsMouse ? Qt.alpha(hoverTint, 0.45) : T.Theme.bgCard
 
                 MouseArea {
                     id: rowArea
