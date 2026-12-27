@@ -474,7 +474,7 @@ Item {
                     id: sectionScroll
                     anchors.fill: parent
                     anchors.leftMargin: T.Theme.marginMedium
-                    anchors.rightMargin: T.Theme.marginMedium
+                    anchors.rightMargin: 0
                     anchors.topMargin: 8
                     anchors.bottomMargin: T.Theme.marginMedium
                     visible: root.detailKind !== "feedback"
@@ -486,7 +486,7 @@ Item {
                     // 内容高度由 Column 精确求和，滚动时滚动条长度稳定不跳动
                     Column {
                         id: sectionColumn
-                        width: sectionScroll.availableWidth
+                        width: sectionScroll.availableWidth - T.Theme.marginMedium
                         spacing: 8
 
                         Repeater {

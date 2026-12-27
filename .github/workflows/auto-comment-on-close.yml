@@ -17,9 +17,7 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const body = `「自动回复」
-
-            感谢反馈，此 Issue 已关闭。
+            const body = `「自动回复」感谢反馈，此 Issue 已关闭。
 
             如果问题仍然存在或有新的补充，欢迎重新开启此 Issue。
             如果遇到其他问题，请新建一个 Issue 并附上相关日志或截图。
