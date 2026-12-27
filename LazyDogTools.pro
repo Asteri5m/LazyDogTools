@@ -100,6 +100,9 @@ QML_IMPORT_PATH =
 
 QMAKE_PROJECT_DEPTH = 0
 
+# 关闭 nmake 批量推导规则：源码路径含空格时该规则无法匹配，会报 LNK1181 找不到 main.obj
+win32-msvc*: CONFIG += no_batch
+
 DEFINES += QT_MESSAGELOGCONTEXT
 
 # 版本信息
