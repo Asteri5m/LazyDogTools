@@ -615,7 +615,11 @@ void BatteryHelper::onDiagnosticFinished(const QString &deviceId, const QString 
         emit diagnosticExported(false, QString(), QStringLiteral("无法访问粘贴板"));
         return;
     }
-    clipboard->setText(content);
+    // 复制时包装为 Markdown 代码块，避免诊断数据中以 # 开头的行被 GitHub 渲染为标题
+    const QString codeBlock = QStringLiteral("```text\n") + content
+            + (content.endsWith(QLatin1Char('\n')) ? QString() : QStringLiteral("\n"))
+            + QStringLiteral("```");
+    clipboard->setText(codeBlock);
     emit diagnosticExported(true, QString(),
                             QStringLiteral("数据已复制至粘贴板，可到关于页面中反馈问题"));
 }
