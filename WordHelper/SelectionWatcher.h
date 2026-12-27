@@ -28,6 +28,8 @@ public:
     void setEnabled(bool enabled);
     // 读取当前选中的文字，完成后发出 textReady；读取失败时内容为空
     void fetchText();
+    // 放弃尚未发出复制按键的读取；已发出时仍会等复制完成并恢复剪贴板
+    void cancelFetch();
 
 signals:
     // 可能选中了文字，pos 为松开鼠标的位置
@@ -62,6 +64,8 @@ private:
     // own 表示鼠标位于本程序窗口上，textCursor 表示当前为文本光标
     void sample(bool down, const QPoint &pos, bool own, bool textCursor);
     void onCopyTick();
+    // 备份剪贴板；原有内容无法备份时返回 false
+    bool backupClipboard();
     void restoreClipboard();
     void readByAutomation();
     void finish(const QString &text);

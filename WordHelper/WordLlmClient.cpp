@@ -173,7 +173,8 @@ QNetworkReply *WordLlmClient::fetchModels(const Endpoint &endpoint, ModelsCallba
                 .value(QLatin1String("data")).toArray();
         for (const QJsonValue &item : items) {
             const QString id = item.toObject().value(QLatin1String("id")).toString();
-            if (!id.isEmpty())
+            // 下拉框会把带标签的文字当作富文本，正常的模型名不含尖括号
+            if (!id.isEmpty() && !id.contains(QLatin1Char('<')))
                 models.append(id);
         }
         models.sort(Qt::CaseInsensitive);
