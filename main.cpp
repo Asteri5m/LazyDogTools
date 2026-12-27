@@ -13,6 +13,7 @@
 #include "AudioHelper/TaskMonitor.h"
 #include "AudioHelper/IconProvider.h"
 #include "BatteryHelper/BatteryHelper.h"
+#include "WordHelper/WordHelper.h"
 #include "utils/Constants.h"
 #include <QProcess>
 #include <QQmlApplicationEngine>
@@ -201,6 +202,18 @@ int main(int argc, char *argv[])
         else
         {
             qWarning() << "BatteryHelper 创建失败，无法注册 QML 单例";
+        }
+
+        // WordHelper：单词助手作为 QML 单例强制创建并注册
+        const QString wordToolId = "单词助手";
+        WordHelper *wordHelper = qobject_cast<WordHelper*>(ToolManager::instance().ensureCreated(wordToolId));
+        if (wordHelper)
+        {
+            qmlRegisterSingletonInstance("LazyDogTools", 1, 0, "WordHelper", wordHelper);
+        }
+        else
+        {
+            qWarning() << "WordHelper 创建失败，无法注册 QML 单例";
         }
 
         // FeedbackManager：用户反馈的签名请求与本地记录

@@ -8,3 +8,6 @@ AudioHelperPrefsPage 1.0 AudioHelperPrefsPage.qml
 BatteryHelperDevicePage 1.0 BatteryHelperDevicePage.qml
 BatteryHelperSupportedPage 1.0 BatteryHelperSupportedPage.qml
 BatteryHelperPrefsPage 1.0 BatteryHelperPrefsPage.qml
+WordHelperStudyPage 1.0 WordHelperStudyPage.qml
+WordHelperBookPage 1.0 WordHelperBookPage.qml
+WordHelperPrefsPage 1.0 WordHelperPrefsPage.qml

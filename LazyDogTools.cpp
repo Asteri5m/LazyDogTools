@@ -16,6 +16,7 @@
 #include "managers/ToolManager.h"
 #include "AudioHelper/AudioHelper.h"
 #include "BatteryHelper/BatteryHelper.h"
+#include "WordHelper/WordHelper.h"
 
 LazyDogTools::LazyDogTools(QObject *parent)
     :QObject{ parent }
@@ -99,16 +100,16 @@ void LazyDogTools::initTools()
                                                 true },
                                                 [this]() { return new BatteryHelper(this); });
 
-#ifdef QT_DEBUG
-    for (int i = 2; i < 50; i++) {
-        QString name = QString("音频助手%1").arg(i);
-        ToolManager::instance().registerTool<AudioHelper>(name,
-                                                          {name, ":/ico/audiohelper.svg", "一款根据场景自动切换音频设备的小助手",
-                                                           hotkeys,
-                                                           true },
-                                                          [this]() { return new AudioHelper(this); });
-    }
-#endif
+    // 单词助手
+    const QList<ToolHotkey> wordHotkeys = {
+        {"打开窗口", "打开单词助手并输入要查询的内容"},
+        {"立即复习", "从单词本中取一条内容弹出复习"}
+    };
+    ToolManager::instance().registerTool<WordHelper>("单词助手",
+                                                {"单词助手", ":/ico/wordhelper.svg", "一款由大模型讲解、不定时弹窗复习的背单词小助手",
+                                                wordHotkeys,
+                                                true },
+                                                [this]() { return new WordHelper(this); });
 }
 
 void LazyDogTools::initTray()
