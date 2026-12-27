@@ -230,7 +230,8 @@ Settings::Settings(QObject *parent)
     // 检测是否有上次未安装的更新（重启后自动提示安装）
     checkPendingUpdate();
 
-    // 注册开机自启
+    // 注册开机自启（调试版跳过：提权重启的进程没有 Qt Creator 提供的 Qt 路径，会弹出缺少 DLL 的错误）
+#ifndef QT_DEBUG
     if ((*mConfig)["开机自启动"] == "true")
     {
         if (!UAC::setApplicationStartup(true))
@@ -239,6 +240,7 @@ Settings::Settings(QObject *parent)
             (*mConfig)["开机自启动"] = "false";
         }
     }
+#endif
 
     // 加载tool的配置：启用状态、热键等等
     ToolManager& toolManager = ToolManager::instance();

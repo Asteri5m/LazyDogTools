@@ -136,7 +136,8 @@ int main(int argc, char *argv[])
 
         { // 限制作用域
             Settings s;
-            // 检查是否需要管理员权限启动
+            // 检查是否需要管理员权限启动（调试版跳过：提权后的新进程没有 Qt Creator 提供的 Qt 路径，会因缺少 DLL 无法启动）
+#ifndef QT_DEBUG
             if (s.loadConfig("管理员模式启动") == "true" && !UAC::isRunAsAdmin())
             {
                 if (UAC::runAsAdmin())
@@ -146,6 +147,7 @@ int main(int argc, char *argv[])
                 else
                     qWarning() << "管理员权限启动失败，将以普通权限继续运行";
             }
+#endif
             s.deleteLater();
         }
 
