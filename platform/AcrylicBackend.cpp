@@ -68,6 +68,41 @@ QRect AcrylicBackend::windowAvailableGeometry(QWindow *window) const
     return screen ? screen->availableGeometry() : QRect();
 }
 
+void AcrylicBackend::trimMemory() const
+{
+    // 释放所有堆的缓存
+    HEAP_OPTIMIZE_RESOURCES_INFORMATION info{HEAP_OPTIMIZE_RESOURCES_CURRENT_VERSION, 0};
+    HeapSetInformation(nullptr, HeapOptimizeResources, &info, sizeof(info));
+    // 只压缩进程默认堆；其他堆归系统和驱动所有，可能正被其他线程使用或销毁
+    HeapCompact(GetProcessHeap(), 0);
+}
+
+QRect AcrylicBackend::availableGeometryAt(const QRect &geometry) const
+{
+    QScreen *screen = geometry.isValid() ? QGuiApplication::screenAt(geometry.center()) : nullptr;
+    if (!screen)
+        screen = QGuiApplication::primaryScreen();
+    return screen ? screen->availableGeometry() : QRect();
+}
+
+bool AcrylicBackend::isOnScreen(const QRect &geometry) const
+{
+    return geometry.isValid()
+            && QGuiApplication::screenAt(QPoint(geometry.center().x(), geometry.top() + 16));
+}
+
+QRect AcrylicBackend::normalGeometry(QWindow *window) const
+{
+    if (!window)
+        return QRect();
+    if (window->property("_acrylicCustomMaximized").toBool()) {
+        const QRect normal = window->property("_acrylicNormalGeometry").toRect();
+        if (normal.isValid())
+            return normal;
+    }
+    return window->geometry();
+}
+
 static inline HWND acrylicHwnd(QWindow *window)
 {
     return (window && window->handle()) ? reinterpret_cast<HWND>(window->winId()) : nullptr;
@@ -182,6 +217,9 @@ void AcrylicBackend::syncContentSize(QWindow *window, const QSize &targetSize)
 {
     if (!window || !targetSize.isValid())
         return;
+    // 延迟同步期间窗口可能已最大化，不能再改回常规尺寸
+    if (window->property("_acrylicCustomMaximized").toBool())
+        return;
 
     const QVariant targetPosVar = window->property("_acrylicTargetPos");
     const QPoint targetPos = targetPosVar.isValid() ? targetPosVar.toPoint() : window->position();
@@ -229,6 +267,10 @@ void AcrylicBackend::attach(QWindow *window)
 {
     if (!window)
         return;
+
+    // 清理已销毁窗口留下的空指针
+    mWindows.removeIf([](const QPointer<QWindow> &w) { return w.isNull(); });
+    m_framelessResizeWindows.removeIf([](const QPointer<QWindow> &w) { return w.isNull(); });
 
     bool exists = false;
     for (const auto &w : mWindows) {

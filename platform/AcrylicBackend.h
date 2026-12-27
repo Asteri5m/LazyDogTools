@@ -65,6 +65,18 @@ public:
     // 获取窗口所在屏幕的可用工作区（全局逻辑坐标）
     Q_INVOKABLE QRect windowAvailableGeometry(QWindow *window) const;
 
+    // 获取指定位置所在屏幕的可用工作区，不在任何屏幕上时返回主屏
+    Q_INVOKABLE QRect availableGeometryAt(const QRect &geometry) const;
+
+    // 窗口标题栏是否位于某个屏幕内（恢复窗口位置前检查）
+    Q_INVOKABLE bool isOnScreen(const QRect &geometry) const;
+
+    // 窗口的常规几何（自定义最大化时返回还原后的几何）
+    Q_INVOKABLE QRect normalGeometry(QWindow *window) const;
+
+    // 将已释放但仍被堆占用的内存归还系统（窗口全部关闭后调用）
+    Q_INVOKABLE void trimMemory() const;
+
     // 启用状态
     bool enabled() const { return mEnabled; }
     void setEnabled(bool enabled);

@@ -33,8 +33,9 @@ Window {
     property real backgroundAlpha: 0.7
     property string floatFont: "默认"
     property int floatFontSize: 13
-    // 定位锚点窗口（电量助手主窗口），悬浮窗跟随其所在屏幕定位
-    property var anchorWindow: null
+    // 电量助手主窗口的管理对象，悬浮窗跟随主窗口所在屏幕定位
+    property var anchorHost: null
+    readonly property var anchorWindow: anchorHost ? anchorHost.window : null
 
     height: Math.max(44, cardColumn.implicitHeight + 20)
 
@@ -84,7 +85,10 @@ Window {
 
     function applyPosition() {
         // 以电量助手窗口所在屏幕的可用工作区为基准定位，兼容多显示器场景
-        var geo = AcrylicBackend.windowAvailableGeometry(anchorWindow ? anchorWindow : root)
+        // 主窗口已关闭时，使用它最后所在的屏幕
+        var geo = anchorWindow ? AcrylicBackend.windowAvailableGeometry(anchorWindow)
+                               : AcrylicBackend.availableGeometryAt(anchorHost ? anchorHost.lastGeometry
+                                                                               : Qt.rect(0, 0, 0, 0))
         var left = geo.x
         var top = geo.y
         var right = geo.x + geo.width

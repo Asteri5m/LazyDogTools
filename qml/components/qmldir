@@ -22,3 +22,5 @@ WordCard 1.0 WordCard.qml
 FeedbackPanel 1.0 FeedbackPanel.qml
 AppToast 1.0 AppToast.qml
 TextContextMenu 1.0 TextContextMenu.qml
+LazyWindow 1.0 LazyWindow.qml
+LazyPage 1.0 LazyPage.qml

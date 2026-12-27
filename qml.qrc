@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>qml/main.qml</file>
+        <file>qml/PrefsWindow.qml</file>
         <file>qml/Theme.qml</file>
         <file>qml/AudioHelperWindow.qml</file>
         <file>qml/BatteryHelperWindow.qml</file>
@@ -32,6 +33,8 @@
         <file>qml/components/FeedbackPanel.qml</file>
         <file>qml/components/AppToast.qml</file>
         <file>qml/components/TextContextMenu.qml</file>
+        <file>qml/components/LazyWindow.qml</file>
+        <file>qml/components/LazyPage.qml</file>
         <file>qml/pages/SettingsBasePage.qml</file>
         <file>qml/pages/SettingsAppPage.qml</file>
         <file>qml/pages/SettingsThemePage.qml</file>

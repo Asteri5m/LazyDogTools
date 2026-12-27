@@ -25,6 +25,8 @@ Window {
     transientParent: null
 
     property bool framelessMaximized: false
+    // 设备设置对话框未处理完时，关闭窗口后保留内容
+    readonly property bool keepAlive: devicePage.modalActive
 
     onClosing: {
         visible = false
@@ -108,6 +110,11 @@ Window {
                     { icon: "qrc:/ico/user-settings.svg", name: "偏好" }
                 ]
                 onActivate: (index) => contentStack.currentIndex = index
+                onPreloadRequested: (index) => {
+                    // 首页随窗口创建，不是按需页面
+                    if (index > 0)
+                        contentStack.itemAt(index).preload()
+                }
             }
 
             // 右侧内容区
@@ -119,8 +126,8 @@ Window {
                 P.BatteryHelperDevicePage {
                     id: devicePage
                 }
-                P.BatteryHelperSupportedPage {}
-                P.BatteryHelperPrefsPage {}
+                C.LazyPage { sourceComponent: P.BatteryHelperSupportedPage {} }
+                C.LazyPage { sourceComponent: P.BatteryHelperPrefsPage {} }
             }
         }
     }

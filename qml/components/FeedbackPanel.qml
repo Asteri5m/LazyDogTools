@@ -48,6 +48,12 @@ Item {
     property bool appendExpanded: false
     property real appendProgress: appendExpanded ? 1.0 : 0.0
 
+    // 有未提交的草稿或正在提交（窗口据此决定关闭后是否保留）
+    readonly property bool hasUnsavedWork: composeTitle !== "" || composeContent !== ""
+                                           || composeContact !== "" || composeImages.length > 0
+                                           || appendText !== "" || appendImages.length > 0
+                                           || collectingDiagnostics || appending || Feedback.submitting
+
     // 删除确认
     property string pendingConfirmAction: ""
     property int pendingConfirmNumber: 0

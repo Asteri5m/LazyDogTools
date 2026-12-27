@@ -14,6 +14,8 @@ Rectangle {
     property int currentIndex: 0
     // 激活信号（点击导航项时发出）
     signal activate(int index)
+    // 光标在未选中的导航项上短暂停留时发出，可用于提前加载页面
+    signal preloadRequested(int index)
 
     color: T.Theme.bgSurface
 
@@ -56,6 +58,13 @@ Rectangle {
                 checked: index === root.currentIndex
                 z: 1
                 onClicked: root.activate(index)
+
+                // 短暂停留才触发，光标只是划过时不加载
+                Timer {
+                    interval: 60
+                    running: navItem.hovered && !navItem.checked
+                    onTriggered: root.preloadRequested(index)
+                }
             }
         }
     }

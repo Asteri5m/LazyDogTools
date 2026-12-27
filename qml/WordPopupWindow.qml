@@ -79,7 +79,6 @@ Window {
 
     Connections {
         target: WordHelper
-        function onReviewRequested(newItem) { root.present(newItem) }
         function onActiveChanged() {
             if (!WordHelper.active)
                 root.visible = false
