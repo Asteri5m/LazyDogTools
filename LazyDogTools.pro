@@ -4,7 +4,7 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
 
-LIBS += -lUser32 -lGdi32 -lDbgHelp -lversion -lole32 -lsetupapi -lhid -lcfgmgr32
+LIBS += -lUser32 -lGdi32 -lDbgHelp -lversion -lole32 -lsetupapi -lhid -lcfgmgr32 -lcrypt32 -lshell32 -loleaut32
 
 # You can make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.
@@ -42,6 +42,13 @@ SOURCES += \
     BatteryHelper/BatteryMonitor.cpp \
     BatteryHelper/BatteryProtocols.cpp \
     BatteryHelper/BatteryProtocolData.cpp
+
+SOURCES += \
+    WordHelper/SelectionWatcher.cpp \
+    WordHelper/WordHelper.cpp \
+    WordHelper/WordLlmClient.cpp \
+    WordHelper/WordSpeech.cpp \
+    WordHelper/WordStore.cpp
 
 HEADERS += \
     LazyDogTools.h
@@ -82,6 +89,13 @@ HEADERS += \
     BatteryHelper/BatteryMonitor.h \
     BatteryHelper/BatteryProtocols.h
 
+HEADERS += \
+    WordHelper/SelectionWatcher.h \
+    WordHelper/WordHelper.h \
+    WordHelper/WordLlmClient.h \
+    WordHelper/WordSpeech.h \
+    WordHelper/WordStore.h
+
 #设置图标
 RC_ICONS = images\ico\favicon.ico
 
@@ -99,6 +113,9 @@ RESOURCES += \
 QML_IMPORT_PATH =
 
 QMAKE_PROJECT_DEPTH = 0
+
+# 关闭 nmake 批量推导规则：源码路径含空格时该规则无法匹配，会报 LNK1181 找不到 main.obj
+win32-msvc*: CONFIG += no_batch
 
 DEFINES += QT_MESSAGELOGCONTEXT
 

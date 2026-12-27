@@ -283,6 +283,7 @@ C.SpringScrollView {
                     iconSource: "qrc:/ico/folder-open-line.svg"
                     title: "日志存储路径"
                     subtitle: Settings.logDirPath()
+                    subtitleElide: Text.ElideMiddle
                     C.AppButton {
                         primary: false
                         text: "查看日志"

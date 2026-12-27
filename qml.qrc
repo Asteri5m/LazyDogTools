@@ -5,6 +5,9 @@
         <file>qml/AudioHelperWindow.qml</file>
         <file>qml/BatteryHelperWindow.qml</file>
         <file>qml/BatteryFloatWindow.qml</file>
+        <file>qml/WordHelperWindow.qml</file>
+        <file>qml/WordPopupWindow.qml</file>
+        <file>qml/WordQuickWindow.qml</file>
         <file>qml/components/AppSwitch.qml</file>
         <file>qml/components/AppButton.qml</file>
         <file>qml/components/AppComboBox.qml</file>
@@ -24,6 +27,8 @@
         <file>qml/components/ColorDotGroup.qml</file>
         <file>qml/components/IconButton.qml</file>
         <file>qml/components/TrayStylePicker.qml</file>
+        <file>qml/components/AppTextField.qml</file>
+        <file>qml/components/WordCard.qml</file>
         <file>qml/components/FeedbackPanel.qml</file>
         <file>qml/components/AppToast.qml</file>
         <file>qml/pages/SettingsBasePage.qml</file>
@@ -36,8 +41,12 @@
         <file>qml/pages/BatteryHelperDevicePage.qml</file>
         <file>qml/pages/BatteryHelperSupportedPage.qml</file>
         <file>qml/pages/BatteryHelperPrefsPage.qml</file>
+        <file>qml/pages/WordHelperStudyPage.qml</file>
+        <file>qml/pages/WordHelperBookPage.qml</file>
+        <file>qml/pages/WordHelperPrefsPage.qml</file>
         <file>qml/pages/qmldir</file>
         <file>qml/components/qmldir</file>
         <file>BatteryHelper/BatterySupportedDevices.json</file>
+        <file>WordHelper/WordSamples.json</file>
     </qresource>
 </RCC>

@@ -13,6 +13,7 @@
 #include "AudioHelper/TaskMonitor.h"
 #include "AudioHelper/IconProvider.h"
 #include "BatteryHelper/BatteryHelper.h"
+#include "WordHelper/WordHelper.h"
 #include "utils/Constants.h"
 #include <QProcess>
 #include <QQmlApplicationEngine>
@@ -136,7 +137,8 @@ int main(int argc, char *argv[])
 
         { // 限制作用域
             Settings s;
-            // 检查是否需要管理员权限启动
+            // 检查是否需要管理员权限启动（调试版跳过：提权后的新进程没有 Qt Creator 提供的 Qt 路径，会因缺少 DLL 无法启动）
+#ifndef QT_DEBUG
             if (s.loadConfig("管理员模式启动") == "true" && !UAC::isRunAsAdmin())
             {
                 if (UAC::runAsAdmin())
@@ -146,6 +148,7 @@ int main(int argc, char *argv[])
                 else
                     qWarning() << "管理员权限启动失败，将以普通权限继续运行";
             }
+#endif
             s.deleteLater();
         }
 
@@ -199,6 +202,18 @@ int main(int argc, char *argv[])
         else
         {
             qWarning() << "BatteryHelper 创建失败，无法注册 QML 单例";
+        }
+
+        // WordHelper：单词助手作为 QML 单例强制创建并注册
+        const QString wordToolId = "单词助手";
+        WordHelper *wordHelper = qobject_cast<WordHelper*>(ToolManager::instance().ensureCreated(wordToolId));
+        if (wordHelper)
+        {
+            qmlRegisterSingletonInstance("LazyDogTools", 1, 0, "WordHelper", wordHelper);
+        }
+        else
+        {
+            qWarning() << "WordHelper 创建失败，无法注册 QML 单例";
         }
 
         // FeedbackManager：用户反馈的签名请求与本地记录
