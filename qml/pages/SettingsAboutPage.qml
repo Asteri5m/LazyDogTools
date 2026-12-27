@@ -51,7 +51,7 @@ Item {
         opacity: root.detailOpen ? 0.0 : 1.0
         enabled: !root.detailOpen
         ScrollBar.vertical.policy: ScrollBar.AsNeeded
-        background: Rectangle { color: T.Theme.bgSurface }
+        background: Item {}
 
         Behavior on opacity {
             NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
@@ -270,11 +270,6 @@ Item {
         }
         Behavior on opacity {
             NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            color: T.Theme.bgSurface
         }
 
         ColumnLayout {
