@@ -1287,6 +1287,9 @@ struct ReplySpec {
     bool hasChecksum = false;
     ChecksumRule checksum;
     QList<Rule> asleep;
+    bool linkOnly = false;
+    bool hasOnline = false;
+    Rule online;
     QList<VariantSpec> variants;
 };
 
@@ -1311,11 +1314,12 @@ struct ReadSpec {
     int maxReads = 8;
     int waitMs = 0;
     int sequenceAt = -1;
+    bool linkOnly = false;
     QList<QByteArray> prelude;
     int preludeDelayMs = 0;
     QStringList controlFallback;
     GateSpec gate;
-    ReplySpec reply;
+    QList<ReplySpec> replies;
 };
 
 struct DeviceRow {
@@ -1406,6 +1410,11 @@ ReplySpec parseReply(const QJsonObject &o)
     }
     r.checksum = parseChecksum(o.value(QStringLiteral("checksum")), &r.hasChecksum);
     r.asleep = parseRuleList(o.value(QStringLiteral("asleep")));
+    r.linkOnly = o.value(QStringLiteral("linkOnly")).toBool(false);
+    if (o.value(QStringLiteral("online")).isObject()) {
+        r.hasOnline = true;
+        r.online = parseRule(o.value(QStringLiteral("online")).toObject());
+    }
     const QJsonArray variants = o.value(QStringLiteral("variants")).toArray();
     for (const QJsonValue &item : variants) {
         if (!item.isObject())
@@ -1475,7 +1484,19 @@ ReadSpec parseRead(const QJsonObject &o)
     for (const QJsonValue &item : fallback)
         r.controlFallback.append(item.toString());
     r.gate = parseGate(o.value(QStringLiteral("gate")));
-    r.reply = parseReply(o.value(QStringLiteral("reply")).toObject());
+    if (o.value(QStringLiteral("reply")).isObject()) {
+        const ReplySpec reply = parseReply(o.value(QStringLiteral("reply")).toObject());
+        r.linkOnly = r.linkOnly || reply.linkOnly;
+        r.replies.append(reply);
+    }
+    const QJsonArray replies = o.value(QStringLiteral("replies")).toArray();
+    for (const QJsonValue &item : replies) {
+        if (!item.isObject())
+            continue;
+        const ReplySpec reply = parseReply(item.toObject());
+        r.linkOnly = r.linkOnly || reply.linkOnly;
+        r.replies.append(reply);
+    }
     return r;
 }
 
@@ -1612,6 +1633,8 @@ struct FrameOutcome {
     int battery = -1;
     bool charging = false;
     bool chargingKnown = false;
+    bool linkKnown = false;
+    bool linkOnline = false;
     QString note;
 };
 
@@ -1625,6 +1648,19 @@ FrameOutcome parseReplyFrame(const ReplySpec &spec, const QByteArray &data)
     if (anyRuleHolds(data, spec.asleep)) {
         out.state = FrameState::Asleep;
         out.note = QStringLiteral("reply says asleep/offline");
+        return out;
+    }
+    if (spec.linkOnly) {
+        out.linkKnown = true;
+        if (spec.hasOnline && ruleHolds(data, spec.online)) {
+            out.state = FrameState::Reading;
+            out.linkOnline = true;
+            out.note = QStringLiteral("link online");
+        } else {
+            out.state = FrameState::Asleep;
+            out.linkOnline = false;
+            out.note = QStringLiteral("link offline");
+        }
         return out;
     }
     for (const VariantSpec &v : spec.variants) {
@@ -1662,6 +1698,18 @@ FrameOutcome parseReplyFrame(const ReplySpec &spec, const QByteArray &data)
     }
     out.note = QStringLiteral("no reply layout applies");
     return out;
+}
+
+FrameOutcome parseReadFrame(const ReadSpec &read, const QByteArray &data)
+{
+    FrameOutcome last;
+    for (const ReplySpec &spec : read.replies) {
+        const FrameOutcome out = parseReplyFrame(spec, data);
+        if (out.state != FrameState::SilentlyNo)
+            return out;
+        last = out;
+    }
+    return last;
 }
 
 int parseGateFrame(const GateSpec &gate, const QByteArray &data)
@@ -1810,6 +1858,8 @@ struct ReadAttemptResult {
     int battery = -1;
     bool charging = false;
     bool chargingKnown = false;
+    bool linkKnown = false;
+    bool linkOnline = false;
     QString note;
     bool sent = false;
 };
@@ -1823,27 +1873,59 @@ QByteArray nextFeatureSequence()
 
 ReadAttemptResult exchangeOutputRead(HANDLE h, const FamilySpec &family, const ReadSpec &read,
                                       const QByteArray &request, const QString &protocolName,
-                                      bool allowControlFallback)
+                                      bool allowControlFallback, bool controlOnly = false)
 {
     ReadAttemptResult result;
     const QByteArray padded = padToLength(request, family.outputLength > 0 ? family.outputLength : request.size());
     auto recordPoll = [&](const StreamPollResult &poll, const QString &tag) {
-        batteryDiagEvent(protocolName, tag,
-                         poll.state == FrameState::Reading, poll.state == FrameState::Reading ? 0 : -1,
-                         poll.state == FrameState::Reading ? QStringLiteral("battery reply")
-                           : poll.state == FrameState::Asleep ? QStringLiteral("device asleep/offline")
-                           : (poll.note.isEmpty() ? QStringLiteral("no matching reply") : poll.note),
+        FrameOutcome out;
+        if (!poll.lastResponse.isEmpty())
+            out = parseReadFrame(read, poll.lastResponse);
+        if (out.linkKnown) {
+            result.linkKnown = true;
+            result.linkOnline = out.linkOnline;
+        }
+        const bool reading = poll.state == FrameState::Reading;
+        QString detail;
+        if (reading) {
+            detail = out.linkKnown
+                    ? (out.linkOnline ? QStringLiteral("link online") : QStringLiteral("link offline"))
+                    : QStringLiteral("battery reply");
+        } else if (poll.state == FrameState::Asleep) {
+            detail = out.linkKnown ? QStringLiteral("link offline")
+                                   : QStringLiteral("device asleep/offline");
+        } else {
+            detail = poll.note.isEmpty() ? QStringLiteral("no matching reply") : poll.note;
+        }
+        const int outcome = reading ? 0 : -1;
+        batteryDiagEvent(protocolName, tag, reading, outcome, detail,
                          padded, poll.lastResponse);
-        if (poll.state == FrameState::Reading) {
-            const FrameOutcome out = parseReplyFrame(read.reply, poll.lastResponse);
+        if (reading) {
             result.battery = out.battery;
             result.charging = out.charging;
             result.chargingKnown = out.chargingKnown;
             result.note.clear();
         } else {
             result.note = poll.note.isEmpty() ? QStringLiteral("no matching reply") : poll.note;
+            if (!poll.lastResponse.isEmpty() && out.linkKnown)
+                result.note = out.note;
         }
     };
+
+    if (controlOnly) {
+        if (HidD_SetOutputReport(h, const_cast<char *>(padded.constData()),
+                                 static_cast<ULONG>(padded.size()))) {
+            result.sent = true;
+            StreamPollResult poll = pollInputStream(h, family, read, padded,
+                [&read](const QByteArray &frame) { return parseReadFrame(read, frame); });
+            recordPoll(poll, QStringLiteral("read"));
+        } else {
+            result.note = QStringLiteral("SetOutputReport failed");
+            batteryDiagEvent(protocolName, QStringLiteral("write"), false, -1,
+                             result.note, padded);
+        }
+        return result;
+    }
 
     if (!hidWriteReport(h, padded, 500)) {
         result.note = QStringLiteral("output write failed");
@@ -1853,7 +1935,7 @@ ReadAttemptResult exchangeOutputRead(HANDLE h, const FamilySpec &family, const R
     } else {
         result.sent = true;
         StreamPollResult poll = pollInputStream(h, family, read, padded,
-            [&read](const QByteArray &frame) { return parseReplyFrame(read.reply, frame); });
+            [&read](const QByteArray &frame) { return parseReadFrame(read, frame); });
         recordPoll(poll, QStringLiteral("read"));
         if (poll.state == FrameState::Reading || !allowControlFallback)
             return result;
@@ -1864,7 +1946,7 @@ ReadAttemptResult exchangeOutputRead(HANDLE h, const FamilySpec &family, const R
                              static_cast<ULONG>(padded.size()))) {
         result.sent = true;
         StreamPollResult poll = pollInputStream(h, family, read, padded,
-            [&read](const QByteArray &frame) { return parseReplyFrame(read.reply, frame); });
+            [&read](const QByteArray &frame) { return parseReadFrame(read, frame); });
         recordPoll(poll, QStringLiteral("controlFallback-read"));
     } else {
         batteryDiagEvent(protocolName, QStringLiteral("controlFallback-write"), false, -1,
@@ -1923,12 +2005,18 @@ ReadAttemptResult exchangeFeatureRead(HANDLE h, const FamilySpec &family, const 
 
     auto acceptFrame = [&read, &result, &protocolName](const QByteArray &frame,
                                                        const QByteArray &requestFrame) {
-        const FrameOutcome out = parseReplyFrame(read.reply, frame);
+        const FrameOutcome out = parseReadFrame(read, frame);
+        if (out.linkKnown) {
+            result.linkKnown = true;
+            result.linkOnline = out.linkOnline;
+        }
         batteryDiagEvent(protocolName, QStringLiteral("getFeature"),
                          out.state == FrameState::Reading,
-                         out.state == FrameState::Reading ? out.battery : -1,
-                         out.state == FrameState::Reading ? QStringLiteral("battery reply")
-                           : out.state == FrameState::Asleep ? QStringLiteral("device asleep/offline")
+                         out.state == FrameState::Reading
+                           ? (out.linkKnown ? 0 : out.battery) : -1,
+                         out.state == FrameState::Reading
+                           ? (out.linkKnown ? out.note : QStringLiteral("battery reply"))
+                           : out.state == FrameState::Asleep ? out.note
                            : (out.note.isEmpty() ? QStringLiteral("reply rejected") : out.note),
                          requestFrame, frame);
         if (out.state == FrameState::Reading) {
@@ -2043,21 +2131,31 @@ ReadAttemptResult runDeclarativeRead(const FamilySpec &family, const ReadSpec &r
             h = openHidTransport(ctx.path);
         if (h == INVALID_HANDLE_VALUE) {
             result.note = QStringLiteral("input open failed");
+            if (read.linkOnly) {
+                result.linkKnown = true;
+                result.linkOnline = false;
+            }
             batteryDiagEvent(protocolName, QStringLiteral("open"), false, -1, result.note);
             return result;
         }
         StreamPollResult poll = pollInputStream(h, family, read, QByteArray(),
-            [&read](const QByteArray &frame) { return parseReplyFrame(read.reply, frame); });
+            [&read](const QByteArray &frame) { return parseReadFrame(read, frame); });
         CloseHandle(h);
+        const FrameOutcome out = poll.lastResponse.isEmpty()
+                ? FrameOutcome() : parseReadFrame(read, poll.lastResponse);
+        if (out.linkKnown) {
+            result.linkKnown = true;
+            result.linkOnline = out.linkOnline;
+        }
         batteryDiagEvent(protocolName, QStringLiteral("listen"),
                          poll.state == FrameState::Reading,
                          poll.state == FrameState::Reading ? 0 : -1,
-                         poll.state == FrameState::Reading ? QStringLiteral("passive battery report")
-                         : poll.state == FrameState::Asleep ? QStringLiteral("device asleep/offline")
+                         poll.state == FrameState::Reading
+                           ? (out.linkKnown ? out.note : QStringLiteral("passive battery report"))
+                         : poll.state == FrameState::Asleep ? out.note
                          : (poll.note.isEmpty() ? QStringLiteral("no matching input report") : poll.note),
                          QByteArray(), poll.lastResponse);
         if (poll.state == FrameState::Reading) {
-            const FrameOutcome out = parseReplyFrame(read.reply, poll.lastResponse);
             result.battery = out.battery;
             result.charging = out.charging;
             result.chargingKnown = out.chargingKnown;
@@ -2068,9 +2166,14 @@ ReadAttemptResult runDeclarativeRead(const FamilySpec &family, const ReadSpec &r
     }
 
     const bool isFeature = read.transport == QLatin1String("feature");
+    const bool isControl = read.transport == QLatin1String("control");
     HANDLE h = isFeature ? openHidIo(ctx.path) : openHidTransport(ctx.path);
     if (h == INVALID_HANDLE_VALUE) {
         result.note = QStringLiteral("open failed");
+        if (read.linkOnly) {
+            result.linkKnown = true;
+            result.linkOnline = false;
+        }
         batteryDiagEvent(protocolName, QStringLiteral("open"), false, -1, result.note);
         return result;
     }
@@ -2090,7 +2193,8 @@ ReadAttemptResult runDeclarativeRead(const FamilySpec &family, const ReadSpec &r
     auto ask = [&]() {
         if (isFeature)
             return exchangeFeatureRead(h, family, read, read.request, protocolName);
-        return exchangeOutputRead(h, family, read, read.request, protocolName, allowControlFallback);
+        return exchangeOutputRead(h, family, read, read.request, protocolName,
+                                  allowControlFallback, isControl);
     };
 
     bool proceed = true;
@@ -2118,6 +2222,12 @@ ReadAttemptResult runDeclarativeRead(const FamilySpec &family, const ReadSpec &r
                     drainInput(h, family);
                 result = ask();
             }
+        }
+        if (read.linkOnly && !result.linkKnown) {
+            result.linkKnown = true;
+            result.linkOnline = false;
+            if (result.note.isEmpty())
+                result.note = QStringLiteral("link offline");
         }
     }
 
@@ -2254,17 +2364,30 @@ public:
             batteryDiagEvent(result.protocol, QStringLiteral("match"), true, 0,
                              QStringLiteral("family=%1 kind=%2 reads=%3")
                              .arg(family.id, result.suggestedType).arg(family.reads.size()));
+            bool linkKnown = false;
+            bool linkOnline = false;
+            QString lastNote;
             for (const ReadSpec &read : family.reads) {
                 const ReadAttemptResult attempt = runDeclarativeRead(family, read, ctx);
+                if (attempt.linkKnown) {
+                    linkKnown = true;
+                    linkOnline = attempt.linkOnline;
+                }
                 if (attempt.battery >= 0) {
                     result.battery = attempt.battery;
                     result.charging = attempt.charging;
                     result.chargingKnown = attempt.chargingKnown;
+                    result.onlineKnown = linkKnown;
+                    result.online = linkOnline;
                     result.note.clear();
                     return result;
                 }
-                result.note = attempt.note;
+                if (!attempt.note.isEmpty())
+                    lastNote = attempt.note;
             }
+            result.onlineKnown = linkKnown;
+            result.online = linkOnline;
+            result.note = lastNote;
             return result;
         }
         return result;
@@ -4129,9 +4252,17 @@ BatteryProtocols::Result BatteryProtocolRegistry::read(const BatteryProtocols::C
             best.suggestedName = result.suggestedName;
         if (result.offline)
             best.offline = true;
+        if (result.onlineKnown) {
+            best.onlineKnown = true;
+            best.online = result.online;
+        }
         if (result.battery >= 0) {
             if (result.protocol.isEmpty())
                 result.protocol = entry.name;
+            if (!result.onlineKnown && best.onlineKnown) {
+                result.onlineKnown = true;
+                result.online = best.online;
+            }
             return result;
         }
         if (best.protocol.isEmpty() && !result.protocol.isEmpty())

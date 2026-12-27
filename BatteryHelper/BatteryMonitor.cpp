@@ -679,6 +679,8 @@ struct Candidate {
     QString protocolConnectionHint;
     bool protocolMatched = false;
     bool protocolOffline = false;
+    bool protocolOnlineKnown = false;
+    bool protocolOnline = false;
 };
 
 QString detectType(const Candidate &c)
@@ -886,6 +888,8 @@ QVariantList scanHidDevices()
         QString interfaceConnectionHint;
         bool interfaceProtocolMatched = false;
         bool interfaceOffline = false;
+        bool interfaceOnlineKnown = false;
+        bool interfaceOnline = false;
 
         if (gDiag && gDiag->active) {
             gDiag->currentVidpid = vidpid;
@@ -953,6 +957,10 @@ QVariantList scanHidDevices()
                         interfaceProtocolMatched = true;
                     if (protocolResult.offline)
                         interfaceOffline = true;
+                    if (protocolResult.onlineKnown) {
+                        interfaceOnlineKnown = true;
+                        interfaceOnline = protocolResult.online;
+                    }
                     if (!protocolResult.suggestedType.isEmpty())
                         interfaceTypeHint = protocolResult.suggestedType;
                     if (!protocolResult.suggestedName.isEmpty())
@@ -1022,6 +1030,10 @@ QVariantList scanHidDevices()
             candidate.protocolOffline = false;
         else if (interfaceOffline)
             candidate.protocolOffline = true;
+        if (interfaceOnlineKnown) {
+            candidate.protocolOnlineKnown = true;
+            candidate.protocolOnline = interfaceOnline;
+        }
         if (candidate.protocolTypeHint.isEmpty() && !interfaceTypeHint.isEmpty())
             candidate.protocolTypeHint = interfaceTypeHint;
         if (candidate.protocolNameHint.isEmpty() && !interfaceNameHint.isEmpty())
@@ -1247,8 +1259,11 @@ QVariantList scanHidDevices()
         entry.isBluetooth = candidate.isBluetooth;
         entry.wiredFallback = wiredFallback;
         // 2.4G 接收器常驻 USB 枚举且协议未适配时，无法判断设备在线状态，统一显示“未适配”
-        entry.online = candidate.isBluetooth || connection != QStringLiteral("2.4G")
+        bool online = candidate.isBluetooth || connection != QStringLiteral("2.4G")
                 || battery >= 0;
+        if (candidate.protocolOnlineKnown && connection == QStringLiteral("2.4G"))
+            online = candidate.protocolOnline;
+        entry.online = online;
         entry.unadapted = !candidate.isBluetooth && connection == QStringLiteral("2.4G")
                 && battery < 0 && !candidate.protocolMatched;
         if (entry.unadapted)

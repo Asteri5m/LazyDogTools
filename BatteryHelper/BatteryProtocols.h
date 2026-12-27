@@ -44,6 +44,8 @@ struct Result {
     bool charging = false;
     bool chargingKnown = false;
     bool offline = false;            // 协议明确表明设备/接收器当前未连接、休眠或关机
+    bool online = false;             // 协议判定的链路在线状态（onlineKnown 为 true 时有效）
+    bool onlineKnown = false;
     QString protocol;                // 命中的协议/协议族名称，便于诊断与展示
     QString note;                    // 失败或跳过原因
     QString suggestedType;           // 协议声明的设备类型（mouse/keyboard/headset/gamepad/other）
