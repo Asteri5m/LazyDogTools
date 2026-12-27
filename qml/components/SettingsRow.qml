@@ -10,6 +10,7 @@ RowLayout {
 
     property string title: ""
     property string subtitle: ""      // 副标题（标题下方灰色小字）
+    property int subtitleElide: Text.ElideRight  // 副标题过长时的省略方式
     property string hint: ""          // 标题右侧的浅色说明
     property string iconSource: ""    // 标题前图标（可选，单色内联）
     property string leadingIconSource: ""  // 标题+副标题整体左侧的彩色图标（可选）
@@ -35,14 +36,21 @@ RowLayout {
         smooth: true
     }
 
-    // 左侧：标题 + 副标题（仅占内容宽度，不填充）
+    // 左侧：标题 + 副标题（最多占内容宽度；空间不足时收缩并省略副标题，避免把右侧控件挤出卡片）
     Column {
         id: textColumn
+        readonly property real naturalWidth: Math.ceil(Math.max(titleRow.implicitWidth,
+                subtitleText.visible ? subtitleText.implicitWidth : 0))
+        Layout.fillWidth: true
+        Layout.minimumWidth: titleRow.implicitWidth
+        Layout.preferredWidth: naturalWidth
+        Layout.maximumWidth: naturalWidth
         Layout.alignment: Qt.AlignVCenter
         Layout.leftMargin: root.leadingIconSource !== "" ? 0 : T.Theme.marginLarge
         spacing: 1
 
         RowLayout {
+            id: titleRow
             spacing: 6
 
             // 标题前图标：与标题同行内联显示，无独立背景；视觉上略微下移以与中文字体中线对齐
@@ -86,6 +94,9 @@ RowLayout {
         }
 
         Text {
+            id: subtitleText
+            width: textColumn.width
+            elide: root.subtitleElide
             text: root.subtitle
             font.pixelSize: T.Theme.fontSizeSmall
             font.family: T.Theme.fontPrimary
