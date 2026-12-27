@@ -17,7 +17,7 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const body = `（此消息为自动回复）
+            const body = `「自动回复」
 
             感谢反馈，此 Issue 已关闭。
 
