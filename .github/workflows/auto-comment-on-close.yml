@@ -1,0 +1,34 @@
+name: Issue 关闭自动评论
+
+on:
+  issues:
+    types:
+      - closed
+
+permissions:
+  issues: write
+
+jobs:
+  comment-on-close:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 在 Issue 下添加关闭说明
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const body = `（此消息为自动回复）
+
+            感谢反馈，此 Issue 已关闭。
+
+            如果问题仍然存在或有新的补充，欢迎重新开启此 Issue。
+            如果遇到其他问题，请新建一个 Issue 并附上相关日志或截图。
+
+            感谢你的支持！`;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
