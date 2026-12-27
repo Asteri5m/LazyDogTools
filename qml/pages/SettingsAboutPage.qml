@@ -140,6 +140,10 @@ Item {
                                 {
                                     label: "电量助手",
                                     content: Settings.readTextFile("qrc:/text/about-batteryhelper.html")
+                                },
+                                {
+                                    label: "单词助手",
+                                    content: Settings.readTextFile("qrc:/text/about-wordhelper.html")
                                 }
                             ], true)
                         }

@@ -99,6 +99,16 @@ ApplicationWindow {
         anchorWindow: batteryHelperWindow
     }
 
+    // 单词助手窗口
+    WordHelperWindow {
+        id: wordHelperWindow
+    }
+
+    // 单词助手复习弹窗
+    WordPopupWindow {
+        id: wordPopupWindow
+    }
+
     Component.onCompleted: {
         // 默认隐藏启动，仅显示托盘图标；需要时通过托盘菜单或更新提示再显示窗口
         updateAcrylic()
@@ -175,6 +185,30 @@ ApplicationWindow {
             // 工具被停用时关闭已打开的电量助手窗口
             if (batteryHelperWindow.visible)
                 batteryHelperWindow.close()
+        }
+    }
+
+    // 单词助手划词翻译
+    WordQuickWindow {
+        id: wordQuickWindow
+    }
+
+    // 单词助手展示请求
+    Connections {
+        target: WordHelper
+        function onShowWindowRequested() {
+            AcrylicBackend.prepareWindow(wordHelperWindow)
+            wordHelperWindow.visible = true
+            // 已最小化时还原，否则通过托盘菜单或热键打开时看起来没有反应
+            if (wordHelperWindow.visibility === Window.Minimized)
+                wordHelperWindow.showNormal()
+            wordHelperWindow.requestActivate()
+            wordHelperWindow.focusInput()
+        }
+        function onHideWindowRequested() {
+            // 工具被停用时关闭已打开的单词助手窗口
+            if (wordHelperWindow.visible)
+                wordHelperWindow.close()
         }
     }
 

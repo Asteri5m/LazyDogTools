@@ -158,6 +158,7 @@
 #define DB_AUDIOHELPER   "AudioHelper.db"
 #define DB_THEMES        "Theme.db"
 #define DB_BATTERYHELPER "BatteryHelper.db"
+#define DB_WORDHELPER    "WordHelper.db"
 
 // =====================================================
 // 更新相关
