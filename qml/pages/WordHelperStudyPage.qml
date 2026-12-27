@@ -90,6 +90,8 @@ Rectangle {
             id: scroll
             Layout.fillWidth: true
             Layout.fillHeight: true
+            // 页面已有底色，再叠一层会使半透明材质下的内容区与侧边栏割裂
+            background: Item {}
 
             ColumnLayout {
                 width: scroll.availableWidth
