@@ -175,10 +175,7 @@ Item {
 
     function openRecord(number) {
         currentNumber = number
-        appendText = ""
-        appendArea.text = ""
-        appendImages = []
-        appendExpanded = false
+        clearAppendForm()
         view = "detail"
         refreshingCurrent = true
         Feedback.refreshRecord(number)
@@ -235,6 +232,13 @@ Item {
         composeImages = []
         selectedDeviceIds = []
         diagnosticAllDevices = false
+    }
+
+    function clearAppendForm() {
+        appendText = ""
+        appendArea.text = ""
+        appendImages = []
+        appendExpanded = false
     }
 
     function refreshAllFromHeader() {
@@ -375,7 +379,7 @@ Item {
             if (ok) {
                 root.clearComposeForm()
                 root.currentNumber = number
-                root.appendExpanded = false
+                root.clearAppendForm()
                 root.view = "detail"
                 root.refreshingCurrent = true
                 Feedback.refreshRecord(number)
@@ -401,14 +405,12 @@ Item {
         }
 
         function onAppendFinished(number, ok, message) {
+            // 提交期间可能已打开其他记录，先复位提交状态
+            root.appending = false
             if (number !== root.currentNumber)
                 return
-            root.appending = false
             if (ok) {
-                root.appendText = ""
-                root.appendArea.text = ""
-                root.appendImages = []
-                root.appendExpanded = false
+                root.clearAppendForm()
                 root.showToast(message)
             } else {
                 root.showToast(message, true)
