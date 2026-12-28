@@ -43,6 +43,12 @@ Rectangle {
         font.pixelSize: T.Theme.fontSizeMedium
     }
 
+    // 行内图标按钮：按钮默认使用箭头指针，这里与所在行保持一致
+    component RowIconButton: C.IconButton {
+        iconColor: T.Theme.textSecondary
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
@@ -111,15 +117,16 @@ Rectangle {
                 // 悬停用淡染加描边：固定的灰色会与半透明材质透出的背景混在一起；
                 // 深色模式下主色可能也很暗，改用文字色
                 readonly property color hoverTint: T.Theme.isDark ? T.Theme.textPrimary : T.Theme.accent
-                color: rowArea.containsMouse ? Qt.tint(T.Theme.bgCard, Qt.alpha(hoverTint, 0.10))
-                                             : T.Theme.bgCard
+                color: rowHover.hovered ? Qt.tint(T.Theme.bgCard, Qt.alpha(hoverTint, 0.10))
+                                        : T.Theme.bgCard
                 border.width: 1
-                border.color: rowArea.containsMouse ? Qt.alpha(hoverTint, 0.45) : T.Theme.bgCard
+                border.color: rowHover.hovered ? Qt.alpha(hoverTint, 0.45) : T.Theme.bgCard
+
+                // 光标移到行内按钮上时仍算悬停在本行；MouseArea 会被按钮遮挡
+                HoverHandler { id: rowHover }
 
                 MouseArea {
-                    id: rowArea
                     anchors.fill: parent
-                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: WordHelper.openWord(modelData.id)
                 }
@@ -163,24 +170,21 @@ Rectangle {
                         color: modelData.due === "待复习" ? T.Theme.accent : T.Theme.textTertiary
                         font.pixelSize: T.Theme.fontSizeSmall
                     }
-                    C.IconButton {
+                    RowIconButton {
                         iconSource: "qrc:/ico/speaker.svg"
-                        iconColor: T.Theme.textSecondary
                         onClicked: WordHelper.speak(modelData.text)
                     }
-                    C.IconButton {
+                    RowIconButton {
                         iconSource: modelData.mastered ? "qrc:/ico/refresh.svg" : "qrc:/ico/check.svg"
-                        iconColor: T.Theme.textSecondary
                         ToolTip.visible: hovered
                         ToolTip.delay: 500
                         ToolTip.text: modelData.mastered ? "重新学习" : "标记已掌握"
                         onClicked: WordHelper.setMastered(modelData.id, !modelData.mastered)
                     }
-                    C.IconButton {
+                    RowIconButton {
                         visible: root.confirmId !== modelData.id
                         iconSource: "qrc:/ico/close.svg"
                         iconSize: 14
-                        iconColor: T.Theme.textSecondary
                         ToolTip.visible: hovered
                         ToolTip.delay: 500
                         ToolTip.text: "删除"
@@ -192,6 +196,7 @@ Rectangle {
                     C.AppButton {
                         visible: root.confirmId === modelData.id
                         text: "确认删除"
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
                         onClicked: {
                             root.confirmId = 0
                             WordHelper.removeWord(modelData.id)
