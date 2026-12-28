@@ -47,6 +47,9 @@ public:
     // 避免直接显示时 Qt 计算出的边框边距与客户区不一致
     Q_INVOKABLE void prepareWindow(QWindow *window);
 
+    // 亚克力在系统打开动画期间没有模糊效果，会透出背景；显示窗口前调用，等首帧画好后再一次性显示
+    Q_INVOKABLE void revealWhenReady(QWindow *window);
+
     // 设置窗口圆角与柔化阴影（Windows 11 通过 DWM 圆角 + 系统阴影实现）
     Q_INVOKABLE void setRoundedCorners(QWindow *window, bool rounded);
 
@@ -64,6 +67,18 @@ public:
 
     // 获取窗口所在屏幕的可用工作区（全局逻辑坐标）
     Q_INVOKABLE QRect windowAvailableGeometry(QWindow *window) const;
+
+    // 获取指定位置所在屏幕的可用工作区，不在任何屏幕上时返回主屏
+    Q_INVOKABLE QRect availableGeometryAt(const QRect &geometry) const;
+
+    // 窗口标题栏是否位于某个屏幕内（恢复窗口位置前检查）
+    Q_INVOKABLE bool isOnScreen(const QRect &geometry) const;
+
+    // 窗口的常规几何（自定义最大化时返回还原后的几何）
+    Q_INVOKABLE QRect normalGeometry(QWindow *window) const;
+
+    // 将已释放但仍被堆占用的内存归还系统（窗口全部关闭后调用）
+    Q_INVOKABLE void trimMemory() const;
 
     // 启用状态
     bool enabled() const { return mEnabled; }

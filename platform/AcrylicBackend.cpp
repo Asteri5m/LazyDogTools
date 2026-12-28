@@ -10,6 +10,7 @@
 #include <QCoreApplication>
 #include <QGuiApplication>
 #include <QQuickItem>
+#include <QQuickWindow>
 #include <QResizeEvent>
 #include <QScreen>
 #include <QTimer>
@@ -66,6 +67,41 @@ QRect AcrylicBackend::windowAvailableGeometry(QWindow *window) const
     if (!screen)
         screen = QGuiApplication::primaryScreen();
     return screen ? screen->availableGeometry() : QRect();
+}
+
+void AcrylicBackend::trimMemory() const
+{
+    // 释放所有堆的缓存
+    HEAP_OPTIMIZE_RESOURCES_INFORMATION info{HEAP_OPTIMIZE_RESOURCES_CURRENT_VERSION, 0};
+    HeapSetInformation(nullptr, HeapOptimizeResources, &info, sizeof(info));
+    // 只压缩进程默认堆；其他堆归系统和驱动所有，可能正被其他线程使用或销毁
+    HeapCompact(GetProcessHeap(), 0);
+}
+
+QRect AcrylicBackend::availableGeometryAt(const QRect &geometry) const
+{
+    QScreen *screen = geometry.isValid() ? QGuiApplication::screenAt(geometry.center()) : nullptr;
+    if (!screen)
+        screen = QGuiApplication::primaryScreen();
+    return screen ? screen->availableGeometry() : QRect();
+}
+
+bool AcrylicBackend::isOnScreen(const QRect &geometry) const
+{
+    return geometry.isValid()
+            && QGuiApplication::screenAt(QPoint(geometry.center().x(), geometry.top() + 16));
+}
+
+QRect AcrylicBackend::normalGeometry(QWindow *window) const
+{
+    if (!window)
+        return QRect();
+    if (window->property("_acrylicCustomMaximized").toBool()) {
+        const QRect normal = window->property("_acrylicNormalGeometry").toRect();
+        if (normal.isValid())
+            return normal;
+    }
+    return window->geometry();
 }
 
 static inline HWND acrylicHwnd(QWindow *window)
@@ -178,9 +214,48 @@ void AcrylicBackend::prepareWindow(QWindow *window)
         setRoundedCorners(window, true);
 }
 
+void AcrylicBackend::revealWhenReady(QWindow *window)
+{
+    auto *quick = qobject_cast<QQuickWindow *>(window);
+    if (mBackdropType != "亚克力" || !quick || window->isVisible()
+        || !acrylicHwnd(window) || !mDwmSetWindowAttribute)
+        return;
+
+    // 每次重新获取句柄：等待期间窗口可能被关闭，原生窗口随之销毁
+    const auto setAttribute = [this, window](DWORD attribute, BOOL enabled) {
+        if (HWND hwnd = acrylicHwnd(window))
+            mDwmSetWindowAttribute(hwnd, attribute, &enabled, sizeof(enabled));
+    };
+
+    // 等待期间再次打开时，取消上一次的等待
+    const QString contextName = QStringLiteral("_acrylicReveal");
+    delete window->findChild<QObject *>(contextName, Qt::FindDirectChildrenOnly);
+    auto *context = new QObject(window);
+    context->setObjectName(contextName);
+
+    // 跳过打开动画，并在首帧完成前隐藏画面（窗口仍会正常渲染）
+    setAttribute(DWMWA_TRANSITIONS_FORCEDISABLED, TRUE);
+    setAttribute(DWMWA_CLOAK, TRUE);
+
+    const auto reveal = [context, setAttribute]() {
+        setAttribute(DWMWA_CLOAK, FALSE);
+        // 显示稳定后恢复系统动画，关闭和最小化不受影响
+        QTimer::singleShot(300, context, [context, setAttribute]() {
+            setAttribute(DWMWA_TRANSITIONS_FORCEDISABLED, FALSE);
+            context->deleteLater();
+        });
+    };
+    connect(quick, &QQuickWindow::frameSwapped, context, reveal, Qt::SingleShotConnection);
+    // 首帧迟迟没有完成时也要显示，避免窗口一直不可见
+    QTimer::singleShot(1000, context, reveal);
+}
+
 void AcrylicBackend::syncContentSize(QWindow *window, const QSize &targetSize)
 {
     if (!window || !targetSize.isValid())
+        return;
+    // 延迟同步期间窗口可能已最大化，不能再改回常规尺寸
+    if (window->property("_acrylicCustomMaximized").toBool())
         return;
 
     const QVariant targetPosVar = window->property("_acrylicTargetPos");
@@ -229,6 +304,10 @@ void AcrylicBackend::attach(QWindow *window)
 {
     if (!window)
         return;
+
+    // 清理已销毁窗口留下的空指针
+    mWindows.removeIf([](const QPointer<QWindow> &w) { return w.isNull(); });
+    m_framelessResizeWindows.removeIf([](const QPointer<QWindow> &w) { return w.isNull(); });
 
     bool exists = false;
     for (const auto &w : mWindows) {

@@ -48,6 +48,13 @@ Item {
     property bool appendExpanded: false
     property real appendProgress: appendExpanded ? 1.0 : 0.0
 
+    // 有未提交的草稿或正在提交（窗口据此决定关闭后是否保留）
+    // 追加内容离开详情页后不再保留，只在详情页打开时计入
+    readonly property bool hasUnsavedWork: composeTitle !== "" || composeContent !== ""
+                                           || composeContact !== "" || composeImages.length > 0
+                                           || (view === "detail" && (appendText !== "" || appendImages.length > 0))
+                                           || collectingDiagnostics || appending || Feedback.submitting
+
     // 删除确认
     property string pendingConfirmAction: ""
     property int pendingConfirmNumber: 0
@@ -168,10 +175,7 @@ Item {
 
     function openRecord(number) {
         currentNumber = number
-        appendText = ""
-        appendArea.text = ""
-        appendImages = []
-        appendExpanded = false
+        clearAppendForm()
         view = "detail"
         refreshingCurrent = true
         Feedback.refreshRecord(number)
@@ -228,6 +232,13 @@ Item {
         composeImages = []
         selectedDeviceIds = []
         diagnosticAllDevices = false
+    }
+
+    function clearAppendForm() {
+        appendText = ""
+        appendArea.text = ""
+        appendImages = []
+        appendExpanded = false
     }
 
     function refreshAllFromHeader() {
@@ -368,7 +379,7 @@ Item {
             if (ok) {
                 root.clearComposeForm()
                 root.currentNumber = number
-                root.appendExpanded = false
+                root.clearAppendForm()
                 root.view = "detail"
                 root.refreshingCurrent = true
                 Feedback.refreshRecord(number)
@@ -394,14 +405,12 @@ Item {
         }
 
         function onAppendFinished(number, ok, message) {
+            // 提交期间可能已打开其他记录，先复位提交状态
+            root.appending = false
             if (number !== root.currentNumber)
                 return
-            root.appending = false
             if (ok) {
-                root.appendText = ""
-                root.appendArea.text = ""
-                root.appendImages = []
-                root.appendExpanded = false
+                root.clearAppendForm()
                 root.showToast(message)
             } else {
                 root.showToast(message, true)

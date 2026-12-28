@@ -19,6 +19,8 @@ Item {
     property bool detailIsHtml: false
     // 切换二级页面时跳过展开/收起动画，避免新页面滑入瞬间出现旧展开项的收起动画
     property bool suppressDetailsAnimation: false
+    // 反馈草稿尚未提交或正在提交
+    readonly property bool hasUnsavedWork: feedbackPanel.hasUnsavedWork
 
     // 离开页面（切换侧边栏菜单）后再次返回时显示一级页面
     onVisibleChanged: {

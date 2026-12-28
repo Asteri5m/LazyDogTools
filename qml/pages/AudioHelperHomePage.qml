@@ -24,6 +24,8 @@ Item {
         return tag === "游戏" || tag === "影音"
     }
     readonly property real pixelSnapDpr: Screen.devicePixelRatio
+    // 是否有对话框打开（窗口据此决定关闭后是否保留）
+    readonly property bool dialogOpen: addDialog.visible || deviceDialog.visible || tagDialog.visible
     // 首次打开先显示骨架屏，后台预加载任务图标后再切换为正式列表
     property bool loadingTasks: true
     property bool tasksLoaded: false

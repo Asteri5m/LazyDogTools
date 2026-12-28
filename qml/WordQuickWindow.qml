@@ -31,6 +31,7 @@ Window {
         y = Math.max(area.y, Math.min(quick.y + 14, area.y + area.height - height))
     }
 
+    Component.onCompleted: applyPosition()
     onQuickChanged: applyPosition()
     onWidthChanged: applyPosition()
     onHeightChanged: applyPosition()

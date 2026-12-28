@@ -119,6 +119,11 @@ Window {
                     { icon: "qrc:/ico/user-settings.svg", name: "偏好" }
                 ]
                 onActivate: (index) => contentStack.currentIndex = index
+                onPreloadRequested: (index) => {
+                    // 首页随窗口创建，不是按需页面
+                    if (index > 0)
+                        contentStack.itemAt(index).preload()
+                }
             }
 
             // 右侧内容区
@@ -131,8 +136,8 @@ Window {
                     id: studyPage
                     onSettingsRequested: contentStack.currentIndex = 2
                 }
-                P.WordHelperBookPage {}
-                P.WordHelperPrefsPage {}
+                C.LazyPage { sourceComponent: P.WordHelperBookPage {} }
+                C.LazyPage { sourceComponent: P.WordHelperPrefsPage {} }
             }
         }
     }

@@ -25,6 +25,8 @@ Window {
     transientParent: null
 
     property bool framelessMaximized: false
+    // 对话框未处理完时，关闭窗口后保留内容
+    readonly property bool keepAlive: homePage.dialogOpen
 
     onClosing: {
         visible = false
@@ -110,6 +112,11 @@ Window {
                     { icon: "qrc:/ico/user-settings.svg", name: "偏好" }
                 ]
                 onActivate: (index) => contentStack.currentIndex = index
+                onPreloadRequested: (index) => {
+                    // 首页随窗口创建，不是按需页面
+                    if (index > 0)
+                        contentStack.itemAt(index).preload()
+                }
             }
 
             // 右侧内容区
@@ -121,7 +128,7 @@ Window {
                 P.AudioHelperHomePage {
                     id: homePage
                 }
-                P.AudioHelperPrefsPage {}
+                C.LazyPage { sourceComponent: P.AudioHelperPrefsPage {} }
             }
         }
     }
