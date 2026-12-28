@@ -120,7 +120,7 @@ win32-msvc*: CONFIG += no_batch
 DEFINES += QT_MESSAGELOGCONTEXT
 
 # 版本信息
-VERSION = 0.2.1
+VERSION = 0.3.0
 # 语言
 RC_LANG = 0x0004
 # 产品名称
