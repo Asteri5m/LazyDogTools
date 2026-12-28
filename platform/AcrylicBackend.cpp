@@ -10,6 +10,7 @@
 #include <QCoreApplication>
 #include <QGuiApplication>
 #include <QQuickItem>
+#include <QQuickWindow>
 #include <QResizeEvent>
 #include <QScreen>
 #include <QTimer>
@@ -211,6 +212,42 @@ void AcrylicBackend::prepareWindow(QWindow *window)
         setMaximized(window, true);
     else
         setRoundedCorners(window, true);
+}
+
+void AcrylicBackend::revealWhenReady(QWindow *window)
+{
+    auto *quick = qobject_cast<QQuickWindow *>(window);
+    if (mBackdropType != "亚克力" || !quick || window->isVisible()
+        || !acrylicHwnd(window) || !mDwmSetWindowAttribute)
+        return;
+
+    // 每次重新获取句柄：等待期间窗口可能被关闭，原生窗口随之销毁
+    const auto setAttribute = [this, window](DWORD attribute, BOOL enabled) {
+        if (HWND hwnd = acrylicHwnd(window))
+            mDwmSetWindowAttribute(hwnd, attribute, &enabled, sizeof(enabled));
+    };
+
+    // 等待期间再次打开时，取消上一次的等待
+    const QString contextName = QStringLiteral("_acrylicReveal");
+    delete window->findChild<QObject *>(contextName, Qt::FindDirectChildrenOnly);
+    auto *context = new QObject(window);
+    context->setObjectName(contextName);
+
+    // 跳过打开动画，并在首帧完成前隐藏画面（窗口仍会正常渲染）
+    setAttribute(DWMWA_TRANSITIONS_FORCEDISABLED, TRUE);
+    setAttribute(DWMWA_CLOAK, TRUE);
+
+    const auto reveal = [context, setAttribute]() {
+        setAttribute(DWMWA_CLOAK, FALSE);
+        // 显示稳定后恢复系统动画，关闭和最小化不受影响
+        QTimer::singleShot(300, context, [context, setAttribute]() {
+            setAttribute(DWMWA_TRANSITIONS_FORCEDISABLED, FALSE);
+            context->deleteLater();
+        });
+    };
+    connect(quick, &QQuickWindow::frameSwapped, context, reveal, Qt::SingleShotConnection);
+    // 首帧迟迟没有完成时也要显示，避免窗口一直不可见
+    QTimer::singleShot(1000, context, reveal);
 }
 
 void AcrylicBackend::syncContentSize(QWindow *window, const QSize &targetSize)

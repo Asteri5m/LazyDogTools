@@ -70,6 +70,7 @@ QtObject {
         if (!target)
             return null
         AcrylicBackend.prepareWindow(target)
+        AcrylicBackend.revealWhenReady(target)
         target.visible = true
         // 已最小化时还原，否则从托盘打开时看起来没有反应
         if (target.visibility === Window.Minimized)

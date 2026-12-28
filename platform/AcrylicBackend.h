@@ -47,6 +47,9 @@ public:
     // 避免直接显示时 Qt 计算出的边框边距与客户区不一致
     Q_INVOKABLE void prepareWindow(QWindow *window);
 
+    // 亚克力在系统打开动画期间没有模糊效果，会透出背景；显示窗口前调用，等首帧画好后再一次性显示
+    Q_INVOKABLE void revealWhenReady(QWindow *window);
+
     // 设置窗口圆角与柔化阴影（Windows 11 通过 DWM 圆角 + 系统阴影实现）
     Q_INVOKABLE void setRoundedCorners(QWindow *window, bool rounded);
 
