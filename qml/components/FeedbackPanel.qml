@@ -100,7 +100,11 @@ Item {
     }
 
     function commentSourceText(source) {
-        return source === "user" ? "我的追加" : "官方回复"
+        if (source === "user")
+            return "我的追加"
+        if (source === "community")
+            return "社区回复"
+        return "官方回复"
     }
 
     function refreshBatteryDevices() {

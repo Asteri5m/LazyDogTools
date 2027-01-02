@@ -1,0 +1,116 @@
+name: 反馈确认邮件通知
+
+on:
+  issues:
+    types:
+      - opened
+
+permissions: {}
+
+jobs:
+  notify:
+    if: >-
+      github.event.issue.user.login == github.repository_owner &&
+      contains(github.event.issue.body, '<!-- ld-feedback:app -->')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 发送确认邮件
+        shell: bash
+        env:
+          ACK_SECRET: ${{ secrets.ACK_SECRET }}
+          ACK_BASE_URL: ${{ secrets.ACK_BASE_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import hmac
+          import html
+          import os
+          import smtplib
+          import time
+          from email.message import EmailMessage
+
+          def require(name):
+              value = os.environ.get(name, "").strip()
+              if not value:
+                  raise SystemExit(f"缺少 GitHub Secrets: {name}")
+              return value
+
+          ack_secret = require("ACK_SECRET")
+          ack_base_url = require("ACK_BASE_URL").rstrip("/")
+          smtp_host = require("SMTP_HOST")
+          smtp_port = int(os.environ.get("SMTP_PORT", "465").strip() or "465")
+          smtp_username = os.environ.get("SMTP_USERNAME", "").strip()
+          smtp_password = os.environ.get("SMTP_PASSWORD", "")
+          mail_from = require("MAIL_FROM")
+          mail_to = require("MAIL_TO")
+
+          issue_number = int(os.environ["ISSUE_NUMBER"])
+          issue_title = os.environ.get("ISSUE_TITLE", "").replace("\r", " ").replace("\n", " ")
+          issue_url = os.environ.get("ISSUE_URL", "")
+
+          exp = int(time.time()) + 30 * 24 * 3600
+          message = f"ack:{issue_number}:{exp}"
+          sig = hmac.new(ack_secret.encode("utf-8"), message.encode("utf-8"), hashlib.sha256).hexdigest()
+          ack_url = f"{ack_base_url}/ack?issue={issue_number}&exp={exp}&sig={sig}"
+
+          safe_title = html.escape(issue_title)
+          safe_url = html.escape(ack_url, quote=True)
+          safe_issue_url = html.escape(issue_url, quote=True)
+
+          body = f"""<!doctype html>
+          <html lang="zh-CN">
+          <body style="margin:0;padding:24px;background:#f5f6f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif;color:#1f2328;">
+            <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px;">
+              <h2 style="margin:0 0 12px;font-size:20px;">收到新的反馈</h2>
+              <p style="margin:0 0 8px;font-size:14px;color:#57606a;">Issue #{issue_number}</p>
+              <p style="margin:0 0 20px;font-size:16px;font-weight:600;">{safe_title}</p>
+              <p style="margin:0 0 20px;">
+                <a href="{safe_url}" style="display:inline-block;padding:10px 24px;border-radius:10px;background:#2f6feb;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;">我已悉知</a>
+              </p>
+              <p style="margin:0 0 16px;font-size:13px;color:#57606a;line-height:1.7;">
+                点击按钮后会打开确认页，确认后自动在该 Issue 中回复并标记「处理中」。链接 30 天内有效，请勿转发。
+              </p>
+              <p style="margin:0;font-size:13px;">
+                <a href="{safe_issue_url}" style="color:#2f6feb;">在 GitHub 查看 Issue</a>
+              </p>
+            </div>
+          </body>
+          </html>"""
+
+          msg = EmailMessage()
+          msg["Subject"] = f"[LazyDogTools] 新反馈 #{issue_number}：{issue_title}"
+          msg["From"] = mail_from
+          msg["To"] = mail_to
+          msg.set_content(f"收到新的反馈 #{issue_number}：{issue_title}\n\n我已悉知：{ack_url}\n\n在 GitHub 查看：{issue_url}")
+          msg.add_alternative(body, subtype="html")
+
+          recipients = [item.strip() for item in mail_to.split(",") if item.strip()]
+          if smtp_port == 465:
+              client = smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=30)
+          else:
+              client = smtplib.SMTP(smtp_host, smtp_port, timeout=30)
+          try:
+              client.ehlo()
+              if smtp_port != 465 and client.has_extn("starttls"):
+                  client.starttls()
+                  client.ehlo()
+              if smtp_username:
+                  client.login(smtp_username, smtp_password)
+              client.send_message(msg, from_addr=mail_from, to_addrs=recipients)
+          finally:
+              try:
+                  client.quit()
+              except Exception:
+                  pass
+
+          print(f"已发送反馈 #{issue_number} 的确认邮件")
+          PY
